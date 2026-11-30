@@ -4,7 +4,7 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
-    <Nullable>enable</Nullable>
+    <!--<Nullable>enable</Nullable>-->
     <RootNamespace>AttachmentModule</RootNamespace>
   </PropertyGroup>
 
