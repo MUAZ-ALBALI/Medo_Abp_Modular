@@ -277,10 +277,11 @@ src/Medo.Blazor.Server/Logs/*
 src/Medo.Blazor.Server.Tiered/Logs/*
 
 # Use abp install-libs to restore.
-**/wwwroot/libs/*
+#**/wwwroot/libs/*
 
 # IdentityServer temp files
 tempkey.rsa
 tempkey.jwk
+
 
 appsettings.secrets.json
