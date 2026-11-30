@@ -1,0 +1,21 @@
+volumes:
+  medo_pgvector_data:
+networks:
+  medo:
+    external: true
+
+services:
+  pgvector:
+    container_name: medo-pgvector
+    image: pgvector/pgvector:pg16
+    ports:
+      - "5433:5432"
+    volumes:
+      - medo_pgvector_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=ai_management
+    networks:
+      - medo
+    restart: unless-stopped

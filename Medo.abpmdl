@@ -1,0 +1,162 @@
+{
+  "template": "app",
+  "imports": {
+    "Volo.Abp.LeptonXTheme": {
+      "version": "6.0.0",
+      "isInstalled": true,
+      "creationTime": "11/29/2026 13:26:45 +00:00"      
+    },
+    "Volo.Abp.TextTemplateManagement": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "11/29/2026 13:26:45 +00:00"
+    },
+    "Volo.AIManagement": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "11/29/2026 13:26:45 +00:00"
+    },
+    "Volo.Chat": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "11/29/2026 13:26:45 +00:00" 
+    },
+    "Volo.Abp.LanguageManagement": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "11/29/2026 13:26:45 +00:00"
+    },
+    "Volo.FileManagement": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "11/29/2026 13:26:45 +00:00"
+    },
+    "Volo.Abp.OpenIddict.Pro": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "11/29/2026 13:26:45 +00:00"
+    },
+    "Volo.Abp.Gdpr": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "11/29/2026 13:26:45 +00:00"
+    },
+    "Volo.Abp.AuditLogging.Pro": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "11/29/2026 13:26:45 +00:00"
+    },
+    "Volo.CmsKit.Pro": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "11/29/2026 13:26:45 +00:00"
+    },
+    "Volo.Saas": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "11/29/2026 13:26:45 +00:00"
+    },
+    "Volo.Abp.Identity.Pro": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "11/29/2026 13:26:45 +00:00"
+    },
+    "Volo.Abp.Account.Pro": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "11/29/2026 13:26:45 +00:00"
+    },
+    "Volo.Abp.SettingManagement": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "11/29/2026 13:26:45 +00:00"
+    },
+    "Volo.Abp.PermissionManagement": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "11/29/2026 13:26:45 +00:00"
+    },
+    "Volo.Abp.FeatureManagement": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "11/29/2026 13:26:45 +00:00"
+    },
+    "Volo.Abp.BlobStoring.Database": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "11/29/2026 13:26:45 +00:00"
+    }
+  },
+  "folders": {
+    "items": {
+      "src": {},
+      "test": {}
+    }
+  },
+  "packages": {
+    "Medo.Application": {
+      "path": "src/Medo.Application/Medo.Application.abppkg",
+      "folder": "src"
+    },
+    "Medo.Application.Tests": {
+      "path": "test/Medo.Application.Tests/Medo.Application.Tests.abppkg",
+      "folder": "test"
+    },
+    "Medo.Domain.Shared": {
+      "path": "src/Medo.Domain.Shared/Medo.Domain.Shared.abppkg",
+      "folder": "src"
+    },
+    "Medo.Application.Contracts": {
+      "path": "src/Medo.Application.Contracts/Medo.Application.Contracts.abppkg",
+      "folder": "src"
+    },
+    "Medo.HttpApi": {
+      "path": "src/Medo.HttpApi/Medo.HttpApi.abppkg",
+      "folder": "src"
+    },
+    "Medo.HttpApi.Client": {
+      "path": "src/Medo.HttpApi.Client/Medo.HttpApi.Client.abppkg",
+      "folder": "src"
+    },
+    "Medo.Web": {
+      "path": "src/Medo.Web/Medo.Web.abppkg",
+      "folder": "src"
+    },
+    "Medo.Web.Tests": {
+      "path": "test/Medo.Web.Tests/Medo.Web.Tests.abppkg",
+      "folder": "test"
+    },
+    "Medo.EntityFrameworkCore.Tests": {
+      "path": "test/Medo.EntityFrameworkCore.Tests/Medo.EntityFrameworkCore.Tests.abppkg",
+      "folder": "test"
+    },
+    "Medo.EntityFrameworkCore": {
+      "path": "src/Medo.EntityFrameworkCore/Medo.EntityFrameworkCore.abppkg",
+      "folder": "src"
+    },
+    "Medo.TestBase": {
+      "path": "test/Medo.TestBase/Medo.TestBase.abppkg",
+      "folder": "test"
+    },
+    "Medo.Domain.Tests": {
+      "path": "test/Medo.Domain.Tests/Medo.Domain.Tests.abppkg",
+      "folder": "test"
+    },
+    "Medo.HttpApi.Client.ConsoleTestApp": {
+      "path": "test/Medo.HttpApi.Client.ConsoleTestApp/Medo.HttpApi.Client.ConsoleTestApp.abppkg",
+      "folder": "test"
+    },
+    "Medo.DbMigrator": {
+      "path": "src/Medo.DbMigrator/Medo.DbMigrator.abppkg",
+      "folder": "src"
+    },
+    "Medo.Web.Public": {
+      "path": "src/Medo.Web.Public/Medo.Web.Public.abppkg",
+      "folder": "src"
+    },
+    "Medo.Domain": {
+      "path": "src/Medo.Domain/Medo.Domain.abppkg",
+      "folder": "src"
+    }
+  }
+}

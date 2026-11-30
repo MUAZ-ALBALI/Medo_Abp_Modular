@@ -1,0 +1,25 @@
+<Solution>
+    <Configurations>
+        <Platform Name="Any CPU" />
+    </Configurations>
+    <Folder Name="/src/">
+        <Project Path="src/Medo.Domain/Medo.Domain.csproj" />
+        <Project Path="src/Medo.Application/Medo.Application.csproj" />
+        <Project Path="src/Medo.Web/Medo.Web.csproj" />
+        <Project Path="src/Medo.EntityFrameworkCore/Medo.EntityFrameworkCore.csproj" />
+        <Project Path="src/Medo.Domain.Shared/Medo.Domain.Shared.csproj" />
+        <Project Path="src/Medo.Application.Contracts/Medo.Application.Contracts.csproj" />
+        <Project Path="src/Medo.HttpApi/Medo.HttpApi.csproj" />
+        <Project Path="src/Medo.HttpApi.Client/Medo.HttpApi.Client.csproj" />
+        <Project Path="src/Medo.DbMigrator/Medo.DbMigrator.csproj" />
+        <Project Path="src/Medo.Web.Public/Medo.Web.Public.csproj" />
+    </Folder>
+    <Folder Name="/test/">
+        <Project Path="test/Medo.Application.Tests/Medo.Application.Tests.csproj" />
+        <Project Path="test/Medo.Web.Tests/Medo.Web.Tests.csproj" />
+        <Project Path="test/Medo.EntityFrameworkCore.Tests/Medo.EntityFrameworkCore.Tests.csproj" />
+        <Project Path="test/Medo.TestBase/Medo.TestBase.csproj" />
+        <Project Path="test/Medo.Domain.Tests/Medo.Domain.Tests.csproj" />
+        <Project Path="test/Medo.HttpApi.Client.ConsoleTestApp/Medo.HttpApi.Client.ConsoleTestApp.csproj" />
+    </Folder>
+</Solution>
