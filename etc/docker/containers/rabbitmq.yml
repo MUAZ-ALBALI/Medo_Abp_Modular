@@ -1,17 +1,23 @@
 volumes:
-  medo_rabbitmq:
+  medo_rabbitmq_lib:
+  medo_rabbitmq_log:
 networks:
   medo:
     external: true
 
 services:
   rabbitmq:
-    container_name: rabbitmq
-    image: rabbitmq:3.12.7-management-alpine
+    container_name: medo_rabbitmq
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: Medo_rabbitmq
+      RABBITMQ_DEFAULT_PASS: 3a1b2ac3-Medo-22-01-2026-c5cf44761f74
     volumes:
-      - medo_rabbitmq:/var/lib/rabbitmq
-    networks:
-      - medo
+      - medo_rabbitmq_lib:/var/lib/rabbitmq
+      - medo_rabbitmq_log:/var/log/rabbitmq
     ports:
       - "15672:15672"
       - "5672:5672"
+    restart: unless-stopped
+    networks:
+      - medo

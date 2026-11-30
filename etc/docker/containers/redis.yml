@@ -1,12 +1,18 @@
+volumes:
+  medo_redis_data:
 networks:
   medo:
     external: true
 
 services:
   redis:
-    container_name: redis
-    image: redis:7.2.2-alpine
+    container_name: medo-redis
+    image: redis/redis-stack:latest
+    ports:
+        - "6379:6379"
+        - "8001:8001"
+    volumes:
+        - medo_redis_data:/data
     networks:
       - medo
-    ports:
-      - "6379:6379"
+    restart: unless-stopped
