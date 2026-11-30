@@ -1,84 +1,79 @@
-﻿using System.IO;
+using AttachmentModule.Web;
+using BaseModule.Web;
+using EntityDynamicFieldModule.Web;
+using Medallion.Threading;
+using Medallion.Threading.Redis;
+using Medo.EntityFrameworkCore;
+using Medo.Localization;
+using Medo.MultiTenancy;
+using Medo.Permissions;
+using Medo.Web.HealthChecks;
+using Medo.Web.Menus;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Google;
+using Microsoft.AspNetCore.Authentication.MicrosoftAccount;
+using Microsoft.AspNetCore.Authentication.Twitter;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Medo.EntityFrameworkCore;
-using Medo.Localization;
-using Medo.MultiTenancy;
-using Medo.Permissions;
-using Medo.Web.Menus;
-using Medo.Web.HealthChecks;
 using Microsoft.OpenApi;
-using Volo.Abp;
-using Volo.Abp.Studio;
-using Volo.Abp.AspNetCore.Mvc;
-using Volo.Abp.AspNetCore.Mvc.Localization;
-using Volo.Abp.AspNetCore.Mvc.UI;
-using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap;
-using Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared;
-using Volo.Abp.AspNetCore.Mvc.UI.Theme.LeptonX;
-using Volo.Abp.AspNetCore.Mvc.UI.Theme.LeptonX.Bundling;
-using Volo.Abp.LeptonX.Shared;
-using Volo.Abp.Autofac;
-using Volo.Abp.Mapperly;
-using Volo.Abp.Modularity;
-using Volo.Abp.PermissionManagement;
-using Volo.Abp.PermissionManagement.Web;
-using Volo.Abp.UI.Navigation.Urls;
-using Volo.Abp.UI;
-using Volo.Abp.UI.Navigation;
-using Volo.Abp.VirtualFileSystem;
-using Volo.Abp.Identity.Web;
-using Volo.Abp.FeatureManagement;
+using NotificationModule.Web;
 using OpenIddict.Server.AspNetCore;
 using OpenIddict.Validation.AspNetCore;
-using Volo.Abp.AspNetCore.Mvc.UI.Theme.Commercial;
+using StackExchange.Redis;
+using System;
+using System.IO;
+using System.Linq;
+using Volo.Abp;
 using Volo.Abp.Account.Admin.Web;
 using Volo.Abp.Account.Public.Web;
 using Volo.Abp.Account.Public.Web.ExternalProviders;
-using Volo.Abp.Account.Pro.Public.Web.Shared;
+using Volo.Abp.Account.Web;
+using Volo.Abp.AspNetCore.Mvc;
+using Volo.Abp.AspNetCore.Mvc.Localization;
+using Volo.Abp.AspNetCore.Mvc.UI.Bundling;
+using Volo.Abp.AspNetCore.Mvc.UI.Theme.LeptonX;
+using Volo.Abp.AspNetCore.Mvc.UI.Theme.LeptonX.Bundling;
+using Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared;
+using Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared.Toolbars;
+using Volo.Abp.AspNetCore.Serilog;
 using Volo.Abp.AuditLogging.Web;
-using Volo.Abp.LanguageManagement;
-    using Volo.FileManagement.Web;
-using Volo.Abp.TextTemplateManagement.Web;
-using Volo.Saas.Host;
-using Volo.Abp.Gdpr.Web;
-using Volo.Abp.Gdpr.Web.Extensions;
-using Volo.Chat.Web;
-using Volo.Chat;
-using Volo.Abp.OpenIddict.Pro.Web;
-using Volo.CmsKit.Pro.Admin.Web;
-using Volo.AIManagement.Web;
-using Volo.AIManagement.Client;
-using System.Linq;
-using System;
-using System.Security.Cryptography.X509Certificates;
-using Microsoft.AspNetCore.DataProtection;
-using StackExchange.Redis;
+using Volo.Abp.Autofac;
 using Volo.Abp.Caching;
 using Volo.Abp.Caching.StackExchangeRedis;
 using Volo.Abp.DistributedLocking;
-using Medallion.Threading;
-using Medallion.Threading.Redis;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Google;
-using Microsoft.AspNetCore.Authentication.MicrosoftAccount;
-using Microsoft.AspNetCore.Authentication.Twitter;
-using Microsoft.AspNetCore.Extensions.DependencyInjection;
-using Volo.Abp.Account.Web;
-using Volo.Abp.AspNetCore.Mvc.UI.Bundling;
-using Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared.Toolbars;
-using Volo.Abp.AspNetCore.Serilog;
+using Volo.Abp.FeatureManagement;
+using Volo.Abp.Gdpr.Web;
+using Volo.Abp.Gdpr.Web.Extensions;
 using Volo.Abp.Identity;
-using Volo.Abp.Swashbuckle;
+using Volo.Abp.Identity.Web;
+using Volo.Abp.LanguageManagement;
+using Volo.Abp.LeptonX.Shared;
+using Volo.Abp.Modularity;
 using Volo.Abp.OpenIddict;
+using Volo.Abp.OpenIddict.Pro.Web;
+using Volo.Abp.PermissionManagement;
 using Volo.Abp.Security.Claims;
-using Volo.Abp.SettingManagement.Web;
+using Volo.Abp.Studio;
 using Volo.Abp.Studio.Client.AspNetCore;
+using Volo.Abp.Swashbuckle;
+using Volo.Abp.TextTemplateManagement.Web;
+using Volo.Abp.UI.Navigation;
+using Volo.Abp.UI.Navigation.Urls;
+using Volo.Abp.VirtualFileSystem;
+using Volo.AIManagement.Client;
+using Volo.AIManagement.Web;
+using Volo.Chat;
+using Volo.Chat.Web;
+using Volo.CmsKit.Pro.Admin.Web;
+using Volo.FileManagement.Web;
+using Volo.Saas.Host;
 
 namespace Medo.Web;
 
@@ -108,7 +103,12 @@ namespace Medo.Web;
     typeof(AIManagementClientWebModule),
     typeof(AbpFeatureManagementWebModule),
     typeof(AbpSwashbuckleModule),
-    typeof(AbpAspNetCoreSerilogModule)
+    typeof(AbpAspNetCoreSerilogModule),
+    //Custom Added
+    typeof(NotificationModuleWebModule),
+    typeof(EntityDynamicFieldModuleWebModule),
+    typeof(BaseModuleWebModule),
+    typeof(AttachmentModuleWebModule)
 )]
 public class MedoWebModule : AbpModule
 {
@@ -171,7 +171,7 @@ public class MedoWebModule : AbpModule
             {
                 options.DisableTransportSecurityRequirement = true;
             });
-            
+
             Configure<ForwardedHeadersOptions>(options =>
             {
                 options.ForwardedHeaders = ForwardedHeaders.XForwardedProto;
@@ -210,7 +210,7 @@ public class MedoWebModule : AbpModule
         {
             options.IsDynamicPermissionStoreEnabled = true;
         });
-        
+
         Configure<RazorPagesOptions>(options =>
         {
             options.Conventions.AuthorizePage("/Books/Index", MedoPermissions.Books.Default);
@@ -416,7 +416,7 @@ public class MedoWebModule : AbpModule
             )
             .AddTwitter(TwitterDefaults.AuthenticationScheme, options =>
             {
-                options.ClaimActions.MapJsonKey(AbpClaimTypes.Picture,"profile_image_url_https");
+                options.ClaimActions.MapJsonKey(AbpClaimTypes.Picture, "profile_image_url_https");
                 options.RetrieveUserDetails = true;
             })
             .WithDynamicOptions<TwitterOptions, TwitterHandler>(

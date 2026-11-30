@@ -1,17 +1,17 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
+<Project Sdk="Microsoft.NET.Sdk">
   <Import Project="..\..\common.props" />
-
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <RootNamespace>Medo</RootNamespace>
   </PropertyGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\Medo.Domain.Shared\Medo.Domain.Shared.csproj" />
+    <ProjectReference Include="../../modules/attachmentmodule/src/AttachmentModule.Domain/AttachmentModule.Domain.csproj" />
+    <ProjectReference Include="../../modules/basemodule/src/BaseModule.Domain/BaseModule.Domain.csproj" />
+    <ProjectReference Include="../../modules/entitydynamicfieldmodule/src/EntityDynamicFieldModule.Domain/EntityDynamicFieldModule.Domain.csproj" />
+    <ProjectReference Include="../../modules/notificationmodule/src/NotificationModule.Domain/NotificationModule.Domain.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="Volo.Abp.Emailing" Version="11.0.0" />
     <PackageReference Include="Volo.Abp.Caching" Version="11.0.0" />
@@ -24,7 +24,6 @@
     <PackageReference Include="Volo.Abp.BlobStoring.Database.Domain" Version="11.0.0" />
     <PackageReference Include="Volo.Abp.BlobStoring.FileSystem" Version="11.0.0" />
   </ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="Volo.Abp.OpenIddict.Pro.Domain" Version="11.0.0" />
     <PackageReference Include="Volo.Abp.Identity.Pro.Domain" Version="11.0.0" />
@@ -41,7 +40,5 @@
     <PackageReference Include="Volo.AIManagement.OpenAI" Version="11.0.0" />
     <PackageReference Include="Volo.AIManagement.VectorStores.Pgvector" Version="11.0.0" />
     <PackageReference Include="Volo.AIManagement.VectorStores.Qdrant" Version="11.0.0" />
-
   </ItemGroup>
-
 </Project>

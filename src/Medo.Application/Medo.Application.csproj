@@ -1,18 +1,18 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
+<Project Sdk="Microsoft.NET.Sdk">
   <Import Project="..\..\common.props" />
-
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <RootNamespace>Medo</RootNamespace>
   </PropertyGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\Medo.Domain\Medo.Domain.csproj" />
     <ProjectReference Include="..\Medo.Application.Contracts\Medo.Application.Contracts.csproj" />
+    <ProjectReference Include="../../modules/attachmentmodule/src/AttachmentModule.Application/AttachmentModule.Application.csproj" />
+    <ProjectReference Include="../../modules/basemodule/src/BaseModule.Application/BaseModule.Application.csproj" />
+    <ProjectReference Include="../../modules/entitydynamicfieldmodule/src/EntityDynamicFieldModule.Application/EntityDynamicFieldModule.Application.csproj" />
+    <ProjectReference Include="../../modules/notificationmodule/src/NotificationModule.Application/NotificationModule.Application.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="Volo.Abp.PermissionManagement.Application" Version="11.0.0" />
     <PackageReference Include="Volo.Abp.FeatureManagement.Application" Version="11.0.0" />
@@ -33,5 +33,4 @@
     <PackageReference Include="Volo.AIManagement.Client.Application" Version="11.0.0" />
     <PackageReference Include="MiniExcel" Version="1.41.4" />
   </ItemGroup>
-
 </Project>

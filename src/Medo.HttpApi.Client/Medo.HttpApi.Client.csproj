@@ -1,23 +1,22 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
+<Project Sdk="Microsoft.NET.Sdk">
   <Import Project="..\..\common.props" />
-
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <RootNamespace>Medo</RootNamespace>
   </PropertyGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\Medo.Application.Contracts\Medo.Application.Contracts.csproj" />
+    <ProjectReference Include="../../modules/attachmentmodule/src/AttachmentModule.HttpApi.Client/AttachmentModule.HttpApi.Client.csproj" />
+    <ProjectReference Include="../../modules/basemodule/src/BaseModule.HttpApi.Client/BaseModule.HttpApi.Client.csproj" />
+    <ProjectReference Include="../../modules/entitydynamicfieldmodule/src/EntityDynamicFieldModule.HttpApi.Client/EntityDynamicFieldModule.HttpApi.Client.csproj" />
+    <ProjectReference Include="../../modules/notificationmodule/src/NotificationModule.HttpApi.Client/NotificationModule.HttpApi.Client.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="Volo.Abp.PermissionManagement.HttpApi.Client" Version="11.0.0" />
     <PackageReference Include="Volo.Abp.FeatureManagement.HttpApi.Client" Version="11.0.0" />
     <PackageReference Include="Volo.Abp.SettingManagement.HttpApi.Client" Version="11.0.0" />
   </ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="Volo.Abp.Identity.Pro.HttpApi.Client" Version="11.0.0" />
     <PackageReference Include="Volo.Abp.Account.Pro.Admin.HttpApi.Client" Version="11.0.0" />
@@ -34,10 +33,8 @@
     <PackageReference Include="Volo.AIManagement.HttpApi.Client" Version="11.0.0" />
     <PackageReference Include="Volo.AIManagement.Client.HttpApi.Client" Version="11.0.0" />
   </ItemGroup>
-
   <ItemGroup>
     <EmbeddedResource Include="**\*generate-proxy.json" />
     <Content Remove="**\*generate-proxy.json" />
   </ItemGroup>
-
 </Project>

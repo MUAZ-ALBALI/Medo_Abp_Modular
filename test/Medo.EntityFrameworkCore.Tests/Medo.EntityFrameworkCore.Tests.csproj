@@ -1,21 +1,20 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <Import Project="..\..\common.props" />
-
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <RootNamespace>Medo</RootNamespace>
   </PropertyGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\..\src\Medo.EntityFrameworkCore\Medo.EntityFrameworkCore.csproj" />
     <ProjectReference Include="..\Medo.Application.Tests\Medo.Application.Tests.csproj" />
+    <ProjectReference Include="../../modules/attachmentmodule/test/AttachmentModule.EntityFrameworkCore.Tests/AttachmentModule.EntityFrameworkCore.Tests.csproj" />
+    <ProjectReference Include="../../modules/basemodule/test/BaseModule.EntityFrameworkCore.Tests/BaseModule.EntityFrameworkCore.Tests.csproj" />
+    <ProjectReference Include="../../modules/entitydynamicfieldmodule/test/EntityDynamicFieldModule.EntityFrameworkCore.Tests/EntityDynamicFieldModule.EntityFrameworkCore.Tests.csproj" />
+    <ProjectReference Include="../../modules/notificationmodule/test/NotificationModule.EntityFrameworkCore.Tests/NotificationModule.EntityFrameworkCore.Tests.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="Volo.Abp.EntityFrameworkCore.Sqlite" Version="11.0.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
   </ItemGroup>
-
 </Project>

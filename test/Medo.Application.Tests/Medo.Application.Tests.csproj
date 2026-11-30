@@ -1,20 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <Import Project="..\..\common.props" />
-
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <RootNamespace>Medo</RootNamespace>
   </PropertyGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\..\src\Medo.Application\Medo.Application.csproj" />
     <ProjectReference Include="..\Medo.Domain.Tests\Medo.Domain.Tests.csproj" />
+    <ProjectReference Include="../../modules/attachmentmodule/test/AttachmentModule.Application.Tests/AttachmentModule.Application.Tests.csproj" />
+    <ProjectReference Include="../../modules/basemodule/test/BaseModule.Application.Tests/BaseModule.Application.Tests.csproj" />
+    <ProjectReference Include="../../modules/entitydynamicfieldmodule/test/EntityDynamicFieldModule.Application.Tests/EntityDynamicFieldModule.Application.Tests.csproj" />
+    <ProjectReference Include="../../modules/notificationmodule/test/NotificationModule.Application.Tests/NotificationModule.Application.Tests.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
   </ItemGroup>
-
 </Project>

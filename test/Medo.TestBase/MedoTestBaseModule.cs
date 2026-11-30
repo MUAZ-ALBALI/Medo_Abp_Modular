@@ -1,4 +1,8 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using AttachmentModule;
+using BaseModule;
+using EntityDynamicFieldModule;
+using Microsoft.Extensions.DependencyInjection;
+using NotificationModule;
 using Volo.Abp;
 using Volo.Abp.Authorization;
 using Volo.Abp.Autofac;
@@ -13,7 +17,12 @@ namespace Medo;
     typeof(AbpAutofacModule),
     typeof(AbpTestBaseModule),
     typeof(AbpAuthorizationModule),
-    typeof(AbpBackgroundJobsAbstractionsModule)
+    typeof(AbpBackgroundJobsAbstractionsModule),
+    //Custom Added
+    typeof(NotificationModuleTestBaseModule),
+    typeof(EntityDynamicFieldModuleTestBaseModule),
+    typeof(BaseModuleTestBaseModule),
+    typeof(AttachmentModuleTestBaseModule)
 )]
 public class MedoTestBaseModule : AbpModule
 {

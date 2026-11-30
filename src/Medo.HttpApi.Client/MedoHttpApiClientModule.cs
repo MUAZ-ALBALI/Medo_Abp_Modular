@@ -1,22 +1,26 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using AttachmentModule;
+using BaseModule;
+using EntityDynamicFieldModule;
+using Microsoft.Extensions.DependencyInjection;
+using NotificationModule;
 using Volo.Abp.Account;
+using Volo.Abp.AuditLogging;
+using Volo.Abp.FeatureManagement;
+using Volo.Abp.Gdpr;
+using Volo.Abp.Identity;
+using Volo.Abp.LanguageManagement;
 using Volo.Abp.Modularity;
+using Volo.Abp.OpenIddict;
 using Volo.Abp.PermissionManagement;
 using Volo.Abp.SettingManagement;
-using Volo.Abp.VirtualFileSystem;
-using Volo.Abp.FeatureManagement;
-using Volo.Abp.Identity;
-using Volo.Abp.AuditLogging;
-using Volo.Abp.LanguageManagement;
-using Volo.FileManagement;
 using Volo.Abp.TextTemplateManagement;
-using Volo.Saas.Host;
-using Volo.Abp.Gdpr;
-using Volo.Abp.OpenIddict;
-using Volo.CmsKit;
-using Volo.Chat;
+using Volo.Abp.VirtualFileSystem;
 using Volo.AIManagement;
 using Volo.AIManagement.Client;
+using Volo.Chat;
+using Volo.CmsKit;
+using Volo.FileManagement;
+using Volo.Saas.Host;
 
 namespace Medo;
 
@@ -38,7 +42,12 @@ namespace Medo;
     typeof(ChatHttpApiClientModule),
     typeof(AIManagementHttpApiClientModule),
     typeof(AIManagementClientHttpApiClientModule),
-    typeof(AbpSettingManagementHttpApiClientModule)
+    typeof(AbpSettingManagementHttpApiClientModule),
+    //Custom Added
+    typeof(NotificationModuleHttpApiClientModule),
+    typeof(EntityDynamicFieldModuleHttpApiClientModule),
+    typeof(BaseModuleHttpApiClientModule),
+    typeof(AttachmentModuleHttpApiClientModule)
 )]
 public class MedoHttpApiClientModule : AbpModule
 {

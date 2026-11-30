@@ -1,14 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <Import Project="..\..\common.props" />
-
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <RootNamespace>Medo</RootNamespace>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
   </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="Volo.Abp.BackgroundJobs.Domain.Shared" Version="11.0.0" />
     <PackageReference Include="Volo.Abp.AuditLogging.Domain.Shared" Version="11.0.0" />
@@ -17,8 +14,11 @@
     <PackageReference Include="Volo.Abp.SettingManagement.Domain.Shared" Version="11.0.0" />
     <PackageReference Include="Volo.Abp.BlobStoring.Database.Domain.Shared" Version="11.0.0" />
     <PackageReference Include="Volo.Abp.GlobalFeatures" Version="11.0.0" />
+    <ProjectReference Include="../../modules/attachmentmodule/src/AttachmentModule.Domain.Shared/AttachmentModule.Domain.Shared.csproj" />
+    <ProjectReference Include="../../modules/basemodule/src/BaseModule.Domain.Shared/BaseModule.Domain.Shared.csproj" />
+    <ProjectReference Include="../../modules/entitydynamicfieldmodule/src/EntityDynamicFieldModule.Domain.Shared/EntityDynamicFieldModule.Domain.Shared.csproj" />
+    <ProjectReference Include="../../modules/notificationmodule/src/NotificationModule.Domain.Shared/NotificationModule.Domain.Shared.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="Volo.Abp.OpenIddict.Pro.Domain.Shared" Version="11.0.0" />
     <PackageReference Include="Volo.Abp.Identity.Pro.Domain.Shared" Version="11.0.0" />
@@ -31,14 +31,11 @@
     <PackageReference Include="Volo.CmsKit.Pro.Domain.Shared" Version="11.0.0" />
     <PackageReference Include="Volo.AIManagement.Domain.Shared" Version="11.0.0" />
   </ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="11.0.0" />
   </ItemGroup>
-
   <ItemGroup>
     <EmbeddedResource Include="Localization\Medo\*.json" />
     <Content Remove="Localization\Medo\*.json" />
   </ItemGroup>
-
 </Project>

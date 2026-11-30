@@ -1,26 +1,29 @@
-﻿using System;
+using AttachmentModule.EntityFrameworkCore;
+using BaseModule.EntityFrameworkCore;
+using EntityDynamicFieldModule.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Volo.Abp.Uow;
+using NotificationModule.EntityFrameworkCore;
+using System;
 using Volo.Abp.AuditLogging.EntityFrameworkCore;
 using Volo.Abp.BackgroundJobs.EntityFrameworkCore;
+using Volo.Abp.BlobStoring.Database.EntityFrameworkCore;
 using Volo.Abp.EntityFrameworkCore;
 using Volo.Abp.EntityFrameworkCore.PostgreSql;
 using Volo.Abp.FeatureManagement.EntityFrameworkCore;
+using Volo.Abp.Gdpr;
 using Volo.Abp.Identity.EntityFrameworkCore;
 using Volo.Abp.LanguageManagement.EntityFrameworkCore;
 using Volo.Abp.Modularity;
+using Volo.Abp.OpenIddict.EntityFrameworkCore;
 using Volo.Abp.PermissionManagement.EntityFrameworkCore;
 using Volo.Abp.SettingManagement.EntityFrameworkCore;
-using Volo.Abp.TextTemplateManagement.EntityFrameworkCore;
-using Volo.Saas.EntityFrameworkCore;
-using Volo.FileManagement.EntityFrameworkCore;
-using Volo.Abp.BlobStoring.Database.EntityFrameworkCore;
-using Volo.Abp.Gdpr;
-using Volo.Abp.OpenIddict.EntityFrameworkCore;
-using Volo.CmsKit.EntityFrameworkCore;
-using Volo.Chat.EntityFrameworkCore;
-using Volo.AIManagement.EntityFrameworkCore;
 using Volo.Abp.Studio;
+using Volo.Abp.TextTemplateManagement.EntityFrameworkCore;
+using Volo.AIManagement.EntityFrameworkCore;
+using Volo.Chat.EntityFrameworkCore;
+using Volo.CmsKit.EntityFrameworkCore;
+using Volo.FileManagement.EntityFrameworkCore;
+using Volo.Saas.EntityFrameworkCore;
 
 namespace Medo.EntityFrameworkCore;
 
@@ -42,7 +45,12 @@ namespace Medo.EntityFrameworkCore;
     typeof(AbpGdprEntityFrameworkCoreModule),
     typeof(CmsKitProEntityFrameworkCoreModule),
     typeof(AIManagementEntityFrameworkCoreModule),
-    typeof(BlobStoringDatabaseEntityFrameworkCoreModule)
+    typeof(BlobStoringDatabaseEntityFrameworkCoreModule),
+    //Custom Added
+    typeof(NotificationModuleEntityFrameworkCoreModule),
+    typeof(EntityDynamicFieldModuleEntityFrameworkCoreModule),
+    typeof(BaseModuleEntityFrameworkCoreModule),
+    typeof(AttachmentModuleEntityFrameworkCoreModule)
 )]
 public class MedoEntityFrameworkCoreModule : AbpModule
 {
@@ -58,15 +66,15 @@ public class MedoEntityFrameworkCoreModule : AbpModule
     {
         context.Services.AddAbpDbContext<MedoDbContext>(options =>
         {
-                /* Remove "includeAllEntities: true" to create
-                 * default repositories only for aggregate roots */
+            /* Remove "includeAllEntities: true" to create
+             * default repositories only for aggregate roots */
             options.AddDefaultRepositories(includeAllEntities: true);
         });
 
         context.Services.AddAbpDbContext<MedoTenantDbContext>(options =>
         {
-                /* Remove "includeAllEntities: true" to create
-                 * default repositories only for aggregate roots */
+            /* Remove "includeAllEntities: true" to create
+             * default repositories only for aggregate roots */
             options.AddDefaultRepositories(includeAllEntities: true);
         });
 
@@ -81,6 +89,6 @@ public class MedoEntityFrameworkCoreModule : AbpModule
             * See also MedoDbContextFactoryBase for EF Core tooling. */
             options.UseNpgsql();
         });
-        
+
     }
 }

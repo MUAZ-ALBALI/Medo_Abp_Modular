@@ -1,10 +1,19 @@
-﻿using Volo.Abp.Modularity;
+using AttachmentModule;
+using BaseModule;
+using EntityDynamicFieldModule;
+using NotificationModule;
+using Volo.Abp.Modularity;
 
 namespace Medo;
 
 [DependsOn(
     typeof(MedoDomainModule),
-    typeof(MedoTestBaseModule)
+    typeof(MedoTestBaseModule),
+    //Custom Added
+    typeof(NotificationModuleDomainTestModule),
+    typeof(EntityDynamicFieldModuleDomainTestModule),
+    typeof(BaseModuleDomainTestModule),
+    typeof(AttachmentModuleDomainTestModule)
 )]
 public class MedoDomainTestModule : AbpModule
 {

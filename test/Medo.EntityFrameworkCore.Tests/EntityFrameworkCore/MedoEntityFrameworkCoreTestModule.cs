@@ -1,5 +1,9 @@
-﻿using Microsoft.EntityFrameworkCore;
+using AttachmentModule.EntityFrameworkCore;
+using BaseModule.EntityFrameworkCore;
+using EntityDynamicFieldModule.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using NotificationModule.EntityFrameworkCore;
 using Volo.Abp;
 using Volo.Abp.Data;
 using Volo.Abp.EntityFrameworkCore;
@@ -15,7 +19,12 @@ namespace Medo.EntityFrameworkCore;
 [DependsOn(
     typeof(MedoApplicationTestModule),
     typeof(MedoEntityFrameworkCoreModule),
-    typeof(AbpEntityFrameworkCoreSqliteModule)
+    typeof(AbpEntityFrameworkCoreSqliteModule),
+    //Custom Added
+    typeof(NotificationModuleEntityFrameworkCoreTestModule),
+    typeof(EntityDynamicFieldModuleEntityFrameworkCoreTestModule),
+    typeof(BaseModuleEntityFrameworkCoreTestModule),
+    typeof(AttachmentModuleEntityFrameworkCoreTestModule)
 )]
 public class MedoEntityFrameworkCoreTestModule : AbpModule
 {

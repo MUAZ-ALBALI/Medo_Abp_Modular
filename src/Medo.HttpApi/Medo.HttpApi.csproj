@@ -1,23 +1,22 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
+<Project Sdk="Microsoft.NET.Sdk">
   <Import Project="..\..\common.props" />
-
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <RootNamespace>Medo</RootNamespace>
   </PropertyGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\Medo.Application.Contracts\Medo.Application.Contracts.csproj" />
+    <ProjectReference Include="../../modules/attachmentmodule/src/AttachmentModule.HttpApi/AttachmentModule.HttpApi.csproj" />
+    <ProjectReference Include="../../modules/basemodule/src/BaseModule.HttpApi/BaseModule.HttpApi.csproj" />
+    <ProjectReference Include="../../modules/entitydynamicfieldmodule/src/EntityDynamicFieldModule.HttpApi/EntityDynamicFieldModule.HttpApi.csproj" />
+    <ProjectReference Include="../../modules/notificationmodule/src/NotificationModule.HttpApi/NotificationModule.HttpApi.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="Volo.Abp.PermissionManagement.HttpApi" Version="11.0.0" />
     <PackageReference Include="Volo.Abp.FeatureManagement.HttpApi" Version="11.0.0" />
     <PackageReference Include="Volo.Abp.SettingManagement.HttpApi" Version="11.0.0" />
   </ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="Volo.Abp.Identity.Pro.HttpApi" Version="11.0.0" />
     <PackageReference Include="Volo.Abp.Account.Pro.Admin.HttpApi" Version="11.0.0" />
@@ -34,5 +33,4 @@
     <PackageReference Include="Volo.AIManagement.HttpApi" Version="11.0.0" />
     <PackageReference Include="Volo.AIManagement.Client.HttpApi" Version="11.0.0" />
   </ItemGroup>
-
 </Project>

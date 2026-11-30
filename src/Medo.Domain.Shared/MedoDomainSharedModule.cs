@@ -1,24 +1,28 @@
+using AttachmentModule;
+using BaseModule;
+using EntityDynamicFieldModule;
 using Medo.Localization;
+using NotificationModule;
 using Volo.Abp.AuditLogging;
 using Volo.Abp.BackgroundJobs;
+using Volo.Abp.BlobStoring.Database;
 using Volo.Abp.FeatureManagement;
+using Volo.Abp.Gdpr;
 using Volo.Abp.Identity;
+using Volo.Abp.LanguageManagement;
 using Volo.Abp.Localization;
 using Volo.Abp.Localization.ExceptionHandling;
-using Volo.Abp.Validation.Localization;
 using Volo.Abp.Modularity;
+using Volo.Abp.OpenIddict;
 using Volo.Abp.PermissionManagement;
 using Volo.Abp.SettingManagement;
-using Volo.Abp.VirtualFileSystem;
-using Volo.Abp.OpenIddict;
-using Volo.Abp.BlobStoring.Database;
-using Volo.Abp.LanguageManagement;
-using Volo.FileManagement;
 using Volo.Abp.TextTemplateManagement;
-using Volo.Saas;
+using Volo.Abp.Validation.Localization;
+using Volo.Abp.VirtualFileSystem;
 using Volo.Chat;
-using Volo.Abp.Gdpr;
 using Volo.CmsKit;
+using Volo.FileManagement;
+using Volo.Saas;
 
 namespace Medo;
 
@@ -37,7 +41,12 @@ namespace Medo;
     typeof(TextTemplateManagementDomainSharedModule),
     typeof(AbpGdprDomainSharedModule),
     typeof(CmsKitProDomainSharedModule),
-    typeof(BlobStoringDatabaseDomainSharedModule)
+    typeof(BlobStoringDatabaseDomainSharedModule),
+    //Custom Added
+    typeof(NotificationModuleDomainSharedModule),
+    typeof(EntityDynamicFieldModuleDomainSharedModule),
+    typeof(BaseModuleDomainSharedModule),
+    typeof(AttachmentModuleDomainSharedModule)
     )]
 public class MedoDomainSharedModule : AbpModule
 {
@@ -62,12 +71,12 @@ public class MedoDomainSharedModule : AbpModule
                 .AddVirtualJson("/Localization/Medo");
 
             options.DefaultResourceType = typeof(MedoResource);
-            
-            options.Languages.Add(new LanguageInfo("en", "en", "English")); 
-            options.Languages.Add(new LanguageInfo("ar", "ar", "Arabic")); 
+
+            options.Languages.Add(new LanguageInfo("en", "en", "English"));
+            options.Languages.Add(new LanguageInfo("ar", "ar", "Arabic"));
 
         });
-        
+
         Configure<AbpExceptionLocalizationOptions>(options =>
         {
             options.MapCodeNamespace("Medo", typeof(MedoResource));

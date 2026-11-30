@@ -1,13 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <Import Project="..\..\common.props" />
-
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <RootNamespace>Medo</RootNamespace>
   </PropertyGroup>
-
   <ItemGroup>
     <None Remove="appsettings.json" />
     <Content Include="appsettings.json">
@@ -21,14 +18,16 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="Volo.Abp.Autofac" Version="11.0.0" />
     <PackageReference Include="Volo.Abp.TestBase" Version="11.0.0" />
     <PackageReference Include="Volo.Abp.Authorization" Version="11.0.0" />
     <PackageReference Include="Volo.Abp.BackgroundJobs.Abstractions" Version="11.0.0" />
+    <ProjectReference Include="../../modules/attachmentmodule/test/AttachmentModule.TestBase/AttachmentModule.TestBase.csproj" />
+    <ProjectReference Include="../../modules/basemodule/test/BaseModule.TestBase/BaseModule.TestBase.csproj" />
+    <ProjectReference Include="../../modules/entitydynamicfieldmodule/test/EntityDynamicFieldModule.TestBase/EntityDynamicFieldModule.TestBase.csproj" />
+    <ProjectReference Include="../../modules/notificationmodule/test/NotificationModule.TestBase/NotificationModule.TestBase.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="NSubstitute" Version="5.3.0" />
@@ -41,5 +40,4 @@
     <PackageReference Include="xunit.extensibility.execution" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
   </ItemGroup>
-
 </Project>

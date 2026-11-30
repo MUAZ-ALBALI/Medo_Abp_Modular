@@ -4,7 +4,7 @@
     "Volo.Abp.LeptonXTheme": {
       "version": "6.0.0",
       "isInstalled": true,
-      "creationTime": "11/29/2026 13:26:45 +00:00"      
+      "creationTime": "11/29/2026 13:26:45 +00:00"
     },
     "Volo.Abp.TextTemplateManagement": {
       "version": "11.0.0",
@@ -19,7 +19,7 @@
     "Volo.Chat": {
       "version": "11.0.0",
       "isInstalled": true,
-      "creationTime": "11/29/2026 13:26:45 +00:00" 
+      "creationTime": "11/29/2026 13:26:45 +00:00"
     },
     "Volo.Abp.LanguageManagement": {
       "version": "11.0.0",
@@ -85,6 +85,18 @@
       "version": "11.0.0",
       "isInstalled": true,
       "creationTime": "11/29/2026 13:26:45 +00:00"
+    },
+    "AttachmentModule": {
+      "path": "modules/attachmentmodule/AttachmentModule.abpmdl"
+    },
+    "BaseModule": {
+      "path": "modules/basemodule/BaseModule.abpmdl"
+    },
+    "EntityDynamicFieldModule": {
+      "path": "modules/entitydynamicfieldmodule/EntityDynamicFieldModule.abpmdl"
+    },
+    "NotificationModule": {
+      "path": "modules/notificationmodule/NotificationModule.abpmdl"
     }
   },
   "folders": {

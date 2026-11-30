@@ -1,44 +1,42 @@
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
+using AttachmentModule;
+using BaseModule;
+using EntityDynamicFieldModule;
 using Medo.Localization;
 using Medo.MultiTenancy;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using NotificationModule;
 using System;
+using Volo.Abp.AuditLogging;
+using Volo.Abp.BackgroundJobs;
+using Volo.Abp.BlobStoring;
+using Volo.Abp.BlobStoring.Database;
+using Volo.Abp.BlobStoring.FileSystem;
+using Volo.Abp.Caching;
+using Volo.Abp.Commercial.SuiteTemplates;
+using Volo.Abp.Emailing;
+using Volo.Abp.FeatureManagement;
+using Volo.Abp.Gdpr;
+using Volo.Abp.Identity;
+using Volo.Abp.LanguageManagement;
 using Volo.Abp.Localization;
 using Volo.Abp.Modularity;
 using Volo.Abp.MultiTenancy;
-using Volo.Abp.PermissionManagement.Identity;
-using Volo.Abp.SettingManagement;
-using Volo.Abp.BlobStoring.Database;
-using Volo.Abp.BlobStoring;
-using Volo.Abp.BlobStoring.FileSystem;
-using Volo.Abp.Caching;
 using Volo.Abp.OpenIddict;
+using Volo.Abp.PermissionManagement.Identity;
 using Volo.Abp.PermissionManagement.OpenIddict;
-using Volo.Abp.AuditLogging;
-using Volo.Abp.BackgroundJobs;
-using Volo.Abp.Emailing;
-using Volo.Abp.FeatureManagement;
-using Volo.Abp.Identity;
-using Volo.Abp.Commercial.SuiteTemplates;
-using Volo.Abp.LanguageManagement;
-using Volo.FileManagement;
+using Volo.Abp.SettingManagement;
 using Volo.Abp.TextTemplateManagement;
-using Volo.Saas;
-using Volo.Abp.Gdpr;
-using Volo.Chat;
-using Volo.CmsKit;
-using Volo.CmsKit.Contact;
-using Volo.CmsKit.Newsletters;
-using Microsoft.Extensions.AI;
-using Volo.Abp.AI;
 using Volo.AIManagement;
-using Volo.AIManagement.Factory;
-using Volo.AIManagement.OpenAI;
-using OpenAI;
-using System.ClientModel;
 using Volo.AIManagement.Ollama;
+using Volo.AIManagement.OpenAI;
 using Volo.AIManagement.VectorStores.Pgvector;
 using Volo.AIManagement.VectorStores.Qdrant;
+using Volo.Chat;
+using Volo.CmsKit;
+using Volo.CmsKit.Newsletters;
+using Volo.FileManagement;
+using Volo.Saas;
 
 namespace Medo;
 
@@ -68,7 +66,12 @@ namespace Medo;
     typeof(AIManagementPgvectorModule),
     typeof(AIManagementQdrantVectorStoreModule),
     typeof(BlobStoringDatabaseDomainModule),
-    typeof(AbpBlobStoringFileSystemModule)
+    typeof(AbpBlobStoringFileSystemModule),
+    //Custom Added
+    typeof(NotificationModuleDomainModule),
+    typeof(EntityDynamicFieldModuleDomainModule),
+    typeof(BaseModuleDomainModule),
+    typeof(AttachmentModuleDomainModule)
     )]
 public class MedoDomainModule : AbpModule
 {
