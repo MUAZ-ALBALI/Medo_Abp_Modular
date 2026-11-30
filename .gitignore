@@ -283,5 +283,7 @@ src/Medo.Blazor.Server.Tiered/Logs/*
 tempkey.rsa
 tempkey.jwk
 
+!**/packages/Core.EntityTypeDefinition
+!**/packages/Core.MultiLingual
 
 appsettings.secrets.json
