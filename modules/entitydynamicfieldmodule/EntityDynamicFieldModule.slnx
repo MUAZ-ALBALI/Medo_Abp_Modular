@@ -1,0 +1,24 @@
+<Solution>
+    <Configurations>
+        <Platform Name="Any CPU" />
+    </Configurations>
+
+    <Folder Name="/src/">
+        <Project Path="src/EntityDynamicFieldModule.Domain.Shared/EntityDynamicFieldModule.Domain.Shared.csproj" />
+        <Project Path="src/EntityDynamicFieldModule.Domain/EntityDynamicFieldModule.Domain.csproj" />
+        <Project Path="src/EntityDynamicFieldModule.Application.Contracts/EntityDynamicFieldModule.Application.Contracts.csproj" />
+        <Project Path="src/EntityDynamicFieldModule.Application/EntityDynamicFieldModule.Application.csproj" />
+        <Project Path="src/EntityDynamicFieldModule.EntityFrameworkCore/EntityDynamicFieldModule.EntityFrameworkCore.csproj" />
+        <Project Path="src/EntityDynamicFieldModule.HttpApi/EntityDynamicFieldModule.HttpApi.csproj" />
+        <Project Path="src/EntityDynamicFieldModule.HttpApi.Client/EntityDynamicFieldModule.HttpApi.Client.csproj" />
+        <Project Path="src/EntityDynamicFieldModule.Web/EntityDynamicFieldModule.Web.csproj" />
+        <Project Path="src/EntityDynamicFieldModule.Installer/EntityDynamicFieldModule.Installer.csproj" />
+    </Folder>
+    
+    <Folder Name="/test/">
+        <Project Path="test/EntityDynamicFieldModule.TestBase/EntityDynamicFieldModule.TestBase.csproj" />
+        <Project Path="test/EntityDynamicFieldModule.EntityFrameworkCore.Tests/EntityDynamicFieldModule.EntityFrameworkCore.Tests.csproj" />
+        <Project Path="test/EntityDynamicFieldModule.Domain.Tests/EntityDynamicFieldModule.Domain.Tests.csproj" />
+        <Project Path="test/EntityDynamicFieldModule.Application.Tests/EntityDynamicFieldModule.Application.Tests.csproj" />
+    </Folder>
+</Solution>

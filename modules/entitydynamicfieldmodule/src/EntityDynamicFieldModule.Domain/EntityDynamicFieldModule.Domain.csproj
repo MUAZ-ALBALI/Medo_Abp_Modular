@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\common.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>EntityDynamicFieldModule</RootNamespace>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.Ddd.Domain" Version="11.0.0"/>
+    <ProjectReference Include="..\EntityDynamicFieldModule.Domain.Shared\EntityDynamicFieldModule.Domain.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

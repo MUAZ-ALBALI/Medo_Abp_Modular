@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\common.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>BaseModule</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.Mapperly" Version="11.0.0" />
+    <PackageReference Include="Volo.Abp.Ddd.Application" Version="11.0.0" />
+    <ProjectReference Include="..\BaseModule.Application.Contracts\BaseModule.Application.Contracts.csproj" />
+    <ProjectReference Include="..\BaseModule.Domain\BaseModule.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

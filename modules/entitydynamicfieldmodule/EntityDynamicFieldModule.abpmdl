@@ -1,0 +1,62 @@
+{
+  "folders": {
+    "items": {
+      "src": {},
+      "test": {}
+    }
+  },
+  "packages": {
+    "EntityDynamicFieldModule.Domain": {
+      "path": "src/EntityDynamicFieldModule.Domain/EntityDynamicFieldModule.Domain.abppkg",
+      "folder": "src"
+    },
+    "EntityDynamicFieldModule.Application.Contracts": {
+      "path": "src/EntityDynamicFieldModule.Application.Contracts/EntityDynamicFieldModule.Application.Contracts.abppkg",
+      "folder": "src"
+    },
+    "EntityDynamicFieldModule.Application": {
+      "path": "src/EntityDynamicFieldModule.Application/EntityDynamicFieldModule.Application.abppkg",
+      "folder": "src"
+    },
+    "EntityDynamicFieldModule.EntityFrameworkCore": {
+      "path": "src/EntityDynamicFieldModule.EntityFrameworkCore/EntityDynamicFieldModule.EntityFrameworkCore.abppkg",
+      "folder": "src"
+    },
+    "EntityDynamicFieldModule.HttpApi": {
+      "path": "src/EntityDynamicFieldModule.HttpApi/EntityDynamicFieldModule.HttpApi.abppkg",
+      "folder": "src"
+    },
+    "EntityDynamicFieldModule.HttpApi.Client": {
+      "path": "src/EntityDynamicFieldModule.HttpApi.Client/EntityDynamicFieldModule.HttpApi.Client.abppkg",
+      "folder": "src"
+    },
+    "EntityDynamicFieldModule.Web": {
+      "path": "src/EntityDynamicFieldModule.Web/EntityDynamicFieldModule.Web.abppkg",
+      "folder": "src"
+    },
+    "EntityDynamicFieldModule.TestBase": {
+      "path": "test/EntityDynamicFieldModule.TestBase/EntityDynamicFieldModule.TestBase.abppkg",
+      "folder": "test"
+    },
+    "EntityDynamicFieldModule.EntityFrameworkCore.Tests": {
+      "path": "test/EntityDynamicFieldModule.EntityFrameworkCore.Tests/EntityDynamicFieldModule.EntityFrameworkCore.Tests.abppkg",
+      "folder": "test"
+    },
+    "EntityDynamicFieldModule.Domain.Tests": {
+      "path": "test/EntityDynamicFieldModule.Domain.Tests/EntityDynamicFieldModule.Domain.Tests.abppkg",
+      "folder": "test"
+    },
+    "EntityDynamicFieldModule.Application.Tests": {
+      "path": "test/EntityDynamicFieldModule.Application.Tests/EntityDynamicFieldModule.Application.Tests.abppkg",
+      "folder": "test"
+    },
+    "EntityDynamicFieldModule.Domain.Shared": {
+      "path": "src/EntityDynamicFieldModule.Domain.Shared/EntityDynamicFieldModule.Domain.Shared.abppkg",
+      "folder": "src"
+    },
+    "EntityDynamicFieldModule.Installer": {
+       "path": "src/EntityDynamicFieldModule.Installer/EntityDynamicFieldModule.Installer.abppkg",
+       "folder": "src"
+    }
+  }
+}

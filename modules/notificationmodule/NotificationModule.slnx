@@ -1,0 +1,24 @@
+<Solution>
+    <Configurations>
+        <Platform Name="Any CPU" />
+    </Configurations>
+
+    <Folder Name="/src/">
+        <Project Path="src/NotificationModule.Domain.Shared/NotificationModule.Domain.Shared.csproj" />
+        <Project Path="src/NotificationModule.Domain/NotificationModule.Domain.csproj" />
+        <Project Path="src/NotificationModule.Application.Contracts/NotificationModule.Application.Contracts.csproj" />
+        <Project Path="src/NotificationModule.Application/NotificationModule.Application.csproj" />
+        <Project Path="src/NotificationModule.EntityFrameworkCore/NotificationModule.EntityFrameworkCore.csproj" />
+        <Project Path="src/NotificationModule.HttpApi/NotificationModule.HttpApi.csproj" />
+        <Project Path="src/NotificationModule.HttpApi.Client/NotificationModule.HttpApi.Client.csproj" />
+        <Project Path="src/NotificationModule.Web/NotificationModule.Web.csproj" />
+        <Project Path="src/NotificationModule.Installer/NotificationModule.Installer.csproj" />
+    </Folder>
+    
+    <Folder Name="/test/">
+        <Project Path="test/NotificationModule.TestBase/NotificationModule.TestBase.csproj" />
+        <Project Path="test/NotificationModule.EntityFrameworkCore.Tests/NotificationModule.EntityFrameworkCore.Tests.csproj" />
+        <Project Path="test/NotificationModule.Domain.Tests/NotificationModule.Domain.Tests.csproj" />
+        <Project Path="test/NotificationModule.Application.Tests/NotificationModule.Application.Tests.csproj" />
+    </Folder>
+</Solution>

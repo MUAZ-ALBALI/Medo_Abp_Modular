@@ -1,0 +1,24 @@
+<Solution>
+    <Configurations>
+        <Platform Name="Any CPU" />
+    </Configurations>
+
+    <Folder Name="/src/">
+        <Project Path="src/BaseModule.Domain.Shared/BaseModule.Domain.Shared.csproj" />
+        <Project Path="src/BaseModule.Domain/BaseModule.Domain.csproj" />
+        <Project Path="src/BaseModule.Application.Contracts/BaseModule.Application.Contracts.csproj" />
+        <Project Path="src/BaseModule.Application/BaseModule.Application.csproj" />
+        <Project Path="src/BaseModule.EntityFrameworkCore/BaseModule.EntityFrameworkCore.csproj" />
+        <Project Path="src/BaseModule.HttpApi/BaseModule.HttpApi.csproj" />
+        <Project Path="src/BaseModule.HttpApi.Client/BaseModule.HttpApi.Client.csproj" />
+        <Project Path="src/BaseModule.Web/BaseModule.Web.csproj" />
+        <Project Path="src/BaseModule.Installer/BaseModule.Installer.csproj" />
+    </Folder>
+    
+    <Folder Name="/test/">
+        <Project Path="test/BaseModule.TestBase/BaseModule.TestBase.csproj" />
+        <Project Path="test/BaseModule.EntityFrameworkCore.Tests/BaseModule.EntityFrameworkCore.Tests.csproj" />
+        <Project Path="test/BaseModule.Domain.Tests/BaseModule.Domain.Tests.csproj" />
+        <Project Path="test/BaseModule.Application.Tests/BaseModule.Application.Tests.csproj" />
+    </Folder>
+</Solution>

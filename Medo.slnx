@@ -1,4 +1,77 @@
 <Solution>
+    <Folder Name="/modules/" />
+    <Folder Name="/modules/BaseModule/" />
+    <Folder Name="/modules/BaseModule/src/">
+        <Project Path="modules/basemodule/src/BaseModule.Application.Contracts/BaseModule.Application.Contracts.csproj" />
+        <Project Path="modules/basemodule/src/BaseModule.Application/BaseModule.Application.csproj" />
+        <Project Path="modules/basemodule/src/BaseModule.Domain.Shared/BaseModule.Domain.Shared.csproj" />
+        <Project Path="modules/basemodule/src/BaseModule.Domain/BaseModule.Domain.csproj" />
+        <Project Path="modules/basemodule/src/BaseModule.EntityFrameworkCore/BaseModule.EntityFrameworkCore.csproj" />
+        <Project Path="modules/basemodule/src/BaseModule.HttpApi.Client/BaseModule.HttpApi.Client.csproj" />
+        <Project Path="modules/basemodule/src/BaseModule.HttpApi/BaseModule.HttpApi.csproj" />
+        <Project Path="modules/basemodule/src/BaseModule.Installer/BaseModule.Installer.csproj" />
+        <Project Path="modules/basemodule/src/BaseModule.Web/BaseModule.Web.csproj" />
+    </Folder>
+    <Folder Name="/modules/BaseModule/test/">
+        <Project Path="modules/basemodule/test/BaseModule.Application.Tests/BaseModule.Application.Tests.csproj" />
+        <Project Path="modules/basemodule/test/BaseModule.Domain.Tests/BaseModule.Domain.Tests.csproj" />
+        <Project Path="modules/basemodule/test/BaseModule.EntityFrameworkCore.Tests/BaseModule.EntityFrameworkCore.Tests.csproj" />
+        <Project Path="modules/basemodule/test/BaseModule.TestBase/BaseModule.TestBase.csproj" />
+    </Folder>
+    <Folder Name="/modules/AttachmentModule/" />
+    <Folder Name="/modules/AttachmentModule/src/">
+        <Project Path="modules/attachmentmodule/src/AttachmentModule.Application.Contracts/AttachmentModule.Application.Contracts.csproj" />
+        <Project Path="modules/attachmentmodule/src/AttachmentModule.Application/AttachmentModule.Application.csproj" />
+        <Project Path="modules/attachmentmodule/src/AttachmentModule.Domain.Shared/AttachmentModule.Domain.Shared.csproj" />
+        <Project Path="modules/attachmentmodule/src/AttachmentModule.Domain/AttachmentModule.Domain.csproj" />
+        <Project Path="modules/attachmentmodule/src/AttachmentModule.EntityFrameworkCore/AttachmentModule.EntityFrameworkCore.csproj" />
+        <Project Path="modules/attachmentmodule/src/AttachmentModule.HttpApi.Client/AttachmentModule.HttpApi.Client.csproj" />
+        <Project Path="modules/attachmentmodule/src/AttachmentModule.HttpApi/AttachmentModule.HttpApi.csproj" />
+        <Project Path="modules/attachmentmodule/src/AttachmentModule.Installer/AttachmentModule.Installer.csproj" />
+        <Project Path="modules/attachmentmodule/src/AttachmentModule.Web/AttachmentModule.Web.csproj" />
+    </Folder>
+    <Folder Name="/modules/AttachmentModule/test/">
+        <Project Path="modules/attachmentmodule/test/AttachmentModule.Application.Tests/AttachmentModule.Application.Tests.csproj" />
+        <Project Path="modules/attachmentmodule/test/AttachmentModule.Domain.Tests/AttachmentModule.Domain.Tests.csproj" />
+        <Project Path="modules/attachmentmodule/test/AttachmentModule.EntityFrameworkCore.Tests/AttachmentModule.EntityFrameworkCore.Tests.csproj" />
+        <Project Path="modules/attachmentmodule/test/AttachmentModule.TestBase/AttachmentModule.TestBase.csproj" />
+    </Folder>
+    <Folder Name="/modules/EntityDynamicFieldModule/" />
+    <Folder Name="/modules/EntityDynamicFieldModule/src/">
+        <Project Path="modules/entitydynamicfieldmodule/src/EntityDynamicFieldModule.Application.Contracts/EntityDynamicFieldModule.Application.Contracts.csproj" />
+        <Project Path="modules/entitydynamicfieldmodule/src/EntityDynamicFieldModule.Application/EntityDynamicFieldModule.Application.csproj" />
+        <Project Path="modules/entitydynamicfieldmodule/src/EntityDynamicFieldModule.Domain.Shared/EntityDynamicFieldModule.Domain.Shared.csproj" />
+        <Project Path="modules/entitydynamicfieldmodule/src/EntityDynamicFieldModule.Domain/EntityDynamicFieldModule.Domain.csproj" />
+        <Project Path="modules/entitydynamicfieldmodule/src/EntityDynamicFieldModule.EntityFrameworkCore/EntityDynamicFieldModule.EntityFrameworkCore.csproj" />
+        <Project Path="modules/entitydynamicfieldmodule/src/EntityDynamicFieldModule.HttpApi.Client/EntityDynamicFieldModule.HttpApi.Client.csproj" />
+        <Project Path="modules/entitydynamicfieldmodule/src/EntityDynamicFieldModule.HttpApi/EntityDynamicFieldModule.HttpApi.csproj" />
+        <Project Path="modules/entitydynamicfieldmodule/src/EntityDynamicFieldModule.Installer/EntityDynamicFieldModule.Installer.csproj" />
+        <Project Path="modules/entitydynamicfieldmodule/src/EntityDynamicFieldModule.Web/EntityDynamicFieldModule.Web.csproj" />
+    </Folder>
+    <Folder Name="/modules/EntityDynamicFieldModule/test/">
+        <Project Path="modules/entitydynamicfieldmodule/test/EntityDynamicFieldModule.Application.Tests/EntityDynamicFieldModule.Application.Tests.csproj" />
+        <Project Path="modules/entitydynamicfieldmodule/test/EntityDynamicFieldModule.Domain.Tests/EntityDynamicFieldModule.Domain.Tests.csproj" />
+        <Project Path="modules/entitydynamicfieldmodule/test/EntityDynamicFieldModule.EntityFrameworkCore.Tests/EntityDynamicFieldModule.EntityFrameworkCore.Tests.csproj" />
+        <Project Path="modules/entitydynamicfieldmodule/test/EntityDynamicFieldModule.TestBase/EntityDynamicFieldModule.TestBase.csproj" />
+    </Folder>
+    <Folder Name="/modules/NotificationModule/" />
+    <Folder Name="/modules/NotificationModule/src/">
+        <Project Path="modules/notificationmodule/src/NotificationModule.Application.Contracts/NotificationModule.Application.Contracts.csproj" />
+        <Project Path="modules/notificationmodule/src/NotificationModule.Application/NotificationModule.Application.csproj" />
+        <Project Path="modules/notificationmodule/src/NotificationModule.Domain.Shared/NotificationModule.Domain.Shared.csproj" />
+        <Project Path="modules/notificationmodule/src/NotificationModule.Domain/NotificationModule.Domain.csproj" />
+        <Project Path="modules/notificationmodule/src/NotificationModule.EntityFrameworkCore/NotificationModule.EntityFrameworkCore.csproj" />
+        <Project Path="modules/notificationmodule/src/NotificationModule.HttpApi.Client/NotificationModule.HttpApi.Client.csproj" />
+        <Project Path="modules/notificationmodule/src/NotificationModule.HttpApi/NotificationModule.HttpApi.csproj" />
+        <Project Path="modules/notificationmodule/src/NotificationModule.Installer/NotificationModule.Installer.csproj" />
+        <Project Path="modules/notificationmodule/src/NotificationModule.Web/NotificationModule.Web.csproj" />
+    </Folder>
+    <Folder Name="/modules/NotificationModule/test/">
+        <Project Path="modules/notificationmodule/test/NotificationModule.Application.Tests/NotificationModule.Application.Tests.csproj" />
+        <Project Path="modules/notificationmodule/test/NotificationModule.Domain.Tests/NotificationModule.Domain.Tests.csproj" />
+        <Project Path="modules/notificationmodule/test/NotificationModule.EntityFrameworkCore.Tests/NotificationModule.EntityFrameworkCore.Tests.csproj" />
+        <Project Path="modules/notificationmodule/test/NotificationModule.TestBase/NotificationModule.TestBase.csproj" />
+    </Folder>
     <Folder Name="/packages/">
         <Project Path="packages/Core.EntityTypeDefinition/Core.EntityTypeDefinition.csproj" />
         <Project Path="packages/Core.MultiLingual/Core.MultiLingual.csproj" />

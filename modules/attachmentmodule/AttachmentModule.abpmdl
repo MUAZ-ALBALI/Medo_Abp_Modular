@@ -1,0 +1,62 @@
+{
+  "folders": {
+    "items": {
+      "src": {},
+      "test": {}
+    }
+  },
+  "packages": {
+    "AttachmentModule.Domain": {
+      "path": "src/AttachmentModule.Domain/AttachmentModule.Domain.abppkg",
+      "folder": "src"
+    },
+    "AttachmentModule.Application.Contracts": {
+      "path": "src/AttachmentModule.Application.Contracts/AttachmentModule.Application.Contracts.abppkg",
+      "folder": "src"
+    },
+    "AttachmentModule.Application": {
+      "path": "src/AttachmentModule.Application/AttachmentModule.Application.abppkg",
+      "folder": "src"
+    },
+    "AttachmentModule.EntityFrameworkCore": {
+      "path": "src/AttachmentModule.EntityFrameworkCore/AttachmentModule.EntityFrameworkCore.abppkg",
+      "folder": "src"
+    },
+    "AttachmentModule.HttpApi": {
+      "path": "src/AttachmentModule.HttpApi/AttachmentModule.HttpApi.abppkg",
+      "folder": "src"
+    },
+    "AttachmentModule.HttpApi.Client": {
+      "path": "src/AttachmentModule.HttpApi.Client/AttachmentModule.HttpApi.Client.abppkg",
+      "folder": "src"
+    },
+    "AttachmentModule.Web": {
+      "path": "src/AttachmentModule.Web/AttachmentModule.Web.abppkg",
+      "folder": "src"
+    },
+    "AttachmentModule.TestBase": {
+      "path": "test/AttachmentModule.TestBase/AttachmentModule.TestBase.abppkg",
+      "folder": "test"
+    },
+    "AttachmentModule.EntityFrameworkCore.Tests": {
+      "path": "test/AttachmentModule.EntityFrameworkCore.Tests/AttachmentModule.EntityFrameworkCore.Tests.abppkg",
+      "folder": "test"
+    },
+    "AttachmentModule.Domain.Tests": {
+      "path": "test/AttachmentModule.Domain.Tests/AttachmentModule.Domain.Tests.abppkg",
+      "folder": "test"
+    },
+    "AttachmentModule.Application.Tests": {
+      "path": "test/AttachmentModule.Application.Tests/AttachmentModule.Application.Tests.abppkg",
+      "folder": "test"
+    },
+    "AttachmentModule.Domain.Shared": {
+      "path": "src/AttachmentModule.Domain.Shared/AttachmentModule.Domain.Shared.abppkg",
+      "folder": "src"
+    },
+    "AttachmentModule.Installer": {
+       "path": "src/AttachmentModule.Installer/AttachmentModule.Installer.abppkg",
+       "folder": "src"
+    }
+  }
+}

@@ -23,12 +23,12 @@
       "path": "modules/notificationmodule/NotificationModule.abpmdl",
       "folder": "modules"
     },
-    "EntityDynamicFieldModule": {
-      "path": "modules/entitydynamicfieldmodule/EntityDynamicFieldModule.abpmdl",
-      "folder": "modules"
-    },
     "AttachmentModule": {
       "path": "modules/attachmentmodule/AttachmentModule.abpmdl",
+      "folder": "modules"
+    },
+    "EntityDynamicFieldModule": {
+      "path": "modules/entitydynamicfieldmodule/EntityDynamicFieldModule.abpmdl",
       "folder": "modules"
     }
   },

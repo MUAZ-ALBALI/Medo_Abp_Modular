@@ -1,0 +1,62 @@
+{
+  "folders": {
+    "items": {
+      "src": {},
+      "test": {}
+    }
+  },
+  "packages": {
+    "BaseModule.Domain": {
+      "path": "src/BaseModule.Domain/BaseModule.Domain.abppkg",
+      "folder": "src"
+    },
+    "BaseModule.Application.Contracts": {
+      "path": "src/BaseModule.Application.Contracts/BaseModule.Application.Contracts.abppkg",
+      "folder": "src"
+    },
+    "BaseModule.Application": {
+      "path": "src/BaseModule.Application/BaseModule.Application.abppkg",
+      "folder": "src"
+    },
+    "BaseModule.EntityFrameworkCore": {
+      "path": "src/BaseModule.EntityFrameworkCore/BaseModule.EntityFrameworkCore.abppkg",
+      "folder": "src"
+    },
+    "BaseModule.HttpApi": {
+      "path": "src/BaseModule.HttpApi/BaseModule.HttpApi.abppkg",
+      "folder": "src"
+    },
+    "BaseModule.HttpApi.Client": {
+      "path": "src/BaseModule.HttpApi.Client/BaseModule.HttpApi.Client.abppkg",
+      "folder": "src"
+    },
+    "BaseModule.Web": {
+      "path": "src/BaseModule.Web/BaseModule.Web.abppkg",
+      "folder": "src"
+    },
+    "BaseModule.TestBase": {
+      "path": "test/BaseModule.TestBase/BaseModule.TestBase.abppkg",
+      "folder": "test"
+    },
+    "BaseModule.EntityFrameworkCore.Tests": {
+      "path": "test/BaseModule.EntityFrameworkCore.Tests/BaseModule.EntityFrameworkCore.Tests.abppkg",
+      "folder": "test"
+    },
+    "BaseModule.Domain.Tests": {
+      "path": "test/BaseModule.Domain.Tests/BaseModule.Domain.Tests.abppkg",
+      "folder": "test"
+    },
+    "BaseModule.Application.Tests": {
+      "path": "test/BaseModule.Application.Tests/BaseModule.Application.Tests.abppkg",
+      "folder": "test"
+    },
+    "BaseModule.Domain.Shared": {
+      "path": "src/BaseModule.Domain.Shared/BaseModule.Domain.Shared.abppkg",
+      "folder": "src"
+    },
+    "BaseModule.Installer": {
+       "path": "src/BaseModule.Installer/BaseModule.Installer.abppkg",
+       "folder": "src"
+    }
+  }
+}

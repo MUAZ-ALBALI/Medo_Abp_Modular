@@ -1,0 +1,62 @@
+{
+  "folders": {
+    "items": {
+      "src": {},
+      "test": {}
+    }
+  },
+  "packages": {
+    "NotificationModule.Domain": {
+      "path": "src/NotificationModule.Domain/NotificationModule.Domain.abppkg",
+      "folder": "src"
+    },
+    "NotificationModule.Application.Contracts": {
+      "path": "src/NotificationModule.Application.Contracts/NotificationModule.Application.Contracts.abppkg",
+      "folder": "src"
+    },
+    "NotificationModule.Application": {
+      "path": "src/NotificationModule.Application/NotificationModule.Application.abppkg",
+      "folder": "src"
+    },
+    "NotificationModule.EntityFrameworkCore": {
+      "path": "src/NotificationModule.EntityFrameworkCore/NotificationModule.EntityFrameworkCore.abppkg",
+      "folder": "src"
+    },
+    "NotificationModule.HttpApi": {
+      "path": "src/NotificationModule.HttpApi/NotificationModule.HttpApi.abppkg",
+      "folder": "src"
+    },
+    "NotificationModule.HttpApi.Client": {
+      "path": "src/NotificationModule.HttpApi.Client/NotificationModule.HttpApi.Client.abppkg",
+      "folder": "src"
+    },
+    "NotificationModule.Web": {
+      "path": "src/NotificationModule.Web/NotificationModule.Web.abppkg",
+      "folder": "src"
+    },
+    "NotificationModule.TestBase": {
+      "path": "test/NotificationModule.TestBase/NotificationModule.TestBase.abppkg",
+      "folder": "test"
+    },
+    "NotificationModule.EntityFrameworkCore.Tests": {
+      "path": "test/NotificationModule.EntityFrameworkCore.Tests/NotificationModule.EntityFrameworkCore.Tests.abppkg",
+      "folder": "test"
+    },
+    "NotificationModule.Domain.Tests": {
+      "path": "test/NotificationModule.Domain.Tests/NotificationModule.Domain.Tests.abppkg",
+      "folder": "test"
+    },
+    "NotificationModule.Application.Tests": {
+      "path": "test/NotificationModule.Application.Tests/NotificationModule.Application.Tests.abppkg",
+      "folder": "test"
+    },
+    "NotificationModule.Domain.Shared": {
+      "path": "src/NotificationModule.Domain.Shared/NotificationModule.Domain.Shared.abppkg",
+      "folder": "src"
+    },
+    "NotificationModule.Installer": {
+       "path": "src/NotificationModule.Installer/NotificationModule.Installer.abppkg",
+       "folder": "src"
+    }
+  }
+}

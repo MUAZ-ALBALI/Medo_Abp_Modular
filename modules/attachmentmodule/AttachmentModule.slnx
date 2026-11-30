@@ -1,0 +1,24 @@
+<Solution>
+    <Configurations>
+        <Platform Name="Any CPU" />
+    </Configurations>
+
+    <Folder Name="/src/">
+        <Project Path="src/AttachmentModule.Domain.Shared/AttachmentModule.Domain.Shared.csproj" />
+        <Project Path="src/AttachmentModule.Domain/AttachmentModule.Domain.csproj" />
+        <Project Path="src/AttachmentModule.Application.Contracts/AttachmentModule.Application.Contracts.csproj" />
+        <Project Path="src/AttachmentModule.Application/AttachmentModule.Application.csproj" />
+        <Project Path="src/AttachmentModule.EntityFrameworkCore/AttachmentModule.EntityFrameworkCore.csproj" />
+        <Project Path="src/AttachmentModule.HttpApi/AttachmentModule.HttpApi.csproj" />
+        <Project Path="src/AttachmentModule.HttpApi.Client/AttachmentModule.HttpApi.Client.csproj" />
+        <Project Path="src/AttachmentModule.Web/AttachmentModule.Web.csproj" />
+        <Project Path="src/AttachmentModule.Installer/AttachmentModule.Installer.csproj" />
+    </Folder>
+    
+    <Folder Name="/test/">
+        <Project Path="test/AttachmentModule.TestBase/AttachmentModule.TestBase.csproj" />
+        <Project Path="test/AttachmentModule.EntityFrameworkCore.Tests/AttachmentModule.EntityFrameworkCore.Tests.csproj" />
+        <Project Path="test/AttachmentModule.Domain.Tests/AttachmentModule.Domain.Tests.csproj" />
+        <Project Path="test/AttachmentModule.Application.Tests/AttachmentModule.Application.Tests.csproj" />
+    </Folder>
+</Solution>
