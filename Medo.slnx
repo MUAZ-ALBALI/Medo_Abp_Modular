@@ -8,6 +8,7 @@
         <File Path=".editorconfig" />
         <File Path=".gitattributes" />
         <File Path=".gitignore" />
+        <File Path="check-db-async.ps1" />
         <File Path="common.props" />
         <File Path="DeleteBinObjFolders_Clean_Restore_Format_Build.bat" />
         <File Path="Directory.DotSettings" />
