@@ -1,4 +1,4 @@
-# How To use the AttachmentModule?
+# How To Install and Use The AttachmentModule?
 
 After adding the `AttachmentModule` to your solution and let your Modules deppends on it,
 

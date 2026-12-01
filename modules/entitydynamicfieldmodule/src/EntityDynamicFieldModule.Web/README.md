@@ -1,4 +1,4 @@
-# How To use the EntityDynamicFieldModule?
+# How To Install and Use The EntityDynamicFieldModule?
 
 After adding the `EntityDynamicFieldModule` to your solution and let your Modules deppends on it,
 then you can use it to add dynamic fields to your entities.

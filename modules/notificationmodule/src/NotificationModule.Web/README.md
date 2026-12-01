@@ -1,8 +1,8 @@
-# How To use the AttachmentModule?
+# How To Install and Use The NotificationModule?
 
-After adding the `AttachmentModule` to your solution and let your Modules deppends on it,
+After adding the `NotificationModule` to your solution and let your Modules deppends on it,
 
-* Following these steps to add dynamic fields to your `Create/Update page`:
+* Following these steps:
 	1. must be registerd in your `Application.Contracts` module, in the `ConfigureServices` method:
 	```csharp
 		Configure<NotificationTypeOptions>(options =>
