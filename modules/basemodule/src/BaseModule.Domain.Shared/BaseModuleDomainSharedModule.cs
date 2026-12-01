@@ -1,8 +1,10 @@
-﻿using Volo.Abp.Modularity;
-using Volo.Abp.Localization;
-using BaseModule.Localization;
+﻿using BaseModule.Localization;
+using Core.EntityTypeDefinition;
+using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.Domain;
+using Volo.Abp.Localization;
 using Volo.Abp.Localization.ExceptionHandling;
+using Volo.Abp.Modularity;
 using Volo.Abp.Validation;
 using Volo.Abp.Validation.Localization;
 using Volo.Abp.VirtualFileSystem;
@@ -34,5 +36,7 @@ public class BaseModuleDomainSharedModule : AbpModule
         {
             options.MapCodeNamespace("BaseModule", typeof(BaseModuleResource));
         });
+
+        context.Services.AddTransient(typeof(IEntityTypeDefinitionStore<>), typeof(EntityTypeDefinitionStore<>));
     }
 }

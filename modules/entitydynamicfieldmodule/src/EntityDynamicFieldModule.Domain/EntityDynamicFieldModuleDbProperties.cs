@@ -2,7 +2,7 @@
 
 public static class EntityDynamicFieldModuleDbProperties
 {
-    public static string DbTablePrefix { get; set; } = "EntityDynamicFieldModule";
+    public static string DbTablePrefix { get; set; } = "EntityDynamicFieldModule_";
 
     public static string? DbSchema { get; set; } = null;
 

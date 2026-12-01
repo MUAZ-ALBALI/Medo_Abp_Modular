@@ -2,7 +2,7 @@
 
 public static class BaseModuleDbProperties
 {
-    public static string DbTablePrefix { get; set; } = "BaseModule";
+    public static string DbTablePrefix { get; set; } = "BaseModule_";
 
     public static string? DbSchema { get; set; } = null;
 

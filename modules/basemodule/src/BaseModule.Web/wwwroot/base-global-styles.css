@@ -1,0 +1,24 @@
+
+/*start intl-tel-input*/
+[data-bs-theme="dark"] .iti {
+    --iti-border-color: #5b5b5b;
+    --iti-dialcode-color: #999999;
+    --iti-dropdown-bg: #0d1117;
+    --iti-icon-color: #aaaaaa;
+    --iti-hover-color: #30363d;
+}
+.iti {
+    width: 100%
+}
+.iti__selected-dial-code {
+    display: none
+}
+.iti--inline-dropdown .iti__dropdown-content {
+    z-index: 3
+}
+/*end intl-tel-input*/
+
+fieldset legend {
+    float: none;
+    width: auto;
+}

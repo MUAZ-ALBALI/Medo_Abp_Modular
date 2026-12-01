@@ -1,0 +1,11 @@
+﻿<script>
+    function do_function_onDocumentReady_or_DOMContentLoaded(do_function) {
+        if (document.readyState === 'complete' || document.readyState === 'loaded') {
+            do_function();
+        } else {
+            document.addEventListener('DOMContentLoaded', function (event) {
+                do_function();
+            });
+        }
+    }
+</script>

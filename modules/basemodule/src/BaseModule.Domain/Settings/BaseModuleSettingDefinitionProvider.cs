@@ -6,8 +6,11 @@ public class BaseModuleSettingDefinitionProvider : SettingDefinitionProvider
 {
     public override void Define(ISettingDefinitionContext context)
     {
-        /* Define module settings here.
-         * Use names from BaseModuleSettings class.
-         */
+        context.Add(
+            new SettingDefinition(
+                name: BaseModuleSettings.UserDeviceLanguage,
+                defaultValue: "en",
+                isInherited: true,
+                isVisibleToClients: true));
     }
 }

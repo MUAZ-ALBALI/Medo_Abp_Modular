@@ -1,15 +1,19 @@
+using BaseModule.Localization;
+using BaseModule.Web.Components.HeadScript;
+using BaseModule.Web.Menus;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using BaseModule.Localization;
-using BaseModule.Web.Menus;
 using Volo.Abp.AspNetCore.Mvc.Localization;
+using Volo.Abp.AspNetCore.Mvc.UI.Bundling;
+using Volo.Abp.AspNetCore.Mvc.UI.Theme.LeptonX.Bundling;
 using Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared;
+using Volo.Abp.AspNetCore.Mvc.UI.Theming;
 using Volo.Abp.Mapperly;
 using Volo.Abp.Modularity;
+using Volo.Abp.Ui.LayoutHooks;
 using Volo.Abp.UI.Navigation;
 using Volo.Abp.VirtualFileSystem;
-using BaseModule.Permissions;
 
 namespace BaseModule.Web;
 
@@ -61,5 +65,57 @@ public class BaseModuleWebModule : AbpModule
                 .AddRazorRuntimeCompilation();
 #pragma warning restore ASPDEPR003
         }
+
+        Configure<AbpLayoutHookOptions>(options =>
+        {
+            options.Add(
+                LayoutHooks.Head.Last,
+                typeof(HeadScriptViewComponent),
+                layout: StandardLayouts.Application
+            );
+            options.Add(
+                LayoutHooks.Head.Last,
+                typeof(HeadScriptViewComponent),
+                layout: StandardLayouts.Account
+            );
+            options.Add(
+                LayoutHooks.Head.Last,
+                typeof(HeadScriptViewComponent),
+                layout: StandardLayouts.Empty
+            );
+            options.Add(
+                LayoutHooks.Head.Last,
+                typeof(HeadScriptViewComponent),
+                layout: StandardLayouts.Public
+            );
+        });
+
+        ConfigureBundles();
+    }
+
+    private void ConfigureBundles()
+    {
+        Configure<AbpBundlingOptions>(options =>
+        {
+            options.StyleBundles.Configure(
+                LeptonXThemeBundles.Styles.Global,
+                bundle =>
+                {
+                    bundle.AddFiles("/base-global-styles.css");
+                }
+            );
+
+            options.ScriptBundles.Configure(
+                LeptonXThemeBundles.Scripts.Global,
+                bundle =>
+                {
+                    bundle.AddFiles(
+                        "/base-global-scripts.js",
+                        "/base-datatables_renderers.js",
+                        "https://cdn.jsdelivr.net/npm/intl-tel-input@25.15.0/build/js/intlTelInput.js",
+                        "/intlTelInput.js");
+                }
+            );
+        });
     }
 }

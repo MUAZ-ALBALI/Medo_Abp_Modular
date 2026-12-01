@@ -8,7 +8,7 @@ public class BaseModulePermissionDefinitionProvider : PermissionDefinitionProvid
 {
     public override void Define(IPermissionDefinitionContext context)
     {
-        var myGroup = context.AddGroup(BaseModulePermissions.GroupName, L("Permission:BaseModule"));
+        //var myGroup = context.AddGroup(BaseModulePermissions.GroupName, L("Permission:BaseModule"));
     }
 
     private static LocalizableString L(string name)

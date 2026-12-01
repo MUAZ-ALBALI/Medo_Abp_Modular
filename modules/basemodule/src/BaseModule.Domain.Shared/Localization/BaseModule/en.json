@@ -1,7 +1,33 @@
 {
   "culture": "en",
   "texts": {
-    "MyAccount":  "My account",
-    "SamplePageMessage": "A sample page for the BaseModule module"
+    //jquery.validate.js
+    "This field is required.": "This field is required.",
+    "Please fix this field.": "Please fix this field.",
+    "Please enter a valid email address.": "Please enter a valid email address.",
+    "Please enter a valid URL.": "Please enter a valid URL.",
+    "Please enter a valid date.": "Please enter a valid date.",
+    "Please enter a valid date (ISO).": "Please enter a valid date (ISO).",
+    "Please enter a valid number.": "Please enter a valid number.",
+    "Please enter only digits.": "Please enter only digits.",
+    "Please enter the same value again.": "Please enter the same value again.",
+    "Please enter no more than {0} characters.": "Please enter no more than {0} characters.",
+    "Please enter at least {0} characters.": "Please enter at least {0} characters.",
+    "Please enter a value between {0} and {1} characters long.": "Please enter a value between {0} and {1} characters long.",
+    "Please enter a value between {0} and {1}.": "Please enter a value between {0} and {1}.",
+    "Please enter a value less than or equal to {0}.": "Please enter a value less than or equal to {0}.",
+    "Please enter a value greater than or equal to {0}.": "Please enter a value greater than or equal to {0}.",
+    "Please enter a multiple of {0}.": "Please enter a multiple of {0}.",
+    "The {0} field is required.": "The '{0}' field is required.",
+
+    //intlTelInput.js
+    "Invalid number": "Invalid number",
+    "Invalid country code": "Invalid country code",
+    "Too short": "Too short",
+    "Too long": "Too long",
+
+    //Attachments
+    "You don't have access to add attachments": "You don't have access to add attachments",
+    "After saving, you can add {0}": "After saving, you can add {0}"
   }
 }

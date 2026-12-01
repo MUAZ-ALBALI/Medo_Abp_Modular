@@ -1,7 +1,33 @@
 {
   "culture": "ar",
   "texts": {
-    "MyAccount": "إدارة ملفى",
-    "SamplePageMessage": "صفحة نموذجية للوحدة النمطية BaseModule"
+    //jquery.validate.js
+    "This field is required.": "هذا الحقل مطلوب.",
+    "Please fix this field.": "يرجى تصحيح هذا الحقل.",
+    "Please enter a valid email address.": "يرجى إدخال عنوان بريد إلكتروني صالح.",
+    "Please enter a valid URL.": "يرجى إدخال رابط صالح.",
+    "Please enter a valid date.": "يرجى إدخال تاريخ صالح.",
+    "Please enter a valid date (ISO).": "يرجى إدخال تاريخ صالح (ISO).",
+    "Please enter a valid number.": "يرجى إدخال رقم صالح.",
+    "Please enter only digits.": "يرجى إدخال أرقام فقط.",
+    "Please enter the same value again.": "يرجى إدخال نفس القيمة مرة أخرى.",
+    "Please enter no more than {0} characters.": "يرجى إدخال ما لا يزيد عن {0} حرفًا.",
+    "Please enter at least {0} characters.": "يرجى إدخال ما لا يقل عن {0} حرفًا.",
+    "Please enter a value between {0} and {1} characters long.": "يرجى إدخال قيمة بطول بين {0} و{1} حرفًا.",
+    "Please enter a value between {0} and {1}.": "يرجى إدخال قيمة بين {0} و{1}.",
+    "Please enter a value less than or equal to {0}.": "يرجى إدخال قيمة أقل من أو تساوي {0}.",
+    "Please enter a value greater than or equal to {0}.": "يرجى إدخال قيمة أكبر من أو تساوي {0}.",
+    "Please enter a multiple of {0}.": "يرجى إدخال مضاعف لـ {0}.",
+    "The {0} field is required.": "الحقل '{0}' مطلوب.",
+
+    //intlTelInput.js
+    "Invalid number": "رقم غير صالح",
+    "Invalid country code": "رمز بلد غير صالح",
+    "Too short": "قصير جدًا",
+    "Too long": "طويل جدًا",
+
+    //Attachments
+    "You don't have access to add attachments": "ليس لديك إذن لإضافة مرفقات",
+    "After saving, you can add {0}": "بعد الحفظ, يمكنك إضافة {0}"
   }
 }

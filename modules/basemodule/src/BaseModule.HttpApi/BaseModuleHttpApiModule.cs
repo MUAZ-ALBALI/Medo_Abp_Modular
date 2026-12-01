@@ -1,9 +1,13 @@
-﻿using Localization.Resources.AbpUi;
+﻿using BaseModule.DataAnnotations;
 using BaseModule.Localization;
+using Localization.Resources.AbpUi;
+using Microsoft.AspNetCore.Mvc.DataAnnotations;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Volo.Abp.AspNetCore.Mvc;
+using Volo.Abp.AspNetCore.Mvc.DataAnnotations;
 using Volo.Abp.Localization;
 using Volo.Abp.Modularity;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace BaseModule;
 
@@ -28,5 +32,8 @@ public class BaseModuleHttpApiModule : AbpModule
                 .Get<BaseModuleResource>()
                 .AddBaseTypes(typeof(AbpUiResource));
         });
+
+        context.Services.Replace(ServiceDescriptor.Singleton<IValidationAttributeAdapterProvider, CustomAbpValidationAttributeAdapterProvider>());
+        context.Services.AddSingleton<AbpValidationAttributeAdapterProvider>();
     }
 }

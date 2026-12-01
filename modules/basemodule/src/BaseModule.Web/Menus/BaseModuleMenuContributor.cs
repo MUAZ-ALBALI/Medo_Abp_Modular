@@ -16,7 +16,7 @@ public class BaseModuleMenuContributor : IMenuContributor
     private Task ConfigureMainMenuAsync(MenuConfigurationContext context)
     {
         //Add main menu items.
-        context.Menu.AddItem(new ApplicationMenuItem(BaseModuleMenus.Prefix, displayName: "BaseModule", "~/BaseModule", icon: "fa fa-globe"));
+        //context.Menu.AddItem(new ApplicationMenuItem(BaseModuleMenus.Prefix, displayName: "BaseModule", "~/BaseModule", icon: "fa fa-globe"));
 
         return Task.CompletedTask;
     }
