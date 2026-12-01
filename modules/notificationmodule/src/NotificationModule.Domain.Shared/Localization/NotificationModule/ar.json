@@ -1,7 +1,29 @@
 {
   "culture": "ar",
   "texts": {
-    "MyAccount": "إدارة ملفى",
-    "SamplePageMessage": "صفحة نموذجية للوحدة النمطية NotificationModule"
+    //Notifications
+    "NotificationSettingsGroup": "إعدادات الإشعارات",
+    "Permission:NotificationModule": "الإشعارات",
+    "Permission:NotificationModule.Settings": "إعدادات الإشعارات",
+    "NotificationModule.Notifications": "الإشعارات",
+    "There Is No Notification": "لا توجد إشعارات",
+
+    //Firebase
+    "FirebaseSettingsGroup": "إعدادات Firebase",
+    "Permission:NotificationModule.FirebaseSettings": "إعدادات Firebase",
+    "AttachmentOwner.FirebaseCredential": "بيانات اعتماد فايربيس",
+
+    //Sms
+    "SmsSettingsGroup": "إعدادات SMS",
+    "Permission:NotificationModule.SmsSettings": "إعدادات SMS",
+    "Permission:NotificationModule.Sms": "SMS",
+    "Menu:Sms": "SMS",
+    "Attempt": "محاولة",
+
+    //SmsStatus
+    "SmsStatus": "الحالة",
+    "Enum:SmsStatus.Pending": "قيد الانتظار",
+    "Enum:SmsStatus.Sent": "مرسل",
+    "Enum:SmsStatus.Failed": "فشل"
   }
 }

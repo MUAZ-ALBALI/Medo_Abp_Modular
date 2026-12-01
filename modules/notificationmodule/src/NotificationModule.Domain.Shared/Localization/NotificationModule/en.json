@@ -1,7 +1,29 @@
 {
   "culture": "en",
   "texts": {
-    "MyAccount":  "My account",
-    "SamplePageMessage": "A sample page for the NotificationModule module"
+    //Notifications
+    "NotificationSettingsGroup": "Notification Settings",
+    "Permission:NotificationModule": "Notification Settings",
+    "Permission:NotificationModule.Settings": "Notification Settings",
+    "NotificationModule.Notifications": "Notifications",
+    "There Is No Notification": "There Is No Notification",
+
+    //Firebase
+    "FirebaseSettingsGroup": "Firebase Settings",
+    "Permission:NotificationModule.FirebaseSettings": "Firebase Settings",
+    "AttachmentOwner.FirebaseCredential": "Firebase Credential",
+
+    //Sms
+    "SmsSettingsGroup": "Sms Settings",
+    "Permission:NotificationModule.SmsSettings": "Sms Settings",
+    "Permission:NotificationModule.Sms": "Sms",
+    "Menu:Sms": "Sms",
+    "Attempt": "Attempt",
+
+    //SmsStatus
+    "SmsStatus": "Status",
+    "Enum:SmsStatus.Pending": "Pending",
+    "Enum:SmsStatus.Sent": "Sent",
+    "Enum:SmsStatus.Failed": "Failed"
   }
 }

@@ -1,0 +1,376 @@
+﻿<script type="module">
+
+    import {
+        initializeApp
+    } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+
+    import {
+        getMessaging,
+        isSupported,
+        register,
+        onRegistered,
+        onUnregistered,
+        onMessage
+    } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-messaging.js";
+
+
+    // ============================================================
+    // Firebase configuration
+    // ============================================================
+
+    const firebaseConfig = {
+
+        apiKey: abp.setting.get(
+            'FirebaseSettings.Setting.ApiKey'
+        ),
+
+        authDomain: abp.setting.get(
+            'FirebaseSettings.Setting.AuthDomain'
+        ),
+
+        projectId: abp.setting.get(
+            'FirebaseSettings.Setting.ProjectId'
+        ),
+
+        storageBucket: abp.setting.get(
+            'FirebaseSettings.Setting.StorageBucket'
+        ),
+
+        messagingSenderId: abp.setting.get(
+            'FirebaseSettings.Setting.MessagingSenderId'
+        ),
+
+        appId: abp.setting.get(
+            'FirebaseSettings.Setting.AppId'
+        ),
+
+        vapidKey: abp.setting.get(
+            'FirebaseSettings.Setting.VapidKey'
+        ),
+
+        isEnabled: abp.setting.getBoolean(
+            'FirebaseSettings.Setting.IsEnabled'
+        )
+    };
+
+
+    // ============================================================
+    // Initialize Firebase Messaging
+    // ============================================================
+
+    async function initializeFirebaseMessaging() {
+
+        if (!firebaseConfig.isEnabled) {
+
+            console.log(
+                'Firebase Messaging is disabled.'
+            );
+
+            return;
+        }
+
+
+        // --------------------------------------------------------
+        // Check browser support
+        // --------------------------------------------------------
+
+        const supported = await isSupported();
+
+        if (!supported) {
+
+            console.log(
+                'Firebase Messaging is not supported by this browser.'
+            );
+
+            return;
+        }
+
+
+        try {
+
+            // ----------------------------------------------------
+            // Initialize Firebase
+            // ----------------------------------------------------
+
+            const app = initializeApp(firebaseConfig);
+
+            const messaging = getMessaging(app);
+
+
+            // ----------------------------------------------------
+            // Request browser notification permission
+            // ----------------------------------------------------
+
+            const permission =
+                await Notification.requestPermission();
+
+
+            if (permission !== 'granted') {
+
+                console.log(
+                    'Notification permission:',
+                    permission
+                );
+
+                return;
+            }
+
+
+            // ----------------------------------------------------
+            // FID registered
+            //
+            // This is the NEW Firebase approach.
+            //
+            // The value passed here is the Firebase Installation ID.
+            // ----------------------------------------------------
+
+            onRegistered(
+                messaging,
+                async (fid) => {
+
+                    // console.log(
+                    //     'Firebase Installation ID:',
+                    //     fid
+                    // );
+
+                    await saveFid(fid);
+                }
+            );
+
+
+            // ----------------------------------------------------
+            // FID unregistered
+            // ----------------------------------------------------
+
+            onUnregistered(
+                messaging,
+                async (fid) => {
+
+                    console.log(
+                        'Firebase Installation ID unregistered:',
+                        fid
+                    );
+
+                    await deleteFid(fid);
+                }
+            );
+
+
+            // ----------------------------------------------------
+            // Register application with FCM
+            // ----------------------------------------------------
+
+            await register(
+                messaging,
+                {
+                    vapidKey: firebaseConfig.vapidKey
+                }
+            );
+
+
+            // ----------------------------------------------------
+            // Foreground messages
+            // ----------------------------------------------------
+
+            onMessage(
+                messaging,
+                (payload) => {
+
+                    console.log(
+                        'FCM foreground message:',
+                        payload
+                    );
+
+
+                    const title =
+                        payload?.data?.title ||
+                        payload?.notification?.title ||
+                        'Notification';
+
+
+                    const body =
+                        payload?.data?.body ||
+                        payload?.notification?.body ||
+                        '';
+
+
+                    // ABP toast notification
+                    abp.notify.success(
+                        body,
+                        title,
+                        {
+                            tapToDismiss: false,
+                            closeButton: true,
+                            newestOnTop: true,
+                            progressBar: true,
+                            positionClass: 'toast-top-right',
+                            onclick: null,
+                            timeOut: 5000
+                        }
+                    );
+
+
+                    // ------------------------------------------------
+                    // Update notification badge
+                    // ------------------------------------------------
+
+                    notificationModule.notifications.notification.getUnReadCount().then(function(response) {
+                        $('.notification-badge').html(response == 0 ? '' : response).show();
+                    });
+
+                }
+            );
+
+
+        }
+        catch (error) {
+
+            console.error(
+                'Firebase Messaging initialization failed:',
+                error
+            );
+
+        }
+    }
+
+
+    // ============================================================
+    // Save FID
+    // ============================================================
+
+    async function saveFid(fid) {
+
+        if (!fid) {
+
+            // console.log(
+            //     'Firebase Installation ID is empty.'
+            // );
+
+            return;
+        }
+
+        let sentToken = getTokenSentToServer();
+
+        // --------------------------------------------------------
+        // User is authenticated
+        // --------------------------------------------------------
+
+        if (abp.currentUser.isAuthenticated) {
+
+            try {
+
+                if (!sentToken || sentToken.sent == 0 || sentToken.user != abp.currentUser.id || sentToken.token != fid) {
+                    await notificationModule.notifications.notification.saveToken(fid);
+                    setTokenSentToServer(true, fid);
+                }
+
+                // console.log(
+                //     'Firebase Installation ID saved.'
+                // );
+
+            }
+            catch (error) {
+
+                console.error(
+                    'Failed to save Firebase Installation ID:',
+                    error
+                );
+            }
+
+        }
+
+        // --------------------------------------------------------
+        // User is not authenticated
+        // --------------------------------------------------------
+
+        else {
+
+            if (sentToken && sentToken.sent == 1) {
+                await notificationModule.notifications.notification.deleteToken(fid);
+            }
+
+            resetTokenSentToServer();
+
+            // console.log(
+            //     'User is not authenticated. FID was not saved.'
+            // );
+        }
+    }
+
+
+    // ============================================================
+    // Delete FID
+    // ============================================================
+
+    async function deleteFid(fid) {
+
+        resetTokenSentToServer();
+
+        if (!fid) {
+            return;
+        }
+
+
+        if (!abp.currentUser.isAuthenticated) {
+            return;
+        }
+
+
+        try {
+
+            await notificationModule.notifications.notification.deleteToken(fid);
+
+            console.log(
+                'Firebase Installation ID deleted.'
+            );
+
+        }
+        catch (error) {
+
+            console.error(
+                'Failed to delete Firebase Installation ID:',
+                error
+            );
+        }
+    }
+
+    
+    // ============================================================
+    // Start Firebase Messaging
+    // ============================================================
+
+    initializeFirebaseMessaging();
+
+    // ============================================================
+    // Start Custom Token Management
+    // ============================================================
+    function getTokenSentToServer() {
+        let sentToken = window.localStorage.getItem('firebase_sentToken');
+
+        if (!sentToken)
+            return null;
+
+        let lastTime = localStorage.getItem('firebase_sentToken_time');
+        if (!lastTime || Date.now() - Number(lastTime) >= 60 * 60 * 1000) {
+            resetTokenSentToServer();
+            return null;
+        }
+     
+        let obj = sentToken.split(',');
+        return { sent: obj[0], user: obj[1], token: obj[2] };
+    }
+
+    function setTokenSentToServer(sent, currentToken) {
+        window.localStorage.setItem('firebase_sentToken', (sent ? 1 : 0) + "," + abp.currentUser.id + "," + (currentToken ?? ''));
+        localStorage.setItem('firebase_sentToken_time', Date.now());
+    }
+
+    function resetTokenSentToServer() {
+        window.localStorage.removeItem('firebase_sentToken');
+        window.localStorage.removeItem('firebase_sentToken_time');
+    }
+    // ============================================================
+    // End Custom Token Management
+    // ============================================================
+
+</script>

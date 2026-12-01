@@ -4,7 +4,5 @@ public class NotificationModuleMenus
 {
     public const string Prefix = "NotificationModule";
 
-    //Add your menu items here...
-    //public const string Home = Prefix + ".MyNewMenuItem";
-
+    public const string Sms = Prefix + ".Sms";
 }

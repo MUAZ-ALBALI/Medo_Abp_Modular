@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <Import Project="..\..\common.props" />
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
@@ -10,12 +10,13 @@
     <PackageReference Include="Volo.Abp.Ddd.Domain.Shared" Version="11.0.0" />
     <PackageReference Include="Volo.Abp.Validation" Version="11.0.0" />
     <ProjectReference Include="../../../basemodule/src/BaseModule.Domain.Shared/BaseModule.Domain.Shared.csproj" />
+    <PackageReference Include="Volo.Abp.MailKit" Version="11.0.0" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="11.0.0" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Localization\NotificationModule\*.json" />
-    <Content Remove="Localization\NotificationModule\*.json" />
+    <EmbeddedResource Include="TextTemplates\*.tpl" />
+    <EmbeddedResource Include="Notifications\TextTemplates\*.tpl" />
   </ItemGroup>
 </Project>

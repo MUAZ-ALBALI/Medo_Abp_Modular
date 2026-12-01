@@ -1,5 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using NotificationModule.Notifications;
+using NotificationModule.UserDevices;
 using Volo.Abp;
+using Volo.Abp.EntityFrameworkCore.Modeling;
 
 namespace NotificationModule.EntityFrameworkCore;
 
@@ -10,24 +13,43 @@ public static class NotificationModuleDbContextModelCreatingExtensions
     {
         Check.NotNull(builder, nameof(builder));
 
-        /* Configure all entities here. Example:
-
-        builder.Entity<Question>(b =>
+        builder.Entity<UserDevice>(b =>
         {
-            //Configure table & schema name
-            b.ToTable(NotificationModuleDbProperties.DbTablePrefix + "Questions", NotificationModuleDbProperties.DbSchema);
+            b.ToTable(NotificationModuleDbProperties.DbTablePrefix + nameof(UserDevice), NotificationModuleDbProperties.DbSchema);
 
             b.ConfigureByConvention();
 
-            //Properties
-            b.Property(q => q.Title).IsRequired().HasMaxLength(QuestionConsts.MaxTitleLength);
+            b.HasIndex(x => x.TenantId);
 
-            //Relations
-            b.HasMany(question => question.Tags).WithOne().HasForeignKey(qt => qt.QuestionId);
-
-            //Indexes
-            b.HasIndex(q => q.CreationTime);
+            // Add an index instead of a foreign key because this module does not
+            // depend on AbpIdentityEntityFrameworkCoreModule.
+            // Configuring the foreign key would cause EF Core model validation errors.
+            b.HasIndex(x => x.IdentityUserId);
+            //b.HasOne<IdentityUser>().WithMany().HasForeignKey(x => x.IdentityUserId).IsRequired().OnDelete(DeleteBehavior.Cascade);
         });
-        */
+
+        builder.Entity<Notification>(b =>
+        {
+            b.ToTable(NotificationModuleDbProperties.DbTablePrefix + nameof(Notification), NotificationModuleDbProperties.DbSchema);
+
+            b.ConfigureByConvention();
+
+            b.HasIndex(x => x.TenantId);
+
+            // Add an index instead of a foreign key because this module does not
+            // depend on AbpIdentityEntityFrameworkCoreModule.
+            // Configuring the foreign key would cause EF Core model validation errors.
+            b.HasIndex(x => x.IdentityUserId);
+            //b.HasOne<IdentityUser>().WithMany().HasForeignKey(x => x.IdentityUserId).IsRequired().OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Sms.Sms>(b =>
+        {
+            b.ToTable(NotificationModuleDbProperties.DbTablePrefix + nameof(Sms.Sms), NotificationModuleDbProperties.DbSchema);
+
+            b.ConfigureByConvention();
+
+            b.HasIndex(x => x.TenantId);
+        });
     }
 }

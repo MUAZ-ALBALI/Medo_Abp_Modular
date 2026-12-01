@@ -1,0 +1,36 @@
+﻿@using NotificationModule.Notifications
+@model NotificationSettingsDto
+
+<abp-script src="/Components/NotificationSettingsGroup/Default.js" />
+
+<form id="NotificationSettingsForm" method="post">
+    <abp-row>
+
+        @for (int i = 0; i < Model.NotificationSettings.Count; i++)
+        {
+            <abp-column size-md="_12">
+                <fieldset class="border rounded-4 p-3 mt-3">
+                    <legend class="px-1 h5 mb-0">@L[Model.NotificationSettings[i].EntityLocalizationKey ?? Model.NotificationSettings[i].NotificationType]</legend>
+                
+                    <abp-input asp-for="NotificationSettings[i].NotificationType" type="hidden" add-margin-bottom-class="false" />
+
+                    <abp-row>
+                        @for (int j = 0; j < Model.NotificationSettings[i].NotificationSettingChannels.Count; j++)
+                        {
+                            <abp-column size-md="_4">
+                                <abp-input asp-for="NotificationSettings[i].NotificationSettingChannels[j].NotificationChannel" type="hidden" add-margin-bottom-class="false" />
+                                <abp-input asp-for="NotificationSettings[i].NotificationSettingChannels[j].IsEnabled" label="@L[Model.NotificationSettings[i].NotificationSettingChannels[j].NotificationChannel.GetDisplayName()].Value" />
+                            </abp-column>
+                        }
+                    </abp-row>  
+
+                </fieldset>
+            </abp-column>
+        }
+
+        <hr class="my-4" />
+        <div class="text-center">
+            <abp-button button-type="Primary" type="submit"><i class="fa fa-save"></i> @L["Save"]</abp-button>
+        </div>
+    </abp-row>
+</form>

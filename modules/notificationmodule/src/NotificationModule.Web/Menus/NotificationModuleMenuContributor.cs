@@ -1,4 +1,7 @@
-﻿using System.Threading.Tasks;
+﻿using NotificationModule.Localization;
+using NotificationModule.Permissions;
+using System.Threading.Tasks;
+using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.UI.Navigation;
 
 namespace NotificationModule.Web.Menus;
@@ -15,8 +18,12 @@ public class NotificationModuleMenuContributor : IMenuContributor
 
     private Task ConfigureMainMenuAsync(MenuConfigurationContext context)
     {
-        //Add main menu items.
-        context.Menu.AddItem(new ApplicationMenuItem(NotificationModuleMenus.Prefix, displayName: "NotificationModule", "~/NotificationModule", icon: "fa fa-globe"));
+        var l = context.GetLocalizer<NotificationModuleResource>();
+
+        var administration = context.Menu.GetAdministration();
+
+        administration.AddItem(new ApplicationMenuItem(NotificationModuleMenus.Sms, l["Menu:Sms"],
+            icon: "fa-solid fa-circle", url: "/Notification/Sms", order: 12).RequirePermissions(NotificationModulePermissions.Sms));
 
         return Task.CompletedTask;
     }

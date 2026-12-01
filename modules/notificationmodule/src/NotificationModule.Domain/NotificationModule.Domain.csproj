@@ -7,9 +7,12 @@
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="FirebaseAdmin" Version="3.7.1" />
     <PackageReference Include="Volo.Abp.Ddd.Domain" Version="11.0.0" />
     <ProjectReference Include="..\NotificationModule.Domain.Shared\NotificationModule.Domain.Shared.csproj" />
-    <PackageReference Include="Volo.Abp.Commercial.SuiteTemplates" Version="11.0.0" />
     <ProjectReference Include="../../../basemodule/src/BaseModule.Domain/BaseModule.Domain.csproj" />
+    <PackageReference Include="Volo.Abp.Commercial.SuiteTemplates" Version="11.0.0" />
+    <PackageReference Include="Volo.Abp.Emailing" Version="11.0.0" />
+    <PackageReference Include="Volo.Abp.Sms" Version="11.0.0" />
   </ItemGroup>
 </Project>

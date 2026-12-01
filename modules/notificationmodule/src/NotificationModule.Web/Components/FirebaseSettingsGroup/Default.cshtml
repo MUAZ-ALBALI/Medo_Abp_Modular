@@ -1,0 +1,46 @@
+﻿@using NotificationModule.Firebase
+@model FirebaseSettingsDto
+
+<abp-script src="/Components/FirebaseSettingsGroup/Default.js" />
+
+<form id="FirebaseSettingsForm" method="post">
+    <abp-row>
+        <abp-column size-md="_12">
+
+            <abp-input asp-for="@Model.ApiKey" />
+            <abp-input asp-for="@Model.AuthDomain" />
+            <abp-input asp-for="@Model.ProjectId" />
+            <abp-input asp-for="@Model.StorageBucket" />
+            <abp-input asp-for="@Model.MessagingSenderId" />
+            <abp-input asp-for="@Model.AppId" />
+            <abp-input asp-for="@Model.MeasurementId" />
+            <abp-input asp-for="@Model.VapidKey" info="Cloud Messaging => Web configuration => Web Push certificates" />
+
+            <abp-input asp-for="@Model.IsEnabled" />
+
+            <div class=" mb-3">
+                @{
+                    var FirebaseCredentialUuid = "";
+                    var onComplete = @"function (id, fileName, response, xhr) { $(`#CredentialFileBlobId`).val(response.blobid); }";
+                    var onDeleteComplete = @"function FirebaseCredentialUuid_onDeleteComplete(id, xhr, isError) { $(`#CredentialFileBlobId`).val(''); }";
+                }
+                <abp-input asp-for="@Model.CredentialFileBlobId" type="hidden" add-margin-bottom-class="false" />
+                <fine-uploader asp-for="@FirebaseCredentialUuid" ownerId="@(CurrentTenant.Id?.ToString() ?? "Host")" attachmentOwner="@FirebaseAttachmentOwner.FirebaseCredential" 
+                    onComplete="@onComplete" onDeleteComplete="@onDeleteComplete" />
+                <span asp-validation-for="@FirebaseCredentialUuid" class="text-danger"></span>
+                <div class="form-text">
+                    1. From the Firebase console, open Settings > Service Accounts.
+                    <br />
+                    2. Click Generate New Private Key, then confirm by clicking Generate Key.
+                    <br />
+                    3. Upload json file here
+                </div>
+            </div>
+
+            <hr class="my-4" />
+            <div class="text-center">
+                <abp-button button-type="Primary" type="submit"><i class="fa fa-save"></i> @L["Save"]</abp-button>
+            </div>
+        </abp-column>
+    </abp-row>
+</form>

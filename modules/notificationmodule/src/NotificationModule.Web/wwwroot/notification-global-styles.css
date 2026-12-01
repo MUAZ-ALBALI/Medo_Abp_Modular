@@ -1,0 +1,22 @@
+/*start notification*/
+.lpx-toolbar .page-header-notifications-li .icon-title {
+    display: none;
+}
+
+.lpx-nav-menu .page-header-notifications-li .lpx-button-container {
+    padding: 0px;
+}
+
+    .lpx-nav-menu .page-header-notifications-li .lpx-button-container .lpx-button {
+        border-radius: 0;
+    }
+
+.page-header-notifications-li .outer-menu-item.border-bottom {
+    border-bottom: 1px solid #e33e84 !important;
+}
+
+.notifications-list {
+    max-height: 70vh;
+    overflow-y: auto;
+}
+/*end notification*/

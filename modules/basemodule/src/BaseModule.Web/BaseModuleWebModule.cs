@@ -11,6 +11,7 @@ using Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared;
 using Volo.Abp.AspNetCore.Mvc.UI.Theming;
 using Volo.Abp.Mapperly;
 using Volo.Abp.Modularity;
+using Volo.Abp.SettingManagement.Web;
 using Volo.Abp.Ui.LayoutHooks;
 using Volo.Abp.UI.Navigation;
 using Volo.Abp.VirtualFileSystem;
@@ -18,6 +19,7 @@ using Volo.Abp.VirtualFileSystem;
 namespace BaseModule.Web;
 
 [DependsOn(
+    typeof(AbpSettingManagementWebModule),
     typeof(BaseModuleApplicationContractsModule),
     typeof(AbpAspNetCoreMvcUiThemeSharedModule),
     typeof(AbpMapperlyModule)

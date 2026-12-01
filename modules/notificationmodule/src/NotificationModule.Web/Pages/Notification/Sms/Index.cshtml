@@ -1,0 +1,33 @@
+﻿@page
+@model NotificationModule.Web.Pages.Notification.Sms.IndexModel
+@{
+    PageLayout.Content.Title = LS["Menu:Sms"].Value;
+    PageLayout.Content.MenuItemName = NotificationModuleMenus.Sms;
+}
+
+@section scripts {
+    <abp-script src="/Pages/Notification/Sms/index.js" />
+}
+
+<div id="SmsWrapper">
+    <abp-card>
+        <abp-card-body>
+            <abp-row>
+                <abp-column size-md="_3">
+                    <abp-select asp-for="SmsFilterList.Status" 
+                                select2="true"
+                                data-allow-clear="true"
+                                data-placeholder="@L["Choose"].Value"></abp-select>
+                </abp-column>
+                <abp-column size-md="_9">
+                    <div class="mb-3">
+                        <label class="form-label">@L["Filter"]</label>
+                        @await Component.InvokeAsync(typeof(AbpPageSearchBoxViewComponent))
+                    </div>
+                </abp-column>
+            </abp-row>
+        </abp-card-body>
+    </abp-card>
+
+    <abp-table striped-rows="true" hoverable-rows="true"></abp-table>
+</div>
