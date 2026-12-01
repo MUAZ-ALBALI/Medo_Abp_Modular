@@ -4,85 +4,16 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Medo.Migrations;
+namespace Medo.TenantMigrations;
 
 /// <inheritdoc />
-public partial class _20261129132733_Initial : Migration
+public partial class _20261201163003_Initial : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
-        migrationBuilder.CreateTable(
-            name: "AbpAuditLogExcelFiles",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                TenantId = table.Column<Guid>(type: "uuid", nullable: true),
-                FileName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
-                CreationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                CreatorId = table.Column<Guid>(type: "uuid", nullable: true)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_AbpAuditLogExcelFiles", x => x.Id);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "AbpAuditLogs",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                ApplicationName = table.Column<string>(type: "character varying(96)", maxLength: 96, nullable: true),
-                UserId = table.Column<Guid>(type: "uuid", nullable: true),
-                UserName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
-                TenantId = table.Column<Guid>(type: "uuid", nullable: true),
-                TenantName = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
-                ImpersonatorUserId = table.Column<Guid>(type: "uuid", nullable: true),
-                ImpersonatorUserName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
-                ImpersonatorTenantId = table.Column<Guid>(type: "uuid", nullable: true),
-                ImpersonatorTenantName = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
-                ExecutionTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                ExecutionDuration = table.Column<int>(type: "integer", nullable: false),
-                ClientIpAddress = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
-                ClientName = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: true),
-                ClientId = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
-                CorrelationId = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
-                BrowserInfo = table.Column<string>(type: "character varying(512)", maxLength: 512, nullable: true),
-                HttpMethod = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: true),
-                Url = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
-                Exceptions = table.Column<string>(type: "text", nullable: true),
-                Comments = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
-                HttpStatusCode = table.Column<int>(type: "integer", nullable: true),
-                ExtraProperties = table.Column<string>(type: "text", nullable: false),
-                ConcurrencyStamp = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_AbpAuditLogs", x => x.Id);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "AbpBackgroundJobs",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                ApplicationName = table.Column<string>(type: "character varying(96)", maxLength: 96, nullable: true),
-                JobName = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
-                JobArgs = table.Column<string>(type: "character varying(1048576)", maxLength: 1048576, nullable: false),
-                TryCount = table.Column<short>(type: "smallint", nullable: false, defaultValue: (short)0),
-                CreationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                NextTryTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                LastTryTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                IsAbandoned = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
-                CompletionTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                Priority = table.Column<byte>(type: "smallint", nullable: false, defaultValue: (byte)15),
-                ExtraProperties = table.Column<string>(type: "text", nullable: false),
-                ConcurrencyStamp = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_AbpBackgroundJobs", x => x.Id);
-            });
+        migrationBuilder.AlterDatabase()
+            .Annotation("Npgsql:PostgresExtension:hstore", ",,");
 
         migrationBuilder.CreateTable(
             name: "AbpBlobContainers",
@@ -97,102 +28,6 @@ public partial class _20261129132733_Initial : Migration
             constraints: table =>
             {
                 table.PrimaryKey("PK_AbpBlobContainers", x => x.Id);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "AbpClaimTypes",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                Name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
-                Required = table.Column<bool>(type: "boolean", nullable: false),
-                IsStatic = table.Column<bool>(type: "boolean", nullable: false),
-                Regex = table.Column<string>(type: "character varying(512)", maxLength: 512, nullable: true),
-                RegexDescription = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: true),
-                Description = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
-                ValueType = table.Column<int>(type: "integer", nullable: false),
-                CreationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                ExtraProperties = table.Column<string>(type: "text", nullable: false),
-                ConcurrencyStamp = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_AbpClaimTypes", x => x.Id);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "AbpFeatureGroups",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                Name = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
-                DisplayName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
-                ExtraProperties = table.Column<string>(type: "text", nullable: true)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_AbpFeatureGroups", x => x.Id);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "AbpFeatures",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                GroupName = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
-                Name = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
-                ParentName = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: true),
-                DisplayName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
-                Description = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
-                DefaultValue = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
-                IsVisibleToClients = table.Column<bool>(type: "boolean", nullable: false),
-                IsAvailableToHost = table.Column<bool>(type: "boolean", nullable: false),
-                AllowedProviders = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
-                ValueType = table.Column<string>(type: "character varying(2048)", maxLength: 2048, nullable: true),
-                ExtraProperties = table.Column<string>(type: "text", nullable: true)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_AbpFeatures", x => x.Id);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "AbpFeatureValues",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                Name = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
-                Value = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
-                ProviderName = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
-                ProviderKey = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_AbpFeatureValues", x => x.Id);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "AbpLanguages",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                CultureName = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false),
-                UiCultureName = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false),
-                DisplayName = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
-                IsEnabled = table.Column<bool>(type: "boolean", nullable: false),
-                ExtraProperties = table.Column<string>(type: "text", nullable: false),
-                ConcurrencyStamp = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
-                CreationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                CreatorId = table.Column<Guid>(type: "uuid", nullable: true),
-                LastModificationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                LastModifierId = table.Column<Guid>(type: "uuid", nullable: true),
-                IsDeleted = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
-                DeleterId = table.Column<Guid>(type: "uuid", nullable: true),
-                DeletionTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_AbpLanguages", x => x.Id);
             });
 
         migrationBuilder.CreateTable(
@@ -213,54 +48,6 @@ public partial class _20261129132733_Initial : Migration
             constraints: table =>
             {
                 table.PrimaryKey("PK_AbpLanguageTexts", x => x.Id);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "AbpLinkUsers",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                SourceUserId = table.Column<Guid>(type: "uuid", nullable: false),
-                SourceTenantId = table.Column<Guid>(type: "uuid", nullable: true),
-                TargetUserId = table.Column<Guid>(type: "uuid", nullable: false),
-                TargetTenantId = table.Column<Guid>(type: "uuid", nullable: true)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_AbpLinkUsers", x => x.Id);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "AbpLocalizationResources",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                Name = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
-                DefaultCulture = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: true),
-                BaseResources = table.Column<string>(type: "character varying(1280)", maxLength: 1280, nullable: true),
-                SupportedCultures = table.Column<string>(type: "character varying(640)", maxLength: 640, nullable: true),
-                CreationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                LastModificationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_AbpLocalizationResources", x => x.Id);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "AbpLocalizationTexts",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                ResourceName = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
-                CultureName = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false),
-                Value = table.Column<string>(type: "character varying(1048576)", maxLength: 1048576, nullable: false),
-                CreationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                LastModificationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_AbpLocalizationTexts", x => x.Id);
             });
 
         migrationBuilder.CreateTable(
@@ -306,42 +93,6 @@ public partial class _20261129132733_Initial : Migration
             constraints: table =>
             {
                 table.PrimaryKey("PK_AbpPermissionGrants", x => x.Id);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "AbpPermissionGroups",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                Name = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
-                DisplayName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
-                ExtraProperties = table.Column<string>(type: "text", nullable: true)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_AbpPermissionGroups", x => x.Id);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "AbpPermissions",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                GroupName = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: true),
-                Name = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
-                ResourceName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
-                ManagementPermissionName = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: true),
-                ParentName = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: true),
-                DisplayName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
-                IsEnabled = table.Column<bool>(type: "boolean", nullable: false),
-                MultiTenancySide = table.Column<byte>(type: "smallint", nullable: false),
-                Providers = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: true),
-                StateCheckers = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
-                ExtraProperties = table.Column<string>(type: "text", nullable: true)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_AbpPermissions", x => x.Id);
             });
 
         migrationBuilder.CreateTable(
@@ -429,41 +180,6 @@ public partial class _20261129132733_Initial : Migration
             });
 
         migrationBuilder.CreateTable(
-            name: "AbpSettingDefinitions",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                Name = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
-                DisplayName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
-                Description = table.Column<string>(type: "character varying(512)", maxLength: 512, nullable: true),
-                DefaultValue = table.Column<string>(type: "character varying(2048)", maxLength: 2048, nullable: true),
-                IsVisibleToClients = table.Column<bool>(type: "boolean", nullable: false),
-                Providers = table.Column<string>(type: "character varying(1024)", maxLength: 1024, nullable: true),
-                IsInherited = table.Column<bool>(type: "boolean", nullable: false),
-                IsEncrypted = table.Column<bool>(type: "boolean", nullable: false),
-                ExtraProperties = table.Column<string>(type: "text", nullable: true)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_AbpSettingDefinitions", x => x.Id);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "AbpSettings",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                Name = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
-                Value = table.Column<string>(type: "character varying(2048)", maxLength: 2048, nullable: false),
-                ProviderName = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
-                ProviderKey = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_AbpSettings", x => x.Id);
-            });
-
-        migrationBuilder.CreateTable(
             name: "AbpTextTemplateContents",
             columns: table => new
             {
@@ -488,26 +204,6 @@ public partial class _20261129132733_Initial : Migration
             });
 
         migrationBuilder.CreateTable(
-            name: "AbpTextTemplateDefinitionRecords",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                Name = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
-                DisplayName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
-                IsLayout = table.Column<bool>(type: "boolean", nullable: false),
-                Layout = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
-                LocalizationResourceName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
-                IsInlineLocalized = table.Column<bool>(type: "boolean", nullable: false),
-                DefaultCultureName = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: true),
-                RenderEngine = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
-                ExtraProperties = table.Column<string>(type: "text", nullable: true)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_AbpTextTemplateDefinitionRecords", x => x.Id);
-            });
-
-        migrationBuilder.CreateTable(
             name: "AbpUserDelegations",
             columns: table => new
             {
@@ -521,24 +217,6 @@ public partial class _20261129132733_Initial : Migration
             constraints: table =>
             {
                 table.PrimaryKey("PK_AbpUserDelegations", x => x.Id);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "AbpUserInvitations",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                InviterTenantId = table.Column<Guid>(type: "uuid", nullable: true),
-                InviteeEmail = table.Column<string>(type: "text", nullable: true),
-                InvitationDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                AssignedRoles = table.Column<List<string>>(type: "text[]", nullable: true),
-                Status = table.Column<int>(type: "integer", nullable: false),
-                ExtraProperties = table.Column<string>(type: "text", nullable: false),
-                ConcurrencyStamp = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_AbpUserInvitations", x => x.Id);
             });
 
         migrationBuilder.CreateTable(
@@ -725,7 +403,7 @@ public partial class _20261129132733_Initial : Migration
             });
 
         migrationBuilder.CreateTable(
-            name: "AppAuthors",
+            name: "App_Authors",
             columns: table => new
             {
                 Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -744,7 +422,34 @@ public partial class _20261129132733_Initial : Migration
             },
             constraints: table =>
             {
-                table.PrimaryKey("PK_AppAuthors", x => x.Id);
+                table.PrimaryKey("PK_App_Authors", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "AttachmentModule_Attachment",
+            columns: table => new
+            {
+                Id = table.Column<Guid>(type: "uuid", nullable: false),
+                TenantId = table.Column<Guid>(type: "uuid", nullable: true),
+                AttachmentType = table.Column<int>(type: "integer", nullable: false),
+                AttachmentOwner = table.Column<string>(type: "text", nullable: false),
+                OwnerId = table.Column<string>(type: "text", nullable: false),
+                BlobId = table.Column<string>(type: "text", nullable: true),
+                Length = table.Column<long>(type: "bigint", nullable: false),
+                ContentType = table.Column<string>(type: "text", nullable: true),
+                FileName = table.Column<string>(type: "text", nullable: true),
+                Extension = table.Column<string>(type: "text", nullable: true),
+                CdnPath = table.Column<string>(type: "text", nullable: true),
+                Compressed = table.Column<bool>(type: "boolean", nullable: false),
+                LastProcess = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                CreationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                CreatorId = table.Column<Guid>(type: "uuid", nullable: true),
+                LastModificationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                LastModifierId = table.Column<Guid>(type: "uuid", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_AttachmentModule_Attachment", x => x.Id);
             });
 
         migrationBuilder.CreateTable(
@@ -1278,6 +983,38 @@ public partial class _20261129132733_Initial : Migration
             });
 
         migrationBuilder.CreateTable(
+            name: "EntityDynamicFieldModule_EntityDynamicField",
+            columns: table => new
+            {
+                Id = table.Column<Guid>(type: "uuid", nullable: false),
+                TenantId = table.Column<Guid>(type: "uuid", nullable: true),
+                EntityName = table.Column<string>(type: "text", nullable: false),
+                DynamicFieldType = table.Column<string>(type: "text", nullable: false),
+                Code = table.Column<string>(type: "text", nullable: true),
+                Name = table.Column<string>(type: "text", nullable: true),
+                InfoText = table.Column<string>(type: "text", nullable: true),
+                ColumnSize = table.Column<int>(type: "integer", nullable: false),
+                IsRequired = table.Column<bool>(type: "boolean", nullable: false),
+                Configurations = table.Column<string>(type: "text", nullable: true),
+                Order = table.Column<int>(type: "integer", nullable: false),
+                ExtraProperties = table.Column<string>(type: "text", nullable: false),
+                ConcurrencyStamp = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
+                CreationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                CreatorId = table.Column<Guid>(type: "uuid", nullable: true),
+                LastModificationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                LastModifierId = table.Column<Guid>(type: "uuid", nullable: true),
+                IsDeleted = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
+                DeleterId = table.Column<Guid>(type: "uuid", nullable: true),
+                DeletionTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                DynamicFieldOptions = table.Column<string>(type: "jsonb", nullable: true),
+                Translations = table.Column<string>(type: "jsonb", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_EntityDynamicFieldModule_EntityDynamicField", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
             name: "FmDirectoryDescriptors",
             columns: table => new
             {
@@ -1303,183 +1040,63 @@ public partial class _20261129132733_Initial : Migration
             });
 
         migrationBuilder.CreateTable(
-            name: "GdprRequests",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                UserId = table.Column<Guid>(type: "uuid", nullable: false),
-                CreationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                ReadyTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                ExtraProperties = table.Column<string>(type: "text", nullable: false),
-                ConcurrencyStamp = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_GdprRequests", x => x.Id);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "OpenIddictApplications",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                ApplicationType = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
-                ClientId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
-                ClientSecret = table.Column<string>(type: "text", nullable: true),
-                ClientType = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
-                ConsentType = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
-                DisplayName = table.Column<string>(type: "text", nullable: true),
-                DisplayNames = table.Column<string>(type: "text", nullable: true),
-                JsonWebKeySet = table.Column<string>(type: "text", nullable: true),
-                Permissions = table.Column<string>(type: "text", nullable: true),
-                PostLogoutRedirectUris = table.Column<string>(type: "text", nullable: true),
-                Properties = table.Column<string>(type: "text", nullable: true),
-                RedirectUris = table.Column<string>(type: "text", nullable: true),
-                Requirements = table.Column<string>(type: "text", nullable: true),
-                Settings = table.Column<string>(type: "text", nullable: true),
-                FrontChannelLogoutUri = table.Column<string>(type: "text", nullable: true),
-                ClientUri = table.Column<string>(type: "text", nullable: true),
-                LogoUri = table.Column<string>(type: "text", nullable: true),
-                ExtraProperties = table.Column<string>(type: "text", nullable: false),
-                ConcurrencyStamp = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
-                CreationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                CreatorId = table.Column<Guid>(type: "uuid", nullable: true),
-                LastModificationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                LastModifierId = table.Column<Guid>(type: "uuid", nullable: true),
-                IsDeleted = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
-                DeleterId = table.Column<Guid>(type: "uuid", nullable: true),
-                DeletionTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_OpenIddictApplications", x => x.Id);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "OpenIddictScopes",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                Description = table.Column<string>(type: "text", nullable: true),
-                Descriptions = table.Column<string>(type: "text", nullable: true),
-                DisplayName = table.Column<string>(type: "text", nullable: true),
-                DisplayNames = table.Column<string>(type: "text", nullable: true),
-                Name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
-                Properties = table.Column<string>(type: "text", nullable: true),
-                Resources = table.Column<string>(type: "text", nullable: true),
-                ExtraProperties = table.Column<string>(type: "text", nullable: false),
-                ConcurrencyStamp = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
-                CreationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                CreatorId = table.Column<Guid>(type: "uuid", nullable: true),
-                LastModificationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                LastModifierId = table.Column<Guid>(type: "uuid", nullable: true),
-                IsDeleted = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
-                DeleterId = table.Column<Guid>(type: "uuid", nullable: true),
-                DeletionTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_OpenIddictScopes", x => x.Id);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "SaasEditions",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                DisplayName = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
-                PlanId = table.Column<Guid>(type: "uuid", nullable: true),
-                EntityVersion = table.Column<int>(type: "integer", nullable: false),
-                ExtraProperties = table.Column<string>(type: "text", nullable: false),
-                ConcurrencyStamp = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
-                CreationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                CreatorId = table.Column<Guid>(type: "uuid", nullable: true),
-                LastModificationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                LastModifierId = table.Column<Guid>(type: "uuid", nullable: true),
-                IsDeleted = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
-                DeleterId = table.Column<Guid>(type: "uuid", nullable: true),
-                DeletionTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_SaasEditions", x => x.Id);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "SaasTenants",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                Name = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
-                NormalizedName = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
-                EditionId = table.Column<Guid>(type: "uuid", nullable: true),
-                EditionEndDateUtc = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                ActivationState = table.Column<byte>(type: "smallint", nullable: false),
-                ActivationEndDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                EntityVersion = table.Column<int>(type: "integer", nullable: false),
-                ExtraProperties = table.Column<string>(type: "text", nullable: false),
-                ConcurrencyStamp = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
-                CreationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                CreatorId = table.Column<Guid>(type: "uuid", nullable: true),
-                LastModificationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                LastModifierId = table.Column<Guid>(type: "uuid", nullable: true),
-                IsDeleted = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
-                DeleterId = table.Column<Guid>(type: "uuid", nullable: true),
-                DeletionTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_SaasTenants", x => x.Id);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "AbpAuditLogActions",
+            name: "NotificationModule_Notification",
             columns: table => new
             {
                 Id = table.Column<Guid>(type: "uuid", nullable: false),
                 TenantId = table.Column<Guid>(type: "uuid", nullable: true),
-                AuditLogId = table.Column<Guid>(type: "uuid", nullable: false),
-                ServiceName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
-                MethodName = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: true),
-                Parameters = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true),
-                ExecutionTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                ExecutionDuration = table.Column<int>(type: "integer", nullable: false),
-                ExtraProperties = table.Column<string>(type: "text", nullable: true)
+                IdentityUserId = table.Column<Guid>(type: "uuid", nullable: true),
+                Title = table.Column<string>(type: "text", nullable: true),
+                Body = table.Column<string>(type: "text", nullable: true),
+                IsRead = table.Column<bool>(type: "boolean", nullable: false),
+                NotificationType = table.Column<string>(type: "text", nullable: false),
+                EntityId = table.Column<string>(type: "text", nullable: true),
+                Properties = table.Column<Dictionary<string, string>>(type: "hstore", nullable: true),
+                CreationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                CreatorId = table.Column<Guid>(type: "uuid", nullable: true)
             },
             constraints: table =>
             {
-                table.PrimaryKey("PK_AbpAuditLogActions", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_AbpAuditLogActions_AbpAuditLogs_AuditLogId",
-                    column: x => x.AuditLogId,
-                    principalTable: "AbpAuditLogs",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
+                table.PrimaryKey("PK_NotificationModule_Notification", x => x.Id);
             });
 
         migrationBuilder.CreateTable(
-            name: "AbpEntityChanges",
+            name: "NotificationModule_Sms",
             columns: table => new
             {
                 Id = table.Column<Guid>(type: "uuid", nullable: false),
-                AuditLogId = table.Column<Guid>(type: "uuid", nullable: false),
                 TenantId = table.Column<Guid>(type: "uuid", nullable: true),
-                ChangeTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                ChangeType = table.Column<byte>(type: "smallint", nullable: false),
-                EntityTenantId = table.Column<Guid>(type: "uuid", nullable: true),
-                EntityId = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: true),
-                EntityTypeFullName = table.Column<string>(type: "character varying(512)", maxLength: 512, nullable: false),
-                ExtraProperties = table.Column<string>(type: "text", nullable: true)
+                PhoneNumber = table.Column<string>(type: "text", nullable: false),
+                Text = table.Column<string>(type: "text", nullable: false),
+                Status = table.Column<int>(type: "integer", nullable: false),
+                Attempt = table.Column<int>(type: "integer", nullable: false),
+                Errors = table.Column<string[]>(type: "text[]", nullable: true),
+                ExtraProperties = table.Column<string>(type: "text", nullable: false),
+                ConcurrencyStamp = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
+                CreationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                CreatorId = table.Column<Guid>(type: "uuid", nullable: true),
+                LastModificationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                LastModifierId = table.Column<Guid>(type: "uuid", nullable: true)
             },
             constraints: table =>
             {
-                table.PrimaryKey("PK_AbpEntityChanges", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_AbpEntityChanges_AbpAuditLogs_AuditLogId",
-                    column: x => x.AuditLogId,
-                    principalTable: "AbpAuditLogs",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
+                table.PrimaryKey("PK_NotificationModule_Sms", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "NotificationModule_UserDevice",
+            columns: table => new
+            {
+                Id = table.Column<Guid>(type: "uuid", nullable: false),
+                TenantId = table.Column<Guid>(type: "uuid", nullable: true),
+                IdentityUserId = table.Column<Guid>(type: "uuid", nullable: false),
+                Token = table.Column<string>(type: "text", nullable: true),
+                CreationTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                CreatorId = table.Column<Guid>(type: "uuid", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_NotificationModule_UserDevice", x => x.Id);
             });
 
         migrationBuilder.CreateTable(
@@ -1549,26 +1166,6 @@ public partial class _20261129132733_Initial : Migration
                     name: "FK_AbpRoleClaims_AbpRoles_RoleId",
                     column: x => x.RoleId,
                     principalTable: "AbpRoles",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "AbpTextTemplateDefinitionContentRecords",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                DefinitionId = table.Column<Guid>(type: "uuid", nullable: false),
-                FileName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
-                FileContent = table.Column<string>(type: "text", nullable: true)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_AbpTextTemplateDefinitionContentRecords", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_AbpTextTemplateDefinitionContentRecords_AbpTextTemplateDefi~",
-                    column: x => x.DefinitionId,
-                    principalTable: "AbpTextTemplateDefinitionRecords",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
             });
@@ -1750,7 +1347,7 @@ public partial class _20261129132733_Initial : Migration
             });
 
         migrationBuilder.CreateTable(
-            name: "AppBooks",
+            name: "App_Books",
             columns: table => new
             {
                 Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -1768,11 +1365,11 @@ public partial class _20261129132733_Initial : Migration
             },
             constraints: table =>
             {
-                table.PrimaryKey("PK_AppBooks", x => x.Id);
+                table.PrimaryKey("PK_App_Books", x => x.Id);
                 table.ForeignKey(
-                    name: "FK_AppBooks_AppAuthors_AuthorId",
+                    name: "FK_App_Books_App_Authors_AuthorId",
                     column: x => x.AuthorId,
-                    principalTable: "AppAuthors",
+                    principalTable: "App_Authors",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
             });
@@ -1911,152 +1508,6 @@ public partial class _20261129132733_Initial : Migration
                     principalColumn: "Id");
             });
 
-        migrationBuilder.CreateTable(
-            name: "GdprInfo",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                RequestId = table.Column<Guid>(type: "uuid", nullable: false),
-                Data = table.Column<string>(type: "text", nullable: false),
-                Provider = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_GdprInfo", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_GdprInfo_GdprRequests_RequestId",
-                    column: x => x.RequestId,
-                    principalTable: "GdprRequests",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "OpenIddictAuthorizations",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                ApplicationId = table.Column<Guid>(type: "uuid", nullable: true),
-                CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                Properties = table.Column<string>(type: "text", nullable: true),
-                Scopes = table.Column<string>(type: "text", nullable: true),
-                Status = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
-                Subject = table.Column<string>(type: "character varying(400)", maxLength: 400, nullable: true),
-                Type = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
-                ExtraProperties = table.Column<string>(type: "text", nullable: false),
-                ConcurrencyStamp = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_OpenIddictAuthorizations", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_OpenIddictAuthorizations_OpenIddictApplications_Application~",
-                    column: x => x.ApplicationId,
-                    principalTable: "OpenIddictApplications",
-                    principalColumn: "Id");
-            });
-
-        migrationBuilder.CreateTable(
-            name: "SaasTenantConnectionStrings",
-            columns: table => new
-            {
-                TenantId = table.Column<Guid>(type: "uuid", nullable: false),
-                Name = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
-                Value = table.Column<string>(type: "character varying(1024)", maxLength: 1024, nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_SaasTenantConnectionStrings", x => new { x.TenantId, x.Name });
-                table.ForeignKey(
-                    name: "FK_SaasTenantConnectionStrings_SaasTenants_TenantId",
-                    column: x => x.TenantId,
-                    principalTable: "SaasTenants",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "AbpEntityPropertyChanges",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                TenantId = table.Column<Guid>(type: "uuid", nullable: true),
-                EntityChangeId = table.Column<Guid>(type: "uuid", nullable: false),
-                NewValue = table.Column<string>(type: "character varying(512)", maxLength: 512, nullable: true),
-                OriginalValue = table.Column<string>(type: "character varying(512)", maxLength: 512, nullable: true),
-                PropertyName = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
-                PropertyTypeFullName = table.Column<string>(type: "character varying(512)", maxLength: 512, nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_AbpEntityPropertyChanges", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_AbpEntityPropertyChanges_AbpEntityChanges_EntityChangeId",
-                    column: x => x.EntityChangeId,
-                    principalTable: "AbpEntityChanges",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "OpenIddictTokens",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                ApplicationId = table.Column<Guid>(type: "uuid", nullable: true),
-                AuthorizationId = table.Column<Guid>(type: "uuid", nullable: true),
-                CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                ExpirationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                Payload = table.Column<string>(type: "text", nullable: true),
-                Properties = table.Column<string>(type: "text", nullable: true),
-                RedemptionDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                ReferenceId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
-                Status = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
-                Subject = table.Column<string>(type: "character varying(400)", maxLength: 400, nullable: true),
-                Type = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: true),
-                ExtraProperties = table.Column<string>(type: "text", nullable: false),
-                ConcurrencyStamp = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_OpenIddictTokens", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_OpenIddictTokens_OpenIddictApplications_ApplicationId",
-                    column: x => x.ApplicationId,
-                    principalTable: "OpenIddictApplications",
-                    principalColumn: "Id");
-                table.ForeignKey(
-                    name: "FK_OpenIddictTokens_OpenIddictAuthorizations_AuthorizationId",
-                    column: x => x.AuthorizationId,
-                    principalTable: "OpenIddictAuthorizations",
-                    principalColumn: "Id");
-            });
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AbpAuditLogActions_AuditLogId",
-            table: "AbpAuditLogActions",
-            column: "AuditLogId");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AbpAuditLogActions_TenantId_ServiceName_MethodName_Executio~",
-            table: "AbpAuditLogActions",
-            columns: new[] { "TenantId", "ServiceName", "MethodName", "ExecutionTime" });
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AbpAuditLogs_TenantId_ExecutionTime",
-            table: "AbpAuditLogs",
-            columns: new[] { "TenantId", "ExecutionTime" });
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AbpAuditLogs_TenantId_UserId_ExecutionTime",
-            table: "AbpAuditLogs",
-            columns: new[] { "TenantId", "UserId", "ExecutionTime" });
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AbpBackgroundJobs_ApplicationName_CompletionTime_IsAbandone~",
-            table: "AbpBackgroundJobs",
-            columns: new[] { "ApplicationName", "CompletionTime", "IsAbandoned", "NextTryTime" });
-
         migrationBuilder.CreateIndex(
             name: "IX_AbpBlobContainers_TenantId_Name",
             table: "AbpBlobContainers",
@@ -2073,70 +1524,9 @@ public partial class _20261129132733_Initial : Migration
             columns: new[] { "TenantId", "ContainerId", "Name" });
 
         migrationBuilder.CreateIndex(
-            name: "IX_AbpEntityChanges_AuditLogId",
-            table: "AbpEntityChanges",
-            column: "AuditLogId");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AbpEntityChanges_TenantId_EntityTypeFullName_EntityId",
-            table: "AbpEntityChanges",
-            columns: new[] { "TenantId", "EntityTypeFullName", "EntityId" });
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AbpEntityPropertyChanges_EntityChangeId",
-            table: "AbpEntityPropertyChanges",
-            column: "EntityChangeId");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AbpFeatureGroups_Name",
-            table: "AbpFeatureGroups",
-            column: "Name",
-            unique: true);
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AbpFeatures_GroupName",
-            table: "AbpFeatures",
-            column: "GroupName");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AbpFeatures_Name",
-            table: "AbpFeatures",
-            column: "Name",
-            unique: true);
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AbpFeatureValues_Name_ProviderName_ProviderKey",
-            table: "AbpFeatureValues",
-            columns: new[] { "Name", "ProviderName", "ProviderKey" },
-            unique: true);
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AbpLanguages_CultureName",
-            table: "AbpLanguages",
-            column: "CultureName");
-
-        migrationBuilder.CreateIndex(
             name: "IX_AbpLanguageTexts_TenantId_ResourceName_CultureName",
             table: "AbpLanguageTexts",
             columns: new[] { "TenantId", "ResourceName", "CultureName" });
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AbpLinkUsers_SourceUserId_SourceTenantId_TargetUserId_Targe~",
-            table: "AbpLinkUsers",
-            columns: new[] { "SourceUserId", "SourceTenantId", "TargetUserId", "TargetTenantId" },
-            unique: true);
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AbpLocalizationResources_Name",
-            table: "AbpLocalizationResources",
-            column: "Name",
-            unique: true);
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AbpLocalizationTexts_ResourceName_CultureName",
-            table: "AbpLocalizationTexts",
-            columns: new[] { "ResourceName", "CultureName" },
-            unique: true);
 
         migrationBuilder.CreateIndex(
             name: "IX_AbpOrganizationUnitRoles_RoleId_OrganizationUnitId",
@@ -2157,23 +1547,6 @@ public partial class _20261129132733_Initial : Migration
             name: "IX_AbpPermissionGrants_TenantId_Name_ProviderName_ProviderKey",
             table: "AbpPermissionGrants",
             columns: new[] { "TenantId", "Name", "ProviderName", "ProviderKey" },
-            unique: true);
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AbpPermissionGroups_Name",
-            table: "AbpPermissionGroups",
-            column: "Name",
-            unique: true);
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AbpPermissions_GroupName",
-            table: "AbpPermissions",
-            column: "GroupName");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AbpPermissions_ResourceName_Name",
-            table: "AbpPermissions",
-            columns: new[] { "ResourceName", "Name" },
             unique: true);
 
         migrationBuilder.CreateIndex(
@@ -2226,29 +1599,6 @@ public partial class _20261129132733_Initial : Migration
             name: "IX_AbpSessions_TenantId_UserId",
             table: "AbpSessions",
             columns: new[] { "TenantId", "UserId" });
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AbpSettingDefinitions_Name",
-            table: "AbpSettingDefinitions",
-            column: "Name",
-            unique: true);
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AbpSettings_Name_ProviderName_ProviderKey",
-            table: "AbpSettings",
-            columns: new[] { "Name", "ProviderName", "ProviderKey" },
-            unique: true);
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AbpTextTemplateDefinitionContentRecords_DefinitionId",
-            table: "AbpTextTemplateDefinitionContentRecords",
-            column: "DefinitionId");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AbpTextTemplateDefinitionRecords_Name",
-            table: "AbpTextTemplateDefinitionRecords",
-            column: "Name",
-            unique: true);
 
         migrationBuilder.CreateIndex(
             name: "IX_AbpUserClaims_UserId",
@@ -2348,9 +1698,24 @@ public partial class _20261129132733_Initial : Migration
             unique: true);
 
         migrationBuilder.CreateIndex(
-            name: "IX_AppBooks_AuthorId",
-            table: "AppBooks",
+            name: "IX_App_Books_AuthorId",
+            table: "App_Books",
             column: "AuthorId");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_AttachmentModule_Attachment_AttachmentOwner",
+            table: "AttachmentModule_Attachment",
+            column: "AttachmentOwner");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_AttachmentModule_Attachment_OwnerId",
+            table: "AttachmentModule_Attachment",
+            column: "OwnerId");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_AttachmentModule_Attachment_TenantId",
+            table: "AttachmentModule_Attachment",
+            column: "TenantId");
 
         migrationBuilder.CreateIndex(
             name: "IX_ChatConversations_UserId",
@@ -2479,6 +1844,16 @@ public partial class _20261129132733_Initial : Migration
             columns: new[] { "TenantId", "UserName" });
 
         migrationBuilder.CreateIndex(
+            name: "IX_EntityDynamicFieldModule_EntityDynamicField_EntityName",
+            table: "EntityDynamicFieldModule_EntityDynamicField",
+            column: "EntityName");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_EntityDynamicFieldModule_EntityDynamicField_TenantId",
+            table: "EntityDynamicFieldModule_EntityDynamicField",
+            column: "TenantId");
+
+        migrationBuilder.CreateIndex(
             name: "IX_FmDirectoryDescriptors_ParentId",
             table: "FmDirectoryDescriptors",
             column: "ParentId");
@@ -2499,117 +1874,45 @@ public partial class _20261129132733_Initial : Migration
             columns: new[] { "TenantId", "DirectoryId", "Name" });
 
         migrationBuilder.CreateIndex(
-            name: "IX_GdprInfo_RequestId",
-            table: "GdprInfo",
-            column: "RequestId");
+            name: "IX_NotificationModule_Notification_IdentityUserId",
+            table: "NotificationModule_Notification",
+            column: "IdentityUserId");
 
         migrationBuilder.CreateIndex(
-            name: "IX_GdprRequests_UserId",
-            table: "GdprRequests",
-            column: "UserId");
+            name: "IX_NotificationModule_Notification_TenantId",
+            table: "NotificationModule_Notification",
+            column: "TenantId");
 
         migrationBuilder.CreateIndex(
-            name: "IX_OpenIddictApplications_ClientId",
-            table: "OpenIddictApplications",
-            column: "ClientId");
+            name: "IX_NotificationModule_Sms_TenantId",
+            table: "NotificationModule_Sms",
+            column: "TenantId");
 
         migrationBuilder.CreateIndex(
-            name: "IX_OpenIddictAuthorizations_ApplicationId_Status_Subject_Type",
-            table: "OpenIddictAuthorizations",
-            columns: new[] { "ApplicationId", "Status", "Subject", "Type" });
+            name: "IX_NotificationModule_UserDevice_IdentityUserId",
+            table: "NotificationModule_UserDevice",
+            column: "IdentityUserId");
 
         migrationBuilder.CreateIndex(
-            name: "IX_OpenIddictScopes_Name",
-            table: "OpenIddictScopes",
-            column: "Name");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_OpenIddictTokens_ApplicationId_Status_Subject_Type",
-            table: "OpenIddictTokens",
-            columns: new[] { "ApplicationId", "Status", "Subject", "Type" });
-
-        migrationBuilder.CreateIndex(
-            name: "IX_OpenIddictTokens_AuthorizationId",
-            table: "OpenIddictTokens",
-            column: "AuthorizationId");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_OpenIddictTokens_ReferenceId",
-            table: "OpenIddictTokens",
-            column: "ReferenceId");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_SaasEditions_DisplayName",
-            table: "SaasEditions",
-            column: "DisplayName");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_SaasTenants_Name",
-            table: "SaasTenants",
-            column: "Name");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_SaasTenants_NormalizedName",
-            table: "SaasTenants",
-            column: "NormalizedName");
+            name: "IX_NotificationModule_UserDevice_TenantId",
+            table: "NotificationModule_UserDevice",
+            column: "TenantId");
     }
 
     /// <inheritdoc />
     protected override void Down(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.DropTable(
-            name: "AbpAuditLogActions");
-
-        migrationBuilder.DropTable(
-            name: "AbpAuditLogExcelFiles");
-
-        migrationBuilder.DropTable(
-            name: "AbpBackgroundJobs");
-
-        migrationBuilder.DropTable(
             name: "AbpBlobs");
 
         migrationBuilder.DropTable(
-            name: "AbpClaimTypes");
-
-        migrationBuilder.DropTable(
-            name: "AbpEntityPropertyChanges");
-
-        migrationBuilder.DropTable(
-            name: "AbpFeatureGroups");
-
-        migrationBuilder.DropTable(
-            name: "AbpFeatures");
-
-        migrationBuilder.DropTable(
-            name: "AbpFeatureValues");
-
-        migrationBuilder.DropTable(
-            name: "AbpLanguages");
-
-        migrationBuilder.DropTable(
             name: "AbpLanguageTexts");
-
-        migrationBuilder.DropTable(
-            name: "AbpLinkUsers");
-
-        migrationBuilder.DropTable(
-            name: "AbpLocalizationResources");
-
-        migrationBuilder.DropTable(
-            name: "AbpLocalizationTexts");
 
         migrationBuilder.DropTable(
             name: "AbpOrganizationUnitRoles");
 
         migrationBuilder.DropTable(
             name: "AbpPermissionGrants");
-
-        migrationBuilder.DropTable(
-            name: "AbpPermissionGroups");
-
-        migrationBuilder.DropTable(
-            name: "AbpPermissions");
 
         migrationBuilder.DropTable(
             name: "AbpResourcePermissionGrants");
@@ -2624,25 +1927,13 @@ public partial class _20261129132733_Initial : Migration
             name: "AbpSessions");
 
         migrationBuilder.DropTable(
-            name: "AbpSettingDefinitions");
-
-        migrationBuilder.DropTable(
-            name: "AbpSettings");
-
-        migrationBuilder.DropTable(
             name: "AbpTextTemplateContents");
-
-        migrationBuilder.DropTable(
-            name: "AbpTextTemplateDefinitionContentRecords");
 
         migrationBuilder.DropTable(
             name: "AbpUserClaims");
 
         migrationBuilder.DropTable(
             name: "AbpUserDelegations");
-
-        migrationBuilder.DropTable(
-            name: "AbpUserInvitations");
 
         migrationBuilder.DropTable(
             name: "AbpUserLogins");
@@ -2678,7 +1969,10 @@ public partial class _20261129132733_Initial : Migration
             name: "AIManagementWorkspaceMcpServers");
 
         migrationBuilder.DropTable(
-            name: "AppBooks");
+            name: "App_Books");
+
+        migrationBuilder.DropTable(
+            name: "AttachmentModule_Attachment");
 
         migrationBuilder.DropTable(
             name: "ChatConversations");
@@ -2756,31 +2050,22 @@ public partial class _20261129132733_Initial : Migration
             name: "CmsUserReactions");
 
         migrationBuilder.DropTable(
+            name: "EntityDynamicFieldModule_EntityDynamicField");
+
+        migrationBuilder.DropTable(
             name: "FmFileDescriptors");
 
         migrationBuilder.DropTable(
-            name: "GdprInfo");
+            name: "NotificationModule_Notification");
 
         migrationBuilder.DropTable(
-            name: "OpenIddictScopes");
+            name: "NotificationModule_Sms");
 
         migrationBuilder.DropTable(
-            name: "OpenIddictTokens");
-
-        migrationBuilder.DropTable(
-            name: "SaasEditions");
-
-        migrationBuilder.DropTable(
-            name: "SaasTenantConnectionStrings");
+            name: "NotificationModule_UserDevice");
 
         migrationBuilder.DropTable(
             name: "AbpBlobContainers");
-
-        migrationBuilder.DropTable(
-            name: "AbpEntityChanges");
-
-        migrationBuilder.DropTable(
-            name: "AbpTextTemplateDefinitionRecords");
 
         migrationBuilder.DropTable(
             name: "AbpOrganizationUnits");
@@ -2795,7 +2080,7 @@ public partial class _20261129132733_Initial : Migration
             name: "AIManagementWorkspaces");
 
         migrationBuilder.DropTable(
-            name: "AppAuthors");
+            name: "App_Authors");
 
         migrationBuilder.DropTable(
             name: "ChatMessages");
@@ -2812,19 +2097,7 @@ public partial class _20261129132733_Initial : Migration
         migrationBuilder.DropTable(
             name: "FmDirectoryDescriptors");
 
-        migrationBuilder.DropTable(
-            name: "GdprRequests");
-
-        migrationBuilder.DropTable(
-            name: "OpenIddictAuthorizations");
-
-        migrationBuilder.DropTable(
-            name: "SaasTenants");
-
-        migrationBuilder.DropTable(
-            name: "AbpAuditLogs");
-
-        migrationBuilder.DropTable(
-            name: "OpenIddictApplications");
+        migrationBuilder.AlterDatabase()
+            .OldAnnotation("Npgsql:PostgresExtension:hstore", ",,");
     }
 }

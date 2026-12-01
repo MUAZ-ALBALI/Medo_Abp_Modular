@@ -81,6 +81,8 @@ public class MedoEntityFrameworkCoreModule : AbpModule
             options.AddDefaultRepositories(includeAllEntities: true);
         });
 
+        //Custom Added
+        context.Services.AddAbpDbContext<AuditLogging.AbpAuditLoggingDbContext>();
 
         if (AbpStudioAnalyzeHelper.IsInAnalyzeMode)
         {

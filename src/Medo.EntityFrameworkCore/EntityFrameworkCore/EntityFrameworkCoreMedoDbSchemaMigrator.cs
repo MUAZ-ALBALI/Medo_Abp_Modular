@@ -1,4 +1,5 @@
 ﻿using Medo.Data;
+using Medo.EntityFrameworkCore.AuditLogging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -31,6 +32,12 @@ public class EntityFrameworkCoreMedoDbSchemaMigrator
             : typeof(MedoDbContext);
 
         await ((DbContext)_serviceProvider.GetRequiredService(dbContextType))
+            .Database
+            .MigrateAsync();
+
+        //Custom Added
+        await _serviceProvider
+            .GetRequiredService<AbpAuditLoggingDbContext>()
             .Database
             .MigrateAsync();
     }

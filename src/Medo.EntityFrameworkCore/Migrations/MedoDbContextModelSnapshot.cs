@@ -19,7 +19,7 @@ partial class MedoDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129132733_Initial";
+    public override string LastMigrationId => "20261201162939_Initial";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -30,7 +30,170 @@ partial class MedoDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("ProductVersion", "11.0.0")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+        NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "hstore");
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("AttachmentModule.Attachments.Attachment", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("AttachmentOwner")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<int>("AttachmentType")
+                    .HasColumnType("integer");
+
+                b.Property<string>("BlobId")
+                    .HasColumnType("text");
+
+                b.Property<string>("CdnPath")
+                    .HasColumnType("text");
+
+                b.Property<bool>("Compressed")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("ContentType")
+                    .HasColumnType("text");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("timestamp without time zone")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("CreatorId");
+
+                b.Property<string>("Extension")
+                    .HasColumnType("text");
+
+                b.Property<string>("FileName")
+                    .HasColumnType("text");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("timestamp without time zone")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<DateTime?>("LastProcess")
+                    .HasColumnType("timestamp without time zone");
+
+                b.Property<long>("Length")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("OwnerId")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("TenantId");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AttachmentOwner");
+
+                b.HasIndex("OwnerId");
+
+                b.HasIndex("TenantId");
+
+                b.ToTable("AttachmentModule_Attachment");
+            });
+
+        modelBuilder.Entity("EntityDynamicFieldModule.EntityDynamicFields.EntityDynamicField", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Code")
+                    .HasColumnType("text");
+
+                b.Property<int>("ColumnSize")
+                    .HasColumnType("integer");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<string>("Configurations")
+                    .HasColumnType("text");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("timestamp without time zone")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("CreatorId");
+
+                b.Property<Guid?>("DeleterId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("DeleterId");
+
+                b.Property<DateTime?>("DeletionTime")
+                    .HasColumnType("timestamp without time zone")
+                    .HasColumnName("DeletionTime");
+
+                b.Property<string>("DynamicFieldType")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("EntityName")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<string>("InfoText")
+                    .HasColumnType("text");
+
+                b.Property<bool>("IsDeleted")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false)
+                    .HasColumnName("IsDeleted");
+
+                b.Property<bool>("IsRequired")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("timestamp without time zone")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<string>("Name")
+                    .HasColumnType("text");
+
+                b.Property<int>("Order")
+                    .HasColumnType("integer");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("TenantId");
+
+                b.HasKey("Id");
+
+                b.HasIndex("EntityName");
+
+                b.HasIndex("TenantId");
+
+                b.ToTable("EntityDynamicFieldModule_EntityDynamicField");
+            });
 
         modelBuilder.Entity("Medo.Authors.Author", b =>
             {
@@ -93,7 +256,7 @@ partial class MedoDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("AppAuthors");
+                b.ToTable("App_Authors");
             });
 
         modelBuilder.Entity("Medo.Books.Book", b =>
@@ -150,7 +313,151 @@ partial class MedoDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("AuthorId");
 
-                b.ToTable("AppBooks");
+                b.ToTable("App_Books");
+            });
+
+        modelBuilder.Entity("NotificationModule.Notifications.Notification", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Body")
+                    .HasColumnType("text");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("timestamp without time zone")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("CreatorId");
+
+                b.Property<string>("EntityId")
+                    .HasColumnType("text");
+
+                b.Property<Guid?>("IdentityUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<bool>("IsRead")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("NotificationType")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<Dictionary<string, string>>("Properties")
+                    .HasColumnType("hstore");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("TenantId");
+
+                b.Property<string>("Title")
+                    .HasColumnType("text");
+
+                b.HasKey("Id");
+
+                b.HasIndex("IdentityUserId");
+
+                b.HasIndex("TenantId");
+
+                b.ToTable("NotificationModule_Notification");
+            });
+
+        modelBuilder.Entity("NotificationModule.Sms.Sms", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Attempt")
+                    .HasColumnType("integer");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("timestamp without time zone")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("CreatorId");
+
+                b.PrimitiveCollection<string[]>("Errors")
+                    .HasColumnType("text[]");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("timestamp without time zone")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<string>("PhoneNumber")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("TenantId");
+
+                b.Property<string>("Text")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId");
+
+                b.ToTable("NotificationModule_Sms");
+            });
+
+        modelBuilder.Entity("NotificationModule.UserDevices.UserDevice", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("timestamp without time zone")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("CreatorId");
+
+                b.Property<Guid>("IdentityUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("TenantId");
+
+                b.Property<string>("Token")
+                    .HasColumnType("text");
+
+                b.HasKey("Id");
+
+                b.HasIndex("IdentityUserId");
+
+                b.HasIndex("TenantId");
+
+                b.ToTable("NotificationModule_UserDevice");
             });
 
         modelBuilder.Entity("Volo.AIManagement.ApplicationWorkspaceProviders.ApplicationAIProvider", b =>
@@ -577,297 +884,6 @@ partial class MedoDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AIManagementWorkspaceMcpServers");
             });
 
-        modelBuilder.Entity("Volo.Abp.AuditLogging.AuditLog", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid");
-
-                b.Property<string>("ApplicationName")
-                    .HasMaxLength(96)
-                    .HasColumnType("character varying(96)")
-                    .HasColumnName("ApplicationName");
-
-                b.Property<string>("BrowserInfo")
-                    .HasMaxLength(512)
-                    .HasColumnType("character varying(512)")
-                    .HasColumnName("BrowserInfo");
-
-                b.Property<string>("ClientId")
-                    .HasMaxLength(64)
-                    .HasColumnType("character varying(64)")
-                    .HasColumnName("ClientId");
-
-                b.Property<string>("ClientIpAddress")
-                    .HasMaxLength(64)
-                    .HasColumnType("character varying(64)")
-                    .HasColumnName("ClientIpAddress");
-
-                b.Property<string>("ClientName")
-                    .HasMaxLength(128)
-                    .HasColumnType("character varying(128)")
-                    .HasColumnName("ClientName");
-
-                b.Property<string>("Comments")
-                    .HasMaxLength(256)
-                    .HasColumnType("character varying(256)")
-                    .HasColumnName("Comments");
-
-                b.Property<string>("ConcurrencyStamp")
-                    .IsConcurrencyToken()
-                    .IsRequired()
-                    .HasMaxLength(40)
-                    .HasColumnType("character varying(40)")
-                    .HasColumnName("ConcurrencyStamp");
-
-                b.Property<string>("CorrelationId")
-                    .HasMaxLength(64)
-                    .HasColumnType("character varying(64)")
-                    .HasColumnName("CorrelationId");
-
-                b.Property<string>("Exceptions")
-                    .HasColumnType("text");
-
-                b.Property<int>("ExecutionDuration")
-                    .HasColumnType("integer")
-                    .HasColumnName("ExecutionDuration");
-
-                b.Property<DateTime>("ExecutionTime")
-                    .HasColumnType("timestamp without time zone");
-
-                b.Property<string>("ExtraProperties")
-                    .IsRequired()
-                    .HasColumnType("text")
-                    .HasColumnName("ExtraProperties");
-
-                b.Property<string>("HttpMethod")
-                    .HasMaxLength(16)
-                    .HasColumnType("character varying(16)")
-                    .HasColumnName("HttpMethod");
-
-                b.Property<int?>("HttpStatusCode")
-                    .HasColumnType("integer")
-                    .HasColumnName("HttpStatusCode");
-
-                b.Property<Guid?>("ImpersonatorTenantId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("ImpersonatorTenantId");
-
-                b.Property<string>("ImpersonatorTenantName")
-                    .HasMaxLength(64)
-                    .HasColumnType("character varying(64)")
-                    .HasColumnName("ImpersonatorTenantName");
-
-                b.Property<Guid?>("ImpersonatorUserId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("ImpersonatorUserId");
-
-                b.Property<string>("ImpersonatorUserName")
-                    .HasMaxLength(256)
-                    .HasColumnType("character varying(256)")
-                    .HasColumnName("ImpersonatorUserName");
-
-                b.Property<Guid?>("TenantId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("TenantId");
-
-                b.Property<string>("TenantName")
-                    .HasMaxLength(64)
-                    .HasColumnType("character varying(64)")
-                    .HasColumnName("TenantName");
-
-                b.Property<string>("Url")
-                    .HasMaxLength(256)
-                    .HasColumnType("character varying(256)")
-                    .HasColumnName("Url");
-
-                b.Property<Guid?>("UserId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("UserId");
-
-                b.Property<string>("UserName")
-                    .HasMaxLength(256)
-                    .HasColumnType("character varying(256)")
-                    .HasColumnName("UserName");
-
-                b.HasKey("Id");
-
-                b.HasIndex("TenantId", "ExecutionTime");
-
-                b.HasIndex("TenantId", "UserId", "ExecutionTime");
-
-                b.ToTable("AbpAuditLogs");
-            });
-
-        modelBuilder.Entity("Volo.Abp.AuditLogging.AuditLogAction", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid");
-
-                b.Property<Guid>("AuditLogId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("AuditLogId");
-
-                b.Property<int>("ExecutionDuration")
-                    .HasColumnType("integer")
-                    .HasColumnName("ExecutionDuration");
-
-                b.Property<DateTime>("ExecutionTime")
-                    .HasColumnType("timestamp without time zone")
-                    .HasColumnName("ExecutionTime");
-
-                b.Property<string>("ExtraProperties")
-                    .HasColumnType("text")
-                    .HasColumnName("ExtraProperties");
-
-                b.Property<string>("MethodName")
-                    .HasMaxLength(128)
-                    .HasColumnType("character varying(128)")
-                    .HasColumnName("MethodName");
-
-                b.Property<string>("Parameters")
-                    .HasMaxLength(2000)
-                    .HasColumnType("character varying(2000)")
-                    .HasColumnName("Parameters");
-
-                b.Property<string>("ServiceName")
-                    .HasMaxLength(256)
-                    .HasColumnType("character varying(256)")
-                    .HasColumnName("ServiceName");
-
-                b.Property<Guid?>("TenantId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("TenantId");
-
-                b.HasKey("Id");
-
-                b.HasIndex("AuditLogId");
-
-                b.HasIndex("TenantId", "ServiceName", "MethodName", "ExecutionTime");
-
-                b.ToTable("AbpAuditLogActions");
-            });
-
-        modelBuilder.Entity("Volo.Abp.AuditLogging.AuditLogExcelFile", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid");
-
-                b.Property<DateTime>("CreationTime")
-                    .HasColumnType("timestamp without time zone")
-                    .HasColumnName("CreationTime");
-
-                b.Property<Guid?>("CreatorId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("CreatorId");
-
-                b.Property<string>("FileName")
-                    .HasMaxLength(256)
-                    .HasColumnType("character varying(256)")
-                    .HasColumnName("FileName");
-
-                b.Property<Guid?>("TenantId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("TenantId");
-
-                b.HasKey("Id");
-
-                b.ToTable("AbpAuditLogExcelFiles");
-            });
-
-        modelBuilder.Entity("Volo.Abp.AuditLogging.EntityChange", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid");
-
-                b.Property<Guid>("AuditLogId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("AuditLogId");
-
-                b.Property<DateTime>("ChangeTime")
-                    .HasColumnType("timestamp without time zone")
-                    .HasColumnName("ChangeTime");
-
-                b.Property<byte>("ChangeType")
-                    .HasColumnType("smallint")
-                    .HasColumnName("ChangeType");
-
-                b.Property<string>("EntityId")
-                    .HasMaxLength(128)
-                    .HasColumnType("character varying(128)")
-                    .HasColumnName("EntityId");
-
-                b.Property<Guid?>("EntityTenantId")
-                    .HasColumnType("uuid");
-
-                b.Property<string>("EntityTypeFullName")
-                    .IsRequired()
-                    .HasMaxLength(512)
-                    .HasColumnType("character varying(512)")
-                    .HasColumnName("EntityTypeFullName");
-
-                b.Property<string>("ExtraProperties")
-                    .HasColumnType("text")
-                    .HasColumnName("ExtraProperties");
-
-                b.Property<Guid?>("TenantId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("TenantId");
-
-                b.HasKey("Id");
-
-                b.HasIndex("AuditLogId");
-
-                b.HasIndex("TenantId", "EntityTypeFullName", "EntityId");
-
-                b.ToTable("AbpEntityChanges");
-            });
-
-        modelBuilder.Entity("Volo.Abp.AuditLogging.EntityPropertyChange", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid");
-
-                b.Property<Guid>("EntityChangeId")
-                    .HasColumnType("uuid");
-
-                b.Property<string>("NewValue")
-                    .HasMaxLength(512)
-                    .HasColumnType("character varying(512)")
-                    .HasColumnName("NewValue");
-
-                b.Property<string>("OriginalValue")
-                    .HasMaxLength(512)
-                    .HasColumnType("character varying(512)")
-                    .HasColumnName("OriginalValue");
-
-                b.Property<string>("PropertyName")
-                    .IsRequired()
-                    .HasMaxLength(128)
-                    .HasColumnType("character varying(128)")
-                    .HasColumnName("PropertyName");
-
-                b.Property<string>("PropertyTypeFullName")
-                    .IsRequired()
-                    .HasMaxLength(512)
-                    .HasColumnType("character varying(512)")
-                    .HasColumnName("PropertyTypeFullName");
-
-                b.Property<Guid?>("TenantId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("TenantId");
-
-                b.HasKey("Id");
-
-                b.HasIndex("EntityChangeId");
-
-                b.ToTable("AbpEntityPropertyChanges");
-            });
-
         modelBuilder.Entity("Volo.Abp.BackgroundJobs.BackgroundJobRecord", b =>
             {
                 b.Property<Guid>("Id")
@@ -1010,6 +1026,84 @@ partial class MedoDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TenantId", "Name");
 
                 b.ToTable("AbpBlobContainers");
+            });
+
+        modelBuilder.Entity("Volo.Abp.EntityFrameworkCore.DistributedEvents.IncomingEventRecord", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("timestamp without time zone")
+                    .HasColumnName("CreationTime");
+
+                b.Property<byte[]>("EventData")
+                    .IsRequired()
+                    .HasColumnType("bytea");
+
+                b.Property<string>("EventName")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<DateTime?>("HandledTime")
+                    .HasColumnType("timestamp without time zone");
+
+                b.Property<string>("MessageId")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<DateTime?>("NextRetryTime")
+                    .HasColumnType("timestamp without time zone");
+
+                b.Property<int>("RetryCount")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("MessageId");
+
+                b.HasIndex("Status", "CreationTime");
+
+                b.ToTable("AbpEventInbox");
+            });
+
+        modelBuilder.Entity("Volo.Abp.EntityFrameworkCore.DistributedEvents.OutgoingEventRecord", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("timestamp without time zone")
+                    .HasColumnName("CreationTime");
+
+                b.Property<byte[]>("EventData")
+                    .IsRequired()
+                    .HasColumnType("bytea");
+
+                b.Property<string>("EventName")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("ExtraProperties");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CreationTime");
+
+                b.ToTable("AbpEventOutbox");
             });
 
         modelBuilder.Entity("Volo.Abp.FeatureManagement.FeatureDefinitionRecord", b =>
@@ -4878,6 +4972,86 @@ partial class MedoDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("SaasTenantConnectionStrings");
             });
 
+        modelBuilder.Entity("EntityDynamicFieldModule.EntityDynamicFields.EntityDynamicField", b =>
+            {
+                b.OwnsMany("EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldOption", "DynamicFieldOptions", b1 =>
+                    {
+                        b1.Property<Guid>("EntityDynamicFieldId");
+
+                        b1.Property<int>("__synthesizedOrdinal")
+                            .ValueGeneratedOnAdd();
+
+                        b1.Property<bool>("IsDeleted");
+
+                        b1.Property<string>("Option");
+
+                        b1.Property<Guid>("OptionId");
+
+                        b1.HasKey("EntityDynamicFieldId", "__synthesizedOrdinal");
+
+                        b1.ToTable("EntityDynamicFieldModule_EntityDynamicField");
+
+                        b1
+                            .ToJson("DynamicFieldOptions")
+                            .HasColumnType("jsonb");
+
+                        b1.WithOwner()
+                            .HasForeignKey("EntityDynamicFieldId");
+
+                        b1.OwnsMany("EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldOptionTranslation", "Translations", b2 =>
+                            {
+                                b2.Property<Guid>("DynamicFieldOptionEntityDynamicFieldId");
+
+                                b2.Property<int>("DynamicFieldOption__synthesizedOrdinal");
+
+                                b2.Property<int>("__synthesizedOrdinal")
+                                    .ValueGeneratedOnAdd();
+
+                                b2.Property<string>("Language");
+
+                                b2.Property<string>("Option");
+
+                                b2.HasKey("DynamicFieldOptionEntityDynamicFieldId", "DynamicFieldOption__synthesizedOrdinal", "__synthesizedOrdinal");
+
+                                b2.ToTable("EntityDynamicFieldModule_EntityDynamicField");
+
+                                b2.WithOwner()
+                                    .HasForeignKey("DynamicFieldOptionEntityDynamicFieldId", "DynamicFieldOption__synthesizedOrdinal");
+                            });
+
+                        b1.Navigation("Translations");
+                    });
+
+                b.OwnsMany("EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTranslation", "Translations", b1 =>
+                    {
+                        b1.Property<Guid>("EntityDynamicFieldId");
+
+                        b1.Property<int>("__synthesizedOrdinal")
+                            .ValueGeneratedOnAdd();
+
+                        b1.Property<string>("InfoText");
+
+                        b1.Property<string>("Language");
+
+                        b1.Property<string>("Name");
+
+                        b1.HasKey("EntityDynamicFieldId", "__synthesizedOrdinal");
+
+                        b1.ToTable("EntityDynamicFieldModule_EntityDynamicField");
+
+                        b1
+                            .ToJson("Translations")
+                            .HasColumnType("jsonb");
+
+                        b1.WithOwner()
+                            .HasForeignKey("EntityDynamicFieldId");
+                    });
+
+                b.Navigation("DynamicFieldOptions");
+
+                b.Navigation("Translations");
+            });
+
         modelBuilder.Entity("Medo.Books.Book", b =>
             {
                 b.HasOne("Medo.Authors.Author", null)
@@ -4892,33 +5066,6 @@ partial class MedoDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Volo.AIManagement.Workspaces.Workspace", null)
                     .WithMany("McpServerConnections")
                     .HasForeignKey("WorkspaceId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-            });
-
-        modelBuilder.Entity("Volo.Abp.AuditLogging.AuditLogAction", b =>
-            {
-                b.HasOne("Volo.Abp.AuditLogging.AuditLog", null)
-                    .WithMany("Actions")
-                    .HasForeignKey("AuditLogId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-            });
-
-        modelBuilder.Entity("Volo.Abp.AuditLogging.EntityChange", b =>
-            {
-                b.HasOne("Volo.Abp.AuditLogging.AuditLog", null)
-                    .WithMany("EntityChanges")
-                    .HasForeignKey("AuditLogId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-            });
-
-        modelBuilder.Entity("Volo.Abp.AuditLogging.EntityPropertyChange", b =>
-            {
-                b.HasOne("Volo.Abp.AuditLogging.EntityChange", null)
-                    .WithMany("PropertyChanges")
-                    .HasForeignKey("EntityChangeId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
@@ -5178,18 +5325,6 @@ partial class MedoDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Volo.AIManagement.Workspaces.Workspace", b =>
             {
                 b.Navigation("McpServerConnections");
-            });
-
-        modelBuilder.Entity("Volo.Abp.AuditLogging.AuditLog", b =>
-            {
-                b.Navigation("Actions");
-
-                b.Navigation("EntityChanges");
-            });
-
-        modelBuilder.Entity("Volo.Abp.AuditLogging.EntityChange", b =>
-            {
-                b.Navigation("PropertyChanges");
             });
 
         modelBuilder.Entity("Volo.Abp.Gdpr.GdprRequest", b =>
