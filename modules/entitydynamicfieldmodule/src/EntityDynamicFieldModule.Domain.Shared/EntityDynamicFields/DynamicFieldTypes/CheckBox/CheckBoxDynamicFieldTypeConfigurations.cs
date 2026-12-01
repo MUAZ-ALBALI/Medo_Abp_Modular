@@ -1,0 +1,5 @@
+﻿namespace EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.CheckBox;
+
+public class CheckBoxDynamicFieldTypeConfigurations
+{
+}

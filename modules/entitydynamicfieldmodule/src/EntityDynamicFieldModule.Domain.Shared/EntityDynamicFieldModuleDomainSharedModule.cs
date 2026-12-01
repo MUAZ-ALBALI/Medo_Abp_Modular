@@ -1,9 +1,9 @@
 using BaseModule;
-using Volo.Abp.Modularity;
-using Volo.Abp.Localization;
 using EntityDynamicFieldModule.Localization;
 using Volo.Abp.Domain;
+using Volo.Abp.Localization;
 using Volo.Abp.Localization.ExceptionHandling;
+using Volo.Abp.Modularity;
 using Volo.Abp.Validation;
 using Volo.Abp.Validation.Localization;
 using Volo.Abp.VirtualFileSystem;
@@ -35,6 +35,7 @@ public class EntityDynamicFieldModuleDomainSharedModule : AbpModule
         Configure<AbpExceptionLocalizationOptions>(options =>
         {
             options.MapCodeNamespace("EntityDynamicFieldModule", typeof(EntityDynamicFieldModuleResource));
+            options.MapCodeNamespace("Error.DynamicField", typeof(EntityDynamicFieldModuleResource));
         });
     }
 }

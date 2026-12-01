@@ -1,21 +1,24 @@
-using EntityDynamicFieldModule;
 using BaseModule.Web;
+using EntityDynamicFieldModule.Localization;
+using EntityDynamicFieldModule.Permissions;
+using EntityDynamicFieldModule.Web.Menus;
+using EntityDynamicFieldModule.Web.Settings;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using EntityDynamicFieldModule.Localization;
-using EntityDynamicFieldModule.Web.Menus;
 using Volo.Abp.AspNetCore.Mvc.Localization;
 using Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared;
 using Volo.Abp.Mapperly;
 using Volo.Abp.Modularity;
+using Volo.Abp.SettingManagement.Web;
+using Volo.Abp.SettingManagement.Web.Pages.SettingManagement;
 using Volo.Abp.UI.Navigation;
 using Volo.Abp.VirtualFileSystem;
-using EntityDynamicFieldModule.Permissions;
 
 namespace EntityDynamicFieldModule.Web;
 
 [DependsOn(
+    typeof(AbpSettingManagementWebModule),
     typeof(EntityDynamicFieldModuleHttpApiModule),
     typeof(BaseModuleWebModule),
     typeof(EntityDynamicFieldModuleApplicationContractsModule),
@@ -55,7 +58,11 @@ public class EntityDynamicFieldModuleWebModule : AbpModule
 
         Configure<RazorPagesOptions>(options =>
         {
-            //Configure authorization.
+            options.Conventions.AuthorizePage("/EntityDynamicField/EntityDynamicFields/Index", EntityDynamicFieldModulePermissions.Default);
+            options.Conventions.AddPageRoute("/EntityDynamicField/EntityDynamicFields/UpdateModal", "/EntityDynamicField/EntityDynamicFields/Create");
+            options.Conventions.AddPageRoute("/EntityDynamicField/EntityDynamicFields/UpdateModal", "/EntityDynamicField/EntityDynamicFields/Update");
+            options.Conventions.AddPageRoute("/EntityDynamicField/EntityDynamicFields/OptionModal", "/EntityDynamicField/EntityDynamicFields/CreateOption");
+            options.Conventions.AddPageRoute("/EntityDynamicField/EntityDynamicFields/OptionModal", "/EntityDynamicField/EntityDynamicFields/UpdateOption");
         });
 
         if (hostingEnvironment.IsDevelopment())
@@ -65,5 +72,10 @@ public class EntityDynamicFieldModuleWebModule : AbpModule
                 .AddRazorRuntimeCompilation();
 #pragma warning restore ASPDEPR003
         }
+
+        Configure<SettingManagementPageOptions>(options =>
+        {
+            options.Contributors.Add(new EntityDynamicFieldSettingPageContributor());
+        });
     }
 }

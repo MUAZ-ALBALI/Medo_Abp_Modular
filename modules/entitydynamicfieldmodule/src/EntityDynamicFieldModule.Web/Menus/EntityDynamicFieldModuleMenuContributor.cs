@@ -1,4 +1,7 @@
-﻿using System.Threading.Tasks;
+﻿using EntityDynamicFieldModule.Localization;
+using EntityDynamicFieldModule.Permissions;
+using System.Threading.Tasks;
+using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.UI.Navigation;
 
 namespace EntityDynamicFieldModule.Web.Menus;
@@ -15,8 +18,12 @@ public class EntityDynamicFieldModuleMenuContributor : IMenuContributor
 
     private Task ConfigureMainMenuAsync(MenuConfigurationContext context)
     {
-        //Add main menu items.
-        context.Menu.AddItem(new ApplicationMenuItem(EntityDynamicFieldModuleMenus.Prefix, displayName: "EntityDynamicFieldModule", "~/EntityDynamicFieldModule", icon: "fa fa-globe"));
+        var l = context.GetLocalizer<EntityDynamicFieldModuleResource>();
+
+        var administration = context.Menu.GetAdministration();
+
+        administration.AddItem(new ApplicationMenuItem(EntityDynamicFieldModuleMenus.EntityDynamicFields, l["Menu:EntityDynamicFields"],
+                icon: "fa-solid fa-circle", url: "/EntityDynamicField/EntityDynamicFields", order: 11).RequirePermissions(EntityDynamicFieldModulePermissions.Default));
 
         return Task.CompletedTask;
     }

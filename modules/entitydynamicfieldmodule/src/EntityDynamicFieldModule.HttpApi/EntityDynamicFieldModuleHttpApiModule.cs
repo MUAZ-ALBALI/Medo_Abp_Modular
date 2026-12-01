@@ -1,10 +1,12 @@
 using BaseModule;
-using Localization.Resources.AbpUi;
+using EntityDynamicFieldModule.DataAnnotations;
 using EntityDynamicFieldModule.Localization;
+using Localization.Resources.AbpUi;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.AspNetCore.Mvc;
 using Volo.Abp.Localization;
 using Volo.Abp.Modularity;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace EntityDynamicFieldModule;
 
@@ -29,6 +31,11 @@ public class EntityDynamicFieldModuleHttpApiModule : AbpModule
             options.Resources
                 .Get<EntityDynamicFieldModuleResource>()
                 .AddBaseTypes(typeof(AbpUiResource));
+        });
+
+        Configure<MvcOptions>(options =>
+        {
+            options.ModelBinderProviders.Insert(3, new AbpDynamicFieldValueDictionaryModelBinderProvider());
         });
     }
 }

@@ -4,7 +4,6 @@ public class EntityDynamicFieldModuleMenus
 {
     public const string Prefix = "EntityDynamicFieldModule";
 
-    //Add your menu items here...
-    //public const string Home = Prefix + ".MyNewMenuItem";
+    public const string EntityDynamicFields = Prefix + ".EntityDynamicFields";
 
 }

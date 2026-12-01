@@ -1,0 +1,27 @@
+﻿@using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes
+@using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.Phone
+@using EntityDynamicFieldModule.Web.Components.EntityDynamicFieldsForm;
+@using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Grid
+@inject IDynamicFieldTypeProviderResolver _entityDynamicFieldTypeProviderResolver;
+@model EntityDynamicFieldsFormModel
+@{
+    var attrCode = ViewData["attrCode"] as string ?? string.Empty;
+    var attr = Model.DynamicFields.FirstOrDefault(x => x.Code == attrCode);
+    var provider = _entityDynamicFieldTypeProviderResolver.Resolve(attr.DynamicFieldType);
+    var config = provider.GetConfigurations<PhoneDynamicFieldTypeConfigurations>(attr);
+}
+
+<abp-column size-md="@(ColumnSize)attr.ColumnSize">
+
+    @await Html.PartialAsync("_Label.cshtml", Model, new ViewDataDictionary(ViewData) { ["attrCode"] = attrCode })
+
+    <abp-input type="text" asp-for="DynamicFieldValues[attrCode]" suppress-label
+               required="@attr.IsRequired"
+               data-intltelinput="true" data-rule-validateintltelinput="true"
+               minlength="@config.MinLength"
+               maxlength="@config.MaxLength"
+               regex="@config.RegexPattern"
+               title="min(@config.MinLength) | max(@config.MaxLength) |@config.RegexPattern" />
+    @* title is needed to be as a regix invalid message *@
+
+</abp-column>

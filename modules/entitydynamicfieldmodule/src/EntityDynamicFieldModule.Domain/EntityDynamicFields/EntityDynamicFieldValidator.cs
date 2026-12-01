@@ -1,0 +1,68 @@
+﻿using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Volo.Abp;
+using Volo.Abp.DependencyInjection;
+
+namespace EntityDynamicFieldModule.EntityDynamicFields;
+
+public class EntityDynamicFieldValidator : IEntityDynamicFieldValidator, ITransientDependency
+{
+    private readonly IDynamicFieldTypeProviderResolver _dynamicFieldTypeProviderResolver;
+    private readonly IEntityDynamicFieldRepository _entityDynamicFieldRepository;
+    public EntityDynamicFieldValidator(IDynamicFieldTypeProviderResolver dynamicFieldTypeProviderResolver,
+        IEntityDynamicFieldRepository entityDynamicFieldRepository)
+    {
+        _dynamicFieldTypeProviderResolver = dynamicFieldTypeProviderResolver;
+        _entityDynamicFieldRepository = entityDynamicFieldRepository;
+    }
+
+    public virtual async Task ValidateTemplatesAsync(string entityName)
+    {
+        await ValidateTemplatesAsync(await _entityDynamicFieldRepository.GetCachedListAsync(entityName));
+    }
+
+    public virtual async Task ValidateTemplatesAsync(IEnumerable<IEntityDynamicFieldMetadata> metadataList)
+    {
+        foreach (var template in metadataList)
+        {
+            var provider = _dynamicFieldTypeProviderResolver.Resolve(template.DynamicFieldType);
+
+            await provider.ValidateTemplateAsync(template);
+        }
+    }
+
+    public virtual async Task ValidateValuesAsync(IHasDynamicFields dynamicFields)
+    {
+        var metadataList = await _entityDynamicFieldRepository.GetCachedListAsync(dynamicFields.EntityDynamicField_EntityName);
+        await ValidateValuesAsync(metadataList, dynamicFields);
+    }
+
+    public virtual async Task ValidateValuesAsync(IEnumerable<IEntityDynamicFieldMetadata> metadataList, IHasDynamicFields dynamicFields)
+    {
+        if (dynamicFields.DynamicFieldValues.Select(x => x.Key)
+            .Any(x => !metadataList.Select(m => m.Code).Contains(x)))
+        {
+            throw new BusinessException(EntityDynamicFieldModuleErrorCodes.UnexpectedItem)
+                .WithData("item", dynamicFields.DynamicFieldValues.Select(x => x.Key)
+                                    .Where(x => !metadataList.Select(m => m.Code).Contains(x))
+                                    .JoinAsString(", "));
+        }
+        if (metadataList.Select(m => m.Code)
+            .Any(x => !dynamicFields.DynamicFieldValues.Select(x => x.Key).Contains(x)))
+        {
+            throw new BusinessException(EntityDynamicFieldModuleErrorCodes.MissingDynamicFieldType)
+                .WithData("item", metadataList.Select(m => m.Name)
+                                    .Where(m => !dynamicFields.DynamicFieldValues.Select(x => x.Key).Contains(m))
+                                    .JoinAsString(", "));
+        }
+
+        foreach (var metadata in metadataList)
+        {
+            var provider = _dynamicFieldTypeProviderResolver.Resolve(metadata.DynamicFieldType);
+
+            await provider.ValidateValueAsync(metadata, dynamicFields);
+        }
+    }
+}

@@ -1,0 +1,90 @@
+﻿@using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes
+@using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.OptionButtons
+@using EntityDynamicFieldModule.Web.Components.EntityDynamicFieldsForm;
+@using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Grid
+@inject IDynamicFieldTypeProviderResolver _entityDynamicFieldTypeProviderResolver;
+@model EntityDynamicFieldsFormModel
+@{
+    var attrCode = ViewData["attrCode"] as string ?? string.Empty;
+    var attr = Model.DynamicFields.FirstOrDefault(x => x.Code == attrCode);
+    var provider = _entityDynamicFieldTypeProviderResolver.Resolve(attr.DynamicFieldType);
+    var config = provider.GetConfigurations<OptionButtonsDynamicFieldTypeConfigurations>(attr);
+}
+
+<abp-column size-md="@(ColumnSize)attr.ColumnSize">
+    <div class="form-outline">
+
+        @await Html.PartialAsync("_Label.cshtml", Model, new ViewDataDictionary(ViewData) { ["attrCode"] = attrCode })
+
+        @if (attr.DynamicFieldOptions.Any())
+        {
+            IEnumerable<SelectListItem> items = attr.DynamicFieldOptions.Select(s => new SelectListItem(s.Option, s.OptionId.ToString()));
+            if (config.OptionButtonType == OptionButtonType.Radio)
+            {
+                if (attr.IsRequired)
+                    Model.DynamicFieldValues[attrCode] ??= attr.DynamicFieldOptions.FirstOrDefault().OptionId;
+
+                @*there is an issue in generate the html, the is contains [ ], while it must not
+                        <abp-radio asp-for="DynamicFieldValues[attrCode]" asp-items="@items" inline="true" /> *@
+                <div class="mb-3">
+                    @foreach (var item in items)
+                    {
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input"
+                                    type="radio"
+                                    id="@Html.IdFor(x => x.DynamicFieldValues[attrCode])_@item.Value"
+                                    name="@Html.NameFor(x => x.DynamicFieldValues[attrCode])"
+                                    value="@item.Value"
+                                    checked="@(item.Value == Model.DynamicFieldValues[attrCode]?.ToString().ToLower())" />
+
+                            <label class="form-check-label" for="@Html.IdFor(x => x.DynamicFieldValues[attrCode])_@item.Value">
+                                @item.Text
+                            </label>
+                        </div>
+                    }
+                </div>
+
+                <span asp-validation-for="DynamicFieldValues[attrCode]" class="text-danger"></span>
+            }
+            else if (config.OptionButtonType == OptionButtonType.Select)
+            {
+                <abp-select asp-for="DynamicFieldValues[attrCode]" suppress-label select2="true"
+                            asp-items="@items" 
+                            required="@attr.IsRequired"></abp-select>
+            }
+            else if (config.OptionButtonType == OptionButtonType.MultiSelect)
+            {
+                    var origenalValue = Model.DynamicFieldValues[attrCode];
+                    Model.DynamicFieldValues[attrCode] = Model.DynamicFieldValues[attrCode]?.ToString().Split(",") ?? [];
+
+                var selectDic = new Dictionary<string, object>();
+                selectDic.Add(attrCode, Model.DynamicFieldValues[attrCode]);
+
+
+                <abp-select asp-for="@selectDic[attrCode]" suppress-label select2="true"
+                        asp-items="@items"
+                        id="MultiSelect_@attrCode"
+                        multiple
+                        data-maximum-selection-length="@config.MaxSelection"
+                        required="@attr.IsRequired"></abp-select>
+
+                <input type="hidden"
+                       name="@Html.NameFor(x => x.DynamicFieldValues[attrCode])"
+                       id="@Html.IdFor(x => x.DynamicFieldValues[attrCode])"
+                       value="@origenalValue" />
+            }
+        }
+        else
+        {
+            <span style="color:red;"> @L["Info:ThereIsNoItems"] </span>
+        }
+    </div>
+</abp-column>
+
+<script>
+    do_function_onDocumentReady_or_DOMContentLoaded(function(){
+        $('#MultiSelect_@attrCode').on('change', function () {
+            $('#@Html.IdFor(x => x.DynamicFieldValues[attrCode])').val(($(this).val() || []).join(','));
+        });
+    });
+</script>

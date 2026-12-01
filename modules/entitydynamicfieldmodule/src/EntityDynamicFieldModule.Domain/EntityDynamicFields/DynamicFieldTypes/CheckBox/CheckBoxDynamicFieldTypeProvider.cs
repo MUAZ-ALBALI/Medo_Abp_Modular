@@ -1,0 +1,61 @@
+﻿using System;
+using System.Threading.Tasks;
+using Volo.Abp;
+using Volo.Abp.DependencyInjection;
+
+namespace EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.CheckBox;
+
+public class CheckBoxDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IScopedDependency
+{
+    public static string TrueValue { get; set; } = true.ToString();
+    public static string FalseValue { get; set; } = false.ToString();
+
+    public static DynamicFieldTypeOptions RegisterType(DynamicFieldTypeOptions coreOptions, int order)
+    {
+        coreOptions.AddOrUpdateDefinition(new DynamicFieldTypeDefinition(
+            CheckBoxDynamicFieldTypeProviderKey.Name,
+            CheckBoxDynamicFieldTypeProviderKey.LocalizationItemKey,
+            order,
+            typeof(CheckBoxDynamicFieldTypeProvider)
+        ));
+
+        return coreOptions;
+    }
+
+    public override Task ValidateTemplateAsync(IEntityDynamicFieldMetadata metadata)
+    {
+        //if (!metadata.IsRequired)
+        //{
+        //    throw new BusinessException(EntityDynamicFieldModuleErrorCodes.CheckBoxIsOptional)
+        //        .WithData("item", metadata.Name);
+        //}
+
+        return Task.CompletedTask;
+    }
+
+    public override Task ValidateValueAsync(IEntityDynamicFieldMetadata metadata, IHasDynamicFields dynamicFieldValues)
+    {
+        var value = dynamicFieldValues.DynamicFieldValues[metadata.Code]?.ToString();
+        var isEmptyValue = value.IsNullOrWhiteSpace();
+
+        if (isEmptyValue)
+        {
+            throw new BusinessException(EntityDynamicFieldModuleErrorCodes.DynamicFieldTypeValueIsRequired)
+                .WithData("item", metadata.Name);
+        }
+
+        if (!value.Equals(TrueValue, StringComparison.InvariantCultureIgnoreCase) &&
+            !value.Equals(FalseValue, StringComparison.InvariantCultureIgnoreCase))
+        {
+            throw new BusinessException(EntityDynamicFieldModuleErrorCodes.InvalidDynamicFieldTypeValue)
+                .WithData("item", metadata.Name);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public override Task<object> CreateConfigurationsObjectOrNullAsync()
+    {
+        return Task.FromResult<object>(new CheckBoxDynamicFieldTypeConfigurations());
+    }
+}

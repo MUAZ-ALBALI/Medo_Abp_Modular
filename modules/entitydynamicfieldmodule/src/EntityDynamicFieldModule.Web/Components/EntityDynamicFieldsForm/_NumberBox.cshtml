@@ -1,0 +1,24 @@
+﻿@using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes
+@using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.NumberBox
+@using EntityDynamicFieldModule.Web.Components.EntityDynamicFieldsForm;
+@using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Grid
+@inject IDynamicFieldTypeProviderResolver _entityDynamicFieldTypeProviderResolver;
+@model EntityDynamicFieldsFormModel
+@{
+    var attrCode = ViewData["attrCode"] as string ?? string.Empty;
+    var attr = Model.DynamicFields.FirstOrDefault(x => x.Code == attrCode);
+    var provider = _entityDynamicFieldTypeProviderResolver.Resolve(attr.DynamicFieldType);
+    var config = provider.GetConfigurations<NumberBoxDynamicFieldTypeConfigurations>(attr);
+}
+
+<abp-column size-md="@(ColumnSize)attr.ColumnSize">
+
+    @await Html.PartialAsync("_Label.cshtml", Model, new ViewDataDictionary(ViewData) { ["attrCode"] = attrCode })
+
+    <abp-input type="number" asp-for="DynamicFieldValues[attrCode]" suppress-label
+               required="@attr.IsRequired"
+               min="@config.MinValue"
+               max="@config.MaxValue"
+               step="@Math.Pow(10, -config.DecimalPlaces)" />
+
+</abp-column>

@@ -1,0 +1,15 @@
+﻿@using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.Textarea
+@using EntityDynamicFieldModule.Web.Components.EntityDynamicFieldsForm;
+@model EntityDynamicFieldsFormModel
+@{
+    ViewData.TemplateInfo.HtmlFieldPrefix += !Equals(ViewData.TemplateInfo.HtmlFieldPrefix, string.Empty) ? $".{Model.Prefix}" : Model.Prefix;
+}
+
+<abp-row>
+    @for (var x = 0; x < Model.DynamicFields.Count; x++)
+    {
+        var attr = Model.DynamicFields[x];
+
+        @await Html.PartialAsync($"_{attr.DynamicFieldType}.cshtml", Model, new ViewDataDictionary(ViewData) { ["attrCode"] = attr.Code })
+    }
+</abp-row>

@@ -1,0 +1,27 @@
+﻿@using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes
+@using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.CheckBox
+@using EntityDynamicFieldModule.Web.Components.EntityDynamicFieldsForm;
+@using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Grid
+@inject IDynamicFieldTypeProviderResolver _entityDynamicFieldTypeProviderResolver;
+@model EntityDynamicFieldsFormModel
+@{
+    var attrCode = ViewData["attrCode"] as string ?? string.Empty;
+    var attr = Model.DynamicFields.FirstOrDefault(x => x.Code == attrCode);
+    var provider = _entityDynamicFieldTypeProviderResolver.Resolve(attr.DynamicFieldType);
+    var config = provider.GetConfigurations<CheckBoxDynamicFieldTypeConfigurations>(attr);
+
+    var value = Model.DynamicFieldValues[attrCode]?.ToString().ToLower() == true.ToString().ToLower();
+    Model.DynamicFieldValues[attrCode] = value;
+}
+
+<abp-column size-md="@(ColumnSize)attr.ColumnSize">
+    <div class="form-check form-check-inline mb-3 mt-3">
+
+        @await Html.PartialAsync("_Label.cshtml", Model, new ViewDataDictionary(ViewData) { ["attrCode"] = attrCode })
+
+        <input class="form-check-input me-3" type="checkbox" required="@attr.IsRequired" checked="@value" asp-for="DynamicFieldValues[attrCode]" />
+
+        <br />
+        <span asp-validation-for="DynamicFieldValues[attrCode]" class="text-danger"></span>
+    </div>
+</abp-column>

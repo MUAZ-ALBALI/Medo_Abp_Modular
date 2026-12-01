@@ -1,0 +1,63 @@
+﻿@page "{EntityName?}"
+@model EntityDynamicFieldModule.Web.Pages.EntityDynamicField.EntityDynamicFields.IndexModel
+@{
+    PageLayout.Content.Title = LS["Menu:EntityDynamicFields"].Value;
+    PageLayout.Content.MenuItemName = EntityDynamicFieldModuleMenus.EntityDynamicFields;
+    PageLayout.Content.BreadCrumb.Add(LS["Menu:EntityDynamicFields"].Value);
+}
+@section styles {
+    <link rel="stylesheet" href="https://cdn.datatables.net/rowreorder/1.5.0/css/rowReorder.dataTables.min.css" />
+}
+@section scripts {
+    <script src="https://cdn.datatables.net/rowreorder/1.5.0/js/dataTables.rowReorder.min.js"></script>
+    <script>
+        var EntityName = '@Model.DynamicFieldsFilterList.EntityName';
+    </script>
+    <abp-script src="/Pages/EntityDynamicField/EntityDynamicFields/index.js" />
+}
+
+@section content_toolbar {
+    @if (await Authorization.IsGrantedAsync(EntityDynamicFieldModulePermissions.Update) && !Model.DynamicFieldsFilterList.EntityName.IsNullOrWhiteSpace())
+    {
+        <abp-dropdown>
+            <abp-dropdown-button size="Small" button-type="Primary" icon="plus" text="@L["Create"].Value" />
+            <abp-dropdown-menu>
+                @foreach (var item in Model.DynamicFieldTypes)
+                {
+                    <abp-dropdown-item class="CreateEntityDynamicField" data-type="@item.Value" style="cursor: pointer">@item.Text</abp-dropdown-item>
+                }
+            </abp-dropdown-menu>
+        </abp-dropdown>
+    }
+}
+
+<div id="EntityDynamicFieldsWrapper">
+    <abp-card>
+        <abp-card-body>
+            <abp-row>
+                <abp-column size-md="_3">
+                    <abp-select asp-for="DynamicFieldsFilterList.EntityName" asp-items="@Model.EntityNames"
+                                select2="true"
+                                data-placeholder="@L["Choose"].Value"></abp-select>
+                </abp-column>
+                <abp-column size-md="_9">
+                    <div class="mb-3">
+                        <label class="form-label">@L["Filter"]</label>
+                        @await Component.InvokeAsync(typeof(AbpPageSearchBoxViewComponent))
+                    </div>
+                </abp-column>
+            </abp-row>
+        </abp-card-body>
+    </abp-card>
+
+    @if (!Model.DynamicFieldsFilterList.EntityName.IsNullOrWhiteSpace())
+    {
+        <abp-table striped-rows="true" hoverable-rows="true"></abp-table>
+    }
+    else
+    {
+        <div class="text-center">
+            <h4>@L["There is No Entity Dynamic Field Enabled"]</h4>
+        </div>
+    }
+</div>

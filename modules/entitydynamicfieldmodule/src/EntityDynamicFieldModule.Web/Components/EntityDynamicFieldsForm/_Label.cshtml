@@ -1,0 +1,23 @@
+﻿@using EntityDynamicFieldModule.EntityDynamicFields;
+@using EntityDynamicFieldModule.Web.Components.EntityDynamicFieldsForm;
+@model EntityDynamicFieldsFormModel
+@{
+    var attrCode = ViewData["attrCode"] as string ?? string.Empty;
+    var attr = Model.DynamicFields.FirstOrDefault(x=>x.Code == attrCode);
+}
+
+<label class="form-label" for="@Html.IdFor(x => x.DynamicFieldValues[attr.Code])">
+    @attr.Name
+    @if (attr.IsRequired)
+    {
+        <span class="text-danger">*</span>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(attr.InfoText))
+    {
+        <i class="fa bi-info-circle text-primary"
+           data-bs-toggle="tooltip" 
+           data-bs-placement="top" 
+           title="@Html.Raw(attr.InfoText)"></i>
+    }
+</label>

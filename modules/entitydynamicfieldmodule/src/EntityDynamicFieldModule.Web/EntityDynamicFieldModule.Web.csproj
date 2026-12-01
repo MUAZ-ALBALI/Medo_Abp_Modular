@@ -12,6 +12,7 @@
   <ItemGroup>
     <PackageReference Include="Volo.Abp.Mapperly" Version="11.0.0" />
     <PackageReference Include="Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared" Version="11.0.0" />
+    <PackageReference Include="Volo.Abp.SettingManagement.Web" Version="11.0.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\EntityDynamicFieldModule.Application.Contracts\EntityDynamicFieldModule.Application.Contracts.csproj" />
@@ -30,8 +31,6 @@
     <EmbeddedResource Include="wwwroot\**\*.*" />
     <Content Remove="Pages\**\*.css" />
     <Content Remove="Pages\**\*.js" />
-    <Content Remove="Components\**\*.js" />
-    <Content Remove="Components\**\*.css" />
     <Content Remove="wwwroot\**\*.*" />
   </ItemGroup>
 </Project>

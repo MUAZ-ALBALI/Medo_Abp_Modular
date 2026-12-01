@@ -1,0 +1,30 @@
+﻿@using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes
+@using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.TimePicker
+@using EntityDynamicFieldModule.Web.Components.EntityDynamicFieldsForm;
+@using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Grid
+@inject IDynamicFieldTypeProviderResolver _entityDynamicFieldTypeProviderResolver;
+@model EntityDynamicFieldsFormModel
+@{
+    var attrCode = ViewData["attrCode"] as string ?? string.Empty;
+    var attr = Model.DynamicFields.FirstOrDefault(x => x.Code == attrCode);
+    var provider = _entityDynamicFieldTypeProviderResolver.Resolve(attr.DynamicFieldType);
+    var config = provider.GetConfigurations<TimePickerDynamicFieldTypeConfigurations>(attr);
+
+    var inputType = config.TimeDimension switch
+    {
+        TimeDimension.Date => "date",
+        TimeDimension.DateTime => "datetime-local",
+        TimeDimension.Month => "month",
+        TimeDimension.Time => "time",
+        _ => "date"
+    };
+}
+
+<abp-column size-md="@(ColumnSize)attr.ColumnSize">
+
+    @await Html.PartialAsync("_Label.cshtml", Model, new ViewDataDictionary(ViewData) { ["attrCode"] = attrCode })
+
+    <abp-input type="@inputType" asp-for="DynamicFieldValues[attrCode]" suppress-label
+               required="@attr.IsRequired" />
+
+</abp-column>

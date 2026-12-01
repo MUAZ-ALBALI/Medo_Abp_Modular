@@ -1,5 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using EntityDynamicFieldModule.EntityDynamicFields;
+using Microsoft.EntityFrameworkCore;
 using Volo.Abp;
+using Volo.Abp.EntityFrameworkCore.Modeling;
 
 namespace EntityDynamicFieldModule.EntityFrameworkCore;
 
@@ -10,24 +12,26 @@ public static class EntityDynamicFieldModuleDbContextModelCreatingExtensions
     {
         Check.NotNull(builder, nameof(builder));
 
-        /* Configure all entities here. Example:
-
-        builder.Entity<Question>(b =>
+        builder.Entity<EntityDynamicField>(b =>
         {
-            //Configure table & schema name
-            b.ToTable(EntityDynamicFieldModuleDbProperties.DbTablePrefix + "Questions", EntityDynamicFieldModuleDbProperties.DbSchema);
+            b.ToTable(EntityDynamicFieldModuleDbProperties.DbTablePrefix + nameof(EntityDynamicField), EntityDynamicFieldModuleDbProperties.DbSchema);
 
             b.ConfigureByConvention();
 
-            //Properties
-            b.Property(q => q.Title).IsRequired().HasMaxLength(QuestionConsts.MaxTitleLength);
+            b.HasIndex(x => x.TenantId);
 
-            //Relations
-            b.HasMany(question => question.Tags).WithOne().HasForeignKey(qt => qt.QuestionId);
+            b.HasIndex(x => x.EntityName);
 
-            //Indexes
-            b.HasIndex(q => q.CreationTime);
+            b.OwnsMany(x => x.Translations, option =>
+            {
+                option.ToJson();
+            });
+
+            b.OwnsMany(x => x.DynamicFieldOptions, option =>
+            {
+                option.ToJson();
+                option.OwnsMany(x => x.Translations);
+            });
         });
-        */
     }
 }

@@ -1,0 +1,23 @@
+﻿@using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes
+@using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.ColorPicker
+@using EntityDynamicFieldModule.Web.Components.EntityDynamicFieldsForm;
+@using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Grid
+@inject IDynamicFieldTypeProviderResolver _entityDynamicFieldTypeProviderResolver;
+@model EntityDynamicFieldsFormModel
+@{
+    var attrCode = ViewData["attrCode"] as string ?? string.Empty;
+    var attr = Model.DynamicFields.FirstOrDefault(x => x.Code == attrCode);
+    var provider = _entityDynamicFieldTypeProviderResolver.Resolve(attr.DynamicFieldType);
+    var config = provider.GetConfigurations<ColorPickerDynamicFieldTypeConfigurations>(attr);
+}
+
+<abp-column size-md="@(ColumnSize)attr.ColumnSize">
+
+    @await Html.PartialAsync("_Label.cshtml", Model, new ViewDataDictionary(ViewData) { ["attrCode"] = attrCode })
+
+    <abp-input type="color" asp-for="DynamicFieldValues[attrCode]" suppress-label
+               required="@attr.IsRequired"
+               regex="@config.RegexPattern"
+               title="@config.RegexPattern" />
+
+</abp-column>

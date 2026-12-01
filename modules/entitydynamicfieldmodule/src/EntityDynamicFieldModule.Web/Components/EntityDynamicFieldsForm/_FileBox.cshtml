@@ -1,0 +1,60 @@
+﻿@using BaseModule.Attachments
+@using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes
+@using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.FileBox
+@using EntityDynamicFieldModule.Web.Components.EntityDynamicFieldsForm;
+@using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Grid
+@inject IDynamicFieldTypeProviderResolver _entityDynamicFieldTypeProviderResolver;
+@model EntityDynamicFieldsFormModel
+@{
+    var attrCode = ViewData["attrCode"] as string ?? string.Empty;
+    var attr = Model.DynamicFields.FirstOrDefault(x => x.Code == attrCode);
+    var provider = _entityDynamicFieldTypeProviderResolver.Resolve(attr.DynamicFieldType);
+    var config = provider.GetConfigurations<BaseAttachmentsSettingsDto>(attr);
+
+    var ownerId = Model.EntityId.IsNullOrWhiteSpace() ? null : 
+        $"{Model.EntityName}{FileBoxDynamicFieldTypeProviderKey.OwnerIdSeparator}{Model.EntityId}{FileBoxDynamicFieldTypeProviderKey.OwnerIdSeparator}{attrCode}";
+}
+
+<abp-column size-md="@(ColumnSize)attr.ColumnSize" class="mb-3">
+
+    @await Html.PartialAsync("_Label.cshtml", Model, new ViewDataDictionary(ViewData) { ["attrCode"] = attrCode })
+
+    <div id="EntityDynamicField_@(Model.EntityId)_@Html.IdFor(x => x.DynamicFieldValues[attrCode])"></div>
+
+    <input type="hidden" required="@attr.IsRequired" asp-for="DynamicFieldValues[attrCode]" />
+
+    <span asp-validation-for="DynamicFieldValues[attrCode]" class="text-danger"></span>
+</abp-column>
+
+<script>
+    do_function_onDocumentReady_or_DOMContentLoaded(function () {
+
+        initFineUploader(
+            "EntityDynamicField_@(Model.EntityId)_@Html.IdFor(x => x.DynamicFieldValues[attrCode])",
+            "FineUploader_@(attr.EntityName)_@(attrCode)",
+            "@ownerId",
+            "@EntityDynamicFieldModule.EntityDynamicFields.EntityDynamicFieldsAttachmentOwner.EntityDynamicField_FileBox",
+            true,
+            true,
+            function (id, fileName, response, xhr) {
+                let ids = [];
+                $(`[name="FineUploader_@(attr.EntityName)_@(attrCode)"]`).each(function (index, element) {
+                    ids.push(element.value);
+                });
+
+                $(`#@Html.IdFor(x => x.DynamicFieldValues[attrCode])`).val(ids.join('@FileBoxDynamicFieldTypeProviderKey.FileIdSeparator'));
+            },
+            function (id, xhr, isError) {
+                let ids = [];
+                $(`[name="FineUploader_@(attr.EntityName)_@(attrCode)"]`).each(function (index, element) {
+                    ids.push(element.value);
+                });
+
+                $(`#@Html.IdFor(x => x.DynamicFieldValues[attrCode])`).val(ids.join('@FileBoxDynamicFieldTypeProviderKey.FileIdSeparator'));
+            },
+            150,
+            '@config.AcceptFiles', '@config.AllowedExtensions', @config.ItemLimit, @config.SizeLimit, '@attr.Name'
+        );
+
+    });
+</script>

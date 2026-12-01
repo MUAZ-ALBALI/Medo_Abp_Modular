@@ -1,0 +1,41 @@
+﻿@using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes
+@using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.Textarea
+@using EntityDynamicFieldModule.Web.Components.EntityDynamicFieldsForm;
+@using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Grid
+@inject IDynamicFieldTypeProviderResolver _entityDynamicFieldTypeProviderResolver;
+@model EntityDynamicFieldsFormModel
+@{
+    var attrCode = ViewData["attrCode"] as string ?? string.Empty;
+    var attr = Model.DynamicFields.FirstOrDefault(x => x.Code == attrCode);
+    var provider = _entityDynamicFieldTypeProviderResolver.Resolve(attr.DynamicFieldType);
+    var config = provider.GetConfigurations<TextareaDynamicFieldTypeConfigurations>(attr);
+
+    var ownerId = $"{Model.EntityName}{TextareaDynamicFieldTypeProviderKey.OwnerIdSeparator}{Model.EntityId}{TextareaDynamicFieldTypeProviderKey.OwnerIdSeparator}{attrCode}";
+}
+
+<abp-script src="/libs/uppy/uppy.min.js" />
+<abp-script src="/lib/tinymce/tinymce.min.js" />
+<abp-script src="/tinymce/initTinymce.js" />
+
+<abp-column size-md="@(ColumnSize)attr.ColumnSize">
+
+    @await Html.PartialAsync("_Label.cshtml", Model, new ViewDataDictionary(ViewData) { ["attrCode"] = attrCode })
+
+    <abp-input type="text" asp-for="DynamicFieldValues[attrCode]" suppress-label
+               required="@attr.IsRequired"
+               minlength="@config.MinLength"
+               maxlength="@config.MaxLength"
+               text-area
+               rows="@config.Rows" />
+
+</abp-column>
+
+@if (config.IsEditor)
+{
+    <script>
+        do_function_onDocumentReady_or_DOMContentLoaded(function () {
+            editorTinymce("#@Html.IdFor(x => x.DynamicFieldValues[attrCode])", abp.localization.currentCulture.name,
+                @config.Rows, "@EntityDynamicFieldModule.EntityDynamicFields.EntityDynamicFieldsAttachmentOwner.EntityDynamicField_Textarea", "@ownerId" , null, null);
+        });
+    </script>
+}

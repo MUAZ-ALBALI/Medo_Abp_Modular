@@ -1,0 +1,26 @@
+﻿@using EntityDynamicFieldModule.EntityDynamicFields
+@model List<EntityDynamicFieldSettingsDto>
+
+<abp-script src="/Components/EntityDynamicFieldsSettingsGroup/Default.js" />
+
+<form id="EntityDynamicFieldsSettingsForm" method="post">
+    <abp-row>
+        @for (int i = 0; i < Model.Count; i++)
+        {
+            <abp-column size-md="_4">
+                <fieldset class="border rounded-4 p-3 mt-3">
+                    <legend class="px-1 h5 mb-0">@L[Model[i].EntityLocalizationKey]</legend>
+
+                    <abp-input asp-for="@Model[i].EntityName" readonly="true" />
+                    <abp-input asp-for="@Model[i].IsEnabled" />
+                    <abp-input asp-for="@Model[i].AllowedFieldsCount" />
+                </fieldset>
+            </abp-column>
+        }
+
+        <hr class="my-4" />
+        <div class="text-center">
+            <abp-button button-type="Primary" type="submit"><i class="fa fa-save"></i> @L["Save"]</abp-button>
+        </div>
+    </abp-row>
+</form>

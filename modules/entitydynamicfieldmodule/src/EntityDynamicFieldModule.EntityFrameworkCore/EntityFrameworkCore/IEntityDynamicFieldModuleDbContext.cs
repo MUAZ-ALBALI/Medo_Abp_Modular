@@ -1,4 +1,6 @@
-﻿using Volo.Abp.Data;
+﻿using EntityDynamicFieldModule.EntityDynamicFields;
+using Microsoft.EntityFrameworkCore;
+using Volo.Abp.Data;
 using Volo.Abp.EntityFrameworkCore;
 
 namespace EntityDynamicFieldModule.EntityFrameworkCore;
@@ -6,7 +8,5 @@ namespace EntityDynamicFieldModule.EntityFrameworkCore;
 [ConnectionStringName(EntityDynamicFieldModuleDbProperties.ConnectionStringName)]
 public interface IEntityDynamicFieldModuleDbContext : IEfCoreDbContext
 {
-    /* Add DbSet for each Aggregate Root here. Example:
-     * DbSet<Question> Questions { get; }
-     */
+    DbSet<EntityDynamicField> EntityDynamicField { get; set; }
 }
