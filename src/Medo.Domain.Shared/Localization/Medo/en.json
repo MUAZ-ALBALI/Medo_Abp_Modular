@@ -79,6 +79,20 @@
     "Permission:Authors.Delete": "Deleting the authors",
     "Menu:Home": "Home",
     "LongWelcomeMessage": "Welcome to the application. This is a startup project based on the ABP framework. For more information visit",
-    "Welcome": "Welcome"
+    "Welcome": "Welcome",
+
+    //Custom Added
+
+    //Hangfire
+    "Permission:Hangfire": "Hangfire",
+    "Menu:Hangfire": "Hangfire",
+    //HealthChecks
+    "Permission:HealthChecks": "Health Checks",
+    "Menu:HealthChecks": "Health Checks",
+    //MiniProfiler
+    "Permission:MiniProfiler": "Mini Profiler",
+    "Menu:MiniProfiler.Enable": "Enable Mini Profiler",
+    "Menu:MiniProfiler.Disable": "Disable Mini Profiler",
+    "Menu:MiniProfiler.Results": "Mini-Profiler Results"
   }
 }

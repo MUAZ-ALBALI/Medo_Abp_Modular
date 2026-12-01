@@ -1,8 +1,8 @@
-﻿using System;
-using System.IO;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;
+using System;
+using System.IO;
 
 namespace Medo.EntityFrameworkCore;
 
@@ -23,13 +23,15 @@ public abstract class MedoDbContextFactoryBase<TDbContext> : IDesignTimeDbContex
     {
         // https://www.npgsql.org/efcore/release-notes/6.0.html#opting-out-of-the-new-timestamp-mapping-logic
         AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
-        
+
         var configuration = BuildConfiguration();
 
         MedoEfCoreEntityExtensionMappings.Configure();
 
         var builder = new DbContextOptionsBuilder<TDbContext>()
-            .UseNpgsql(configuration.GetConnectionString(ConnectionStringName));
+            .UseNpgsql(configuration.GetConnectionString(ConnectionStringName), o =>
+                //Custom Added
+                o.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery));
 
         return CreateDbContext(builder.Options);
     }

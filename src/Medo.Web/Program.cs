@@ -1,19 +1,24 @@
-﻿using System;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Builder;
+﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
-using Serilog.Events;
+using System;
+using System.Threading.Tasks;
 
 namespace Medo.Web;
 
 public class Program
 {
-    public async static Task<int> Main(string[] args)
+    public static async Task<int> Main(string[] args)
     {
         Log.Logger = new LoggerConfiguration()
-            .WriteTo.Async(c => c.File("Logs/logs.txt"))
+
+            //Custom Added
+#if DEBUG
+            .WriteTo.Async(c => c.File($"Logs/logs-web-.log", rollingInterval: RollingInterval.Day, retainedFileTimeLimit: TimeSpan.FromDays(10)))
+#else
+            .WriteTo.Async(c => c.File($"/app-logs/web/web-.log", rollingInterval: RollingInterval.Day, retainedFileTimeLimit: TimeSpan.FromDays(30)))
+#endif
             .WriteTo.Async(c => c.Console())
             .CreateBootstrapLogger();
 

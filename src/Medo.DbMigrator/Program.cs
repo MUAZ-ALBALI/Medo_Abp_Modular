@@ -1,9 +1,10 @@
-﻿using System.Threading.Tasks;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Serilog;
 using Serilog.Events;
+using System;
+using System.Threading.Tasks;
 
 namespace Medo.DbMigrator;
 
@@ -21,7 +22,12 @@ class Program
                 .MinimumLevel.Override("Medo", LogEventLevel.Information)
 #endif
                 .Enrich.FromLogContext()
-            .WriteTo.Async(c => c.File("Logs/logs.txt"))
+            //Custom Added
+#if DEBUG
+            .WriteTo.Async(c => c.File($"Logs/logs-migrator-.log", rollingInterval: RollingInterval.Day, retainedFileTimeLimit: TimeSpan.FromDays(10)))
+#else
+            .WriteTo.Async(c => c.File($"/app-logs/migrator/migrator-.log", rollingInterval: RollingInterval.Day, retainedFileTimeLimit: TimeSpan.FromDays(30)))
+#endif
             .WriteTo.Async(c => c.Console())
             .CreateLogger();
 

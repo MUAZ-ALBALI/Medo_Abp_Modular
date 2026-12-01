@@ -1,24 +1,27 @@
-using Microsoft.EntityFrameworkCore;
-using Volo.Abp.AuditLogging.EntityFrameworkCore;
+using AttachmentModule.EntityFrameworkCore;
+using BaseModule.EntityFrameworkCore;
+using EntityDynamicFieldModule.EntityFrameworkCore;
 using Medo.Authors;
 using Medo.Books;
+using Microsoft.EntityFrameworkCore;
+using NotificationModule.EntityFrameworkCore;
 using Volo.Abp.BackgroundJobs.EntityFrameworkCore;
+using Volo.Abp.BlobStoring.Database.EntityFrameworkCore;
 using Volo.Abp.EntityFrameworkCore;
 using Volo.Abp.EntityFrameworkCore.Modeling;
 using Volo.Abp.FeatureManagement.EntityFrameworkCore;
+using Volo.Abp.Gdpr;
 using Volo.Abp.Identity.EntityFrameworkCore;
 using Volo.Abp.LanguageManagement.EntityFrameworkCore;
+using Volo.Abp.OpenIddict.EntityFrameworkCore;
 using Volo.Abp.PermissionManagement.EntityFrameworkCore;
 using Volo.Abp.SettingManagement.EntityFrameworkCore;
 using Volo.Abp.TextTemplateManagement.EntityFrameworkCore;
-using Volo.Saas.EntityFrameworkCore;
-using Volo.Abp.BlobStoring.Database.EntityFrameworkCore;
-using Volo.Abp.Gdpr;
-using Volo.Abp.OpenIddict.EntityFrameworkCore;
+using Volo.AIManagement.EntityFrameworkCore;
+using Volo.Chat.EntityFrameworkCore;
 using Volo.CmsKit.EntityFrameworkCore;
 using Volo.FileManagement.EntityFrameworkCore;
-using Volo.Chat.EntityFrameworkCore;
-using Volo.AIManagement.EntityFrameworkCore;
+using Volo.Saas.EntityFrameworkCore;
 
 namespace Medo.EntityFrameworkCore;
 
@@ -44,7 +47,8 @@ public abstract class MedoDbContextBase<TDbContext> : AbpDbContext<TDbContext>
         builder.ConfigurePermissionManagement();
         builder.ConfigureSettingManagement();
         builder.ConfigureBackgroundJobs();
-        builder.ConfigureAuditLogging();
+        //Custom Added
+        //builder.ConfigureAuditLogging();
         builder.ConfigureIdentityPro();
         builder.ConfigureOpenIddictPro();
         builder.ConfigureFeatureManagement();
@@ -58,6 +62,14 @@ public abstract class MedoDbContextBase<TDbContext> : AbpDbContext<TDbContext>
         builder.ConfigureCmsKit();
         builder.ConfigureCmsKitPro();
         builder.ConfigureAIManagement();
+
+        //Custom Added
+        #region Custom Added
+        builder.ConfigureBaseModule();
+        builder.ConfigureAttachmentModule();
+        builder.ConfigureNotificationModule();
+        builder.ConfigureEntityDynamicFieldModule();
+        #endregion
 
         builder.Entity<Author>(b =>
         {

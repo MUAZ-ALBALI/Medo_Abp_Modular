@@ -4,9 +4,8 @@ using EntityDynamicFieldModule;
 using Medo.Localization;
 using Medo.MultiTenancy;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using NotificationModule;
-using System;
+using NotificationModule.Firebase;
 using Volo.Abp.AuditLogging;
 using Volo.Abp.BackgroundJobs;
 using Volo.Abp.BlobStoring;
@@ -15,6 +14,7 @@ using Volo.Abp.BlobStoring.FileSystem;
 using Volo.Abp.Caching;
 using Volo.Abp.Commercial.SuiteTemplates;
 using Volo.Abp.Emailing;
+using Volo.Abp.EventBus.RabbitMq;
 using Volo.Abp.FeatureManagement;
 using Volo.Abp.Gdpr;
 using Volo.Abp.Identity;
@@ -68,6 +68,7 @@ namespace Medo;
     typeof(BlobStoringDatabaseDomainModule),
     typeof(AbpBlobStoringFileSystemModule),
     //Custom Added
+    typeof(AbpEventBusRabbitMqModule),
     typeof(NotificationModuleDomainModule),
     typeof(EntityDynamicFieldModuleDomainModule),
     typeof(BaseModuleDomainModule),
@@ -77,6 +78,8 @@ public class MedoDomainModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
+        var configuration = context.Services.GetConfiguration();
+
         Configure<AbpMultiTenancyOptions>(options =>
         {
             options.IsEnabled = MultiTenancyConsts.IsEnabled;
@@ -104,8 +107,30 @@ public class MedoDomainModule : AbpModule
             });
         });
 
-#if DEBUG
-        context.Services.Replace(ServiceDescriptor.Singleton<IEmailSender, NullEmailSender>());
-#endif
+        //Custom Added
+        Configure<AbpBlobStoringOptions>(options =>
+        {
+            options.Containers.ConfigureDefault(container =>
+            {
+                container.IsMultiTenant = MultiTenancyConsts.IsEnabled;
+
+                container.UseFileSystem(fileSystem =>
+                {
+                    fileSystem.BasePath = configuration["BlobStoringOptions:FileSystem:BasePath"];
+                });
+            });
+
+            options.Containers.Configure(FirebaseAttachmentOwner.FirebaseCredential, container =>
+            {
+                container.IsMultiTenant = MultiTenancyConsts.IsEnabled;
+
+                container.UseDatabase();
+            });
+        });
+
+        //Custom Added
+        //#if DEBUG
+        //  context.Services.Replace(ServiceDescriptor.Singleton<IEmailSender, NullEmailSender>());
+        //#endif
     }
 }

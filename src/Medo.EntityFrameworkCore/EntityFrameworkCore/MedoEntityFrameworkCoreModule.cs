@@ -1,6 +1,7 @@
 using AttachmentModule.EntityFrameworkCore;
 using BaseModule.EntityFrameworkCore;
 using EntityDynamicFieldModule.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NotificationModule.EntityFrameworkCore;
 using System;
@@ -8,7 +9,9 @@ using Volo.Abp.AuditLogging.EntityFrameworkCore;
 using Volo.Abp.BackgroundJobs.EntityFrameworkCore;
 using Volo.Abp.BlobStoring.Database.EntityFrameworkCore;
 using Volo.Abp.EntityFrameworkCore;
+using Volo.Abp.EntityFrameworkCore.DistributedEvents;
 using Volo.Abp.EntityFrameworkCore.PostgreSql;
+using Volo.Abp.EventBus.Distributed;
 using Volo.Abp.FeatureManagement.EntityFrameworkCore;
 using Volo.Abp.Gdpr;
 using Volo.Abp.Identity.EntityFrameworkCore;
@@ -78,6 +81,7 @@ public class MedoEntityFrameworkCoreModule : AbpModule
             options.AddDefaultRepositories(includeAllEntities: true);
         });
 
+
         if (AbpStudioAnalyzeHelper.IsInAnalyzeMode)
         {
             return;
@@ -87,8 +91,23 @@ public class MedoEntityFrameworkCoreModule : AbpModule
         {
             /* The main point to change your DBMS.
             * See also MedoDbContextFactoryBase for EF Core tooling. */
-            options.UseNpgsql();
+            //Custom Added
+            options.UseNpgsql(o =>
+                o.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery));
         });
 
+        //Custom Added
+        Configure<AbpDistributedEventBusOptions>(options =>
+        {
+            options.Outboxes.Configure(config =>
+            {
+                config.UseDbContext<MedoDbContext>();
+            });
+
+            options.Inboxes.Configure(config =>
+            {
+                config.UseDbContext<MedoDbContext>();
+            });
+        });
     }
 }

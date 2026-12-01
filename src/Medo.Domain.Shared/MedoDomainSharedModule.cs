@@ -74,7 +74,6 @@ public class MedoDomainSharedModule : AbpModule
 
             options.Languages.Add(new LanguageInfo("en", "en", "English"));
             options.Languages.Add(new LanguageInfo("ar", "ar", "Arabic"));
-
         });
 
         Configure<AbpExceptionLocalizationOptions>(options =>
