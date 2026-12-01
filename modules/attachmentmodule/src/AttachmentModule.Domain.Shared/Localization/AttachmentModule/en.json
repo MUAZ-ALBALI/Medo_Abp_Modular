@@ -1,7 +1,31 @@
 {
   "culture": "en",
   "texts": {
-    "MyAccount":  "My account",
-    "SamplePageMessage": "A sample page for the AttachmentModule module"
+    //Attachment
+    "Permission:AttachmentModule": "Attachment Module",
+    "AttachmentsSettingsGroup": "Attachments Settings",
+    "Permission:AttachmentModule.Settings": "Attachments Settings",
+
+    //AttachmentType
+    "Enum:AttachmentType.Document": "Document",
+    "Enum:AttachmentType.PDF": "PDF",
+    "Enum:AttachmentType.Photo": "Photo",
+    "Enum:AttachmentType.Video": "Video",
+    "Enum:AttachmentType.Audio": "Audio",
+
+    //AttachmentOwner
+    "AttachmentOwner.Watermark": "Default Watermark",
+
+    "You don't have access to add attachments": "You don't have access to add attachments",
+    "After saving, you can add {0}": "After saving, you can add {0}",
+    "ProcessFiles": "Process Files",
+    "LastStartProcess": "Last Start Process",
+    "All files will be Re-Processed": "All files will be Re-Processed",
+    "Attachments of type '{0}' have been processed successfully": "Attachments of type '{0}' have been processed successfully",
+    "Errors": "Errors",
+
+    //Cloudflare
+    "CloudflareSettingsGroup": "Cloudflare Settings",
+    "Permission:AttachmentModule.CloudflareSettings": "Cloudflare Settings"
   }
 }

@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using BaseModule;
+using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp;
 using Volo.Abp.Authorization;
 using Volo.Abp.Autofac;
@@ -10,6 +11,7 @@ using Volo.Abp.Threading;
 namespace AttachmentModule;
 
 [DependsOn(
+    typeof(BaseModuleTestBaseModule),
     typeof(AbpAutofacModule),
     typeof(AbpTestBaseModule),
     typeof(AbpAuthorizationModule),

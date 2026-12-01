@@ -1,4 +1,5 @@
-﻿using Localization.Resources.AbpUi;
+using BaseModule;
+using Localization.Resources.AbpUi;
 using EntityDynamicFieldModule.Localization;
 using Volo.Abp.AspNetCore.Mvc;
 using Volo.Abp.Localization;
@@ -8,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace EntityDynamicFieldModule;
 
 [DependsOn(
+    typeof(BaseModuleHttpApiModule),
     typeof(EntityDynamicFieldModuleApplicationContractsModule),
     typeof(AbpAspNetCoreMvcModule))]
 public class EntityDynamicFieldModuleHttpApiModule : AbpModule

@@ -1,8 +1,10 @@
-﻿using Volo.Abp.Modularity;
+using BaseModule;
+using Volo.Abp.Modularity;
 
 namespace NotificationModule;
 
 [DependsOn(
+    typeof(BaseModuleApplicationTestModule),
     typeof(NotificationModuleApplicationModule),
     typeof(NotificationModuleDomainTestModule)
     )]

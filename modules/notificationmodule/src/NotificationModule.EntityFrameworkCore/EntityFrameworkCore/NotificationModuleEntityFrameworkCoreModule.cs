@@ -1,10 +1,12 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using BaseModule.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.EntityFrameworkCore;
 using Volo.Abp.Modularity;
 
 namespace NotificationModule.EntityFrameworkCore;
 
 [DependsOn(
+    typeof(BaseModuleEntityFrameworkCoreModule),
     typeof(NotificationModuleDomainModule),
     typeof(AbpEntityFrameworkCoreModule)
 )]

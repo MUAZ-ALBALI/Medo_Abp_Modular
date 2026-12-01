@@ -55,8 +55,13 @@
       "folder": "src"
     },
     "AttachmentModule.Installer": {
-       "path": "src/AttachmentModule.Installer/AttachmentModule.Installer.abppkg",
-       "folder": "src"
+      "path": "src/AttachmentModule.Installer/AttachmentModule.Installer.abppkg",
+      "folder": "src"
+    }
+  },
+  "imports": {
+    "BaseModule": {
+      "path": "../basemodule/BaseModule.abpmdl"
     }
   }
 }

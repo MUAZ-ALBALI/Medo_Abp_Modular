@@ -1,19 +1,27 @@
+using AttachmentModule.Localization;
+using AttachmentModule.Web.Menus;
+using AttachmentModule.Web.Settings;
+using BaseModule.Web;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using AttachmentModule.Localization;
-using AttachmentModule.Web.Menus;
 using Volo.Abp.AspNetCore.Mvc.Localization;
+using Volo.Abp.AspNetCore.Mvc.UI.Bundling;
+using Volo.Abp.AspNetCore.Mvc.UI.Theme.LeptonX.Bundling;
 using Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared;
 using Volo.Abp.Mapperly;
 using Volo.Abp.Modularity;
+using Volo.Abp.SettingManagement.Web;
+using Volo.Abp.SettingManagement.Web.Pages.SettingManagement;
 using Volo.Abp.UI.Navigation;
 using Volo.Abp.VirtualFileSystem;
-using AttachmentModule.Permissions;
 
 namespace AttachmentModule.Web;
 
 [DependsOn(
+    typeof(AttachmentModuleHttpApiModule),
+    typeof(BaseModuleWebModule),
+    typeof(AbpSettingManagementWebModule),
     typeof(AttachmentModuleApplicationContractsModule),
     typeof(AbpAspNetCoreMvcUiThemeSharedModule),
     typeof(AbpMapperlyModule)
@@ -61,5 +69,44 @@ public class AttachmentModuleWebModule : AbpModule
                 .AddRazorRuntimeCompilation();
 #pragma warning restore ASPDEPR003
         }
+
+        ConfigureBundles();
+
+        Configure<SettingManagementPageOptions>(options =>
+        {
+            options.Contributors.Add(new AttachmentSettingPageContributor());
+        });
+    }
+
+    private void ConfigureBundles()
+    {
+        Configure<AbpBundlingOptions>(options =>
+        {
+            options.StyleBundles.Configure(
+                LeptonXThemeBundles.Styles.Global,
+                bundle =>
+                {
+                    bundle.AddFiles(
+                        "/magnific-popup/magnific-popup.css",
+                        "/fine-uploader/fine-uploader-base.css",
+                        "/fine-uploader/fine-uploader.css");
+
+                    bundle.AddFiles("/attachment-global-styles.css");
+                }
+            );
+
+            options.ScriptBundles.Configure(
+                LeptonXThemeBundles.Scripts.Global,
+                bundle =>
+                {
+                    bundle.AddFiles(
+                        "/magnific-popup/jquery.magnific-popup.js",
+                        "/fine-uploader/fine-uploader-base.js",
+                        "/fine-uploader/fine-uploader.js");
+
+                    bundle.AddFiles("/attachment-global-scripts.js");
+                }
+            );
+        });
     }
 }

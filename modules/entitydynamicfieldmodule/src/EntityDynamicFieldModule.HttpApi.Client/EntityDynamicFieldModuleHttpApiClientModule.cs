@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using BaseModule;
+using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.Http.Client;
 using Volo.Abp.Modularity;
 using Volo.Abp.VirtualFileSystem;
@@ -6,6 +7,7 @@ using Volo.Abp.VirtualFileSystem;
 namespace EntityDynamicFieldModule;
 
 [DependsOn(
+    typeof(BaseModuleHttpApiClientModule),
     typeof(EntityDynamicFieldModuleApplicationContractsModule),
     typeof(AbpHttpClientModule))]
 public class EntityDynamicFieldModuleHttpApiClientModule : AbpModule

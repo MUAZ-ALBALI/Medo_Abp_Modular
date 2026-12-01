@@ -1,0 +1,96 @@
+﻿@using AttachmentModule.Attachments
+@using BaseModule.Attachments
+@model List<AttachmentsSettingsDto>
+
+<abp-script src="/Components/AttachmentsSettingsGroup/Default.js" />
+
+<form id="AttachmentsSettingsForm" method="post">
+    <abp-row>
+        @for (int i = 0; i < Model.Count; i++)
+        {
+            <abp-column size-md="_12">
+                <fieldset class="border rounded-4 p-3 mt-3">
+                    <legend class="px-1 h5 mb-0" id="@Model[i].AttachmentOwner">@L[Model[i].EntityLocalizationKey ?? Model[i].AttachmentOwner]</legend>
+
+                    <abp-row style=" @(Model[i].AttachmentOwner == DefaultAttachmentOwner.Watermark ? "display:none;" : "")">
+                        <abp-column size-md="_6">
+                            <abp-input asp-for="@Model[i].AttachmentOwner" type="hidden" add-margin-bottom-class="false" />
+                            <abp-input asp-for="@Model[i].AcceptFiles" info="audio/*, video/*, image/* or you can comma separated file extentions. ex: png,jpg" />
+                        </abp-column>
+                        <abp-column size-md="_6">
+                            <abp-input asp-for="@Model[i].AllowedExtensions" info="comma separated file extentions with prefix dot. ex: .png,.jpg, .jpeg" />
+                        </abp-column>
+                        <abp-column size-md="_6">
+                            <abp-input asp-for="@Model[i].ItemLimit" info="comma separated file extentions without prefix dot. ex: png,jpg,jpeg" />
+                        </abp-column>
+                        <abp-column size-md="_6">
+                            <abp-input asp-for="@Model[i].SizeLimit" info="each file max size in byte. ex: 50 kB => 50 * 1024 bytes => 51200" />
+                        </abp-column>
+                    </abp-row>
+
+                    <abp-row>
+                        <abp-column size-md="_6">
+                            <abp-input asp-for="@Model[i].CompressImage" info="image will be copressed on upload time only" />
+                        </abp-column>
+
+                        @if (Model[i].AttachmentOwner != DefaultAttachmentOwner.Watermark)
+                        {
+                            <abp-column size-md="_6">
+                                <abp-input asp-for="@Model[i].AllowWatermark" data-index="@i" info="watermark will be applied on upload time only" />
+                            </abp-column>
+                        }
+                    </abp-row>
+
+                    @{
+                        var show = Model[i].AttachmentOwner == DefaultAttachmentOwner.Watermark || Model[i].AllowWatermark;
+                    }
+                    <abp-row class="Watermark_Settings" data-index="@i" style=" @(show ? "" : "display:none;")">
+                        @if (Model[i].AttachmentOwner != DefaultAttachmentOwner.Watermark)
+                        {
+                            <abp-column size-md="_4">
+                                <abp-select asp-for="@Model[i].WatermarkPosition" select2="true" />
+                            </abp-column>
+                            <abp-column size-md="_4">
+                                <abp-input asp-for="@Model[i].Watermark_Persentage_Size" info="Watermark size as a Persentage of the image size, allowed values: 0 - 100, 0 means no resize, use the original size of the watermark image" />
+                            </abp-column>
+                            <abp-column size-md="_4">
+                                <abp-input asp-for="@Model[i].Watermark_Opacity" step="0.1" type="number" info="allowed values: 0.1 - 1 , 1 means full opacity (default watermark, no change)" />
+                            </abp-column>
+                            <abp-column size-md="_6">
+                                <abp-input asp-for="@Model[i].Watermark_Margin_X" />
+                            </abp-column>
+                            <abp-column size-md="_6">
+                                <abp-input asp-for="@Model[i].Watermark_Margin_Y" />
+                            </abp-column>
+                        }
+
+                        <div class=" mb-3">
+                            <fine-uploader asp-for="@Model[i].WatermarkUuid" ownerId="@Model[i].AttachmentOwner" attachmentOwner="@DefaultAttachmentOwner.Watermark" />
+                            <span asp-validation-for="@Model[i].WatermarkUuid" class="text-danger"></span>
+                            @if (Model[i].AttachmentOwner != DefaultAttachmentOwner.Watermark)
+                            {
+                                <div class="form-text">
+                                    the uploaded image here, will be used as watermark, keep it empty meaning that the Default Watermark will be used
+                                </div>
+                            }
+                        </div>
+                    </abp-row>
+
+                    <abp-button class="ProcessFiles" data-attachment-owner="@Model[i].AttachmentOwner" text="@L["ProcessFiles"].Value" disabled="@Model[i].LastStartProcess.HasValue" icon="gears" size="Small" button-type="Primary" />
+                    <span class="ProcessFiles-message form-text text-danger fs-5" data-attachment-owner="@Model[i].AttachmentOwner">
+                        @if (Model[i].LastStartProcess.HasValue)
+                        {
+                            <span>@L["LastStartProcess"]:</span> @Model[i].LastStartProcess.Value.ToString("yyyy-MM-dd HH:mm:ss")
+                        }
+                    </span>
+
+                </fieldset>
+            </abp-column>
+        }
+
+        <hr class="my-4" />
+        <div class="text-center">
+            <abp-button button-type="Primary" type="submit"><i class="fa fa-save"></i> @L["Save"]</abp-button>
+        </div>
+    </abp-row>
+</form>

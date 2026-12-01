@@ -16,7 +16,7 @@ public class AttachmentModuleMenuContributor : IMenuContributor
     private Task ConfigureMainMenuAsync(MenuConfigurationContext context)
     {
         //Add main menu items.
-        context.Menu.AddItem(new ApplicationMenuItem(AttachmentModuleMenus.Prefix, displayName: "AttachmentModule", "~/AttachmentModule", icon: "fa fa-globe"));
+        //context.Menu.AddItem(new ApplicationMenuItem(AttachmentModuleMenus.Prefix, displayName: "AttachmentModule", "~/AttachmentModule", icon: "fa fa-globe"));
 
         return Task.CompletedTask;
     }

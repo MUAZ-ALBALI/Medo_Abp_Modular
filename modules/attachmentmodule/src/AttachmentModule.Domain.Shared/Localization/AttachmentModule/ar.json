@@ -1,7 +1,31 @@
 {
   "culture": "ar",
   "texts": {
-    "MyAccount": "إدارة ملفى",
-    "SamplePageMessage": "صفحة نموذجية للوحدة النمطية AttachmentModule"
+    //Attachment
+    "Permission:AttachmentModule": "وحدة المرفقات",
+    "AttachmentsSettingsGroup": "إعدادات المرفقات",
+    "Permission:AttachmentModule.Settings": "إعدادات المرفقات",
+
+    //AttachmentType
+    "Enum:AttachmentType.Document": "مستند",
+    "Enum:AttachmentType.PDF": "ملف PDF",
+    "Enum:AttachmentType.Photo": "صورة",
+    "Enum:AttachmentType.Video": "فيديو",
+    "Enum:AttachmentType.Audio": "صوت",
+
+    //AttachmentOwner
+    "AttachmentOwner.Watermark": "العلامة المائية الإفتراضية",
+
+    "You don't have access to add attachments": "ليس لديك إذن لإضافة مرفقات",
+    "After saving, you can add {0}": "بعد الحفظ, يمكنك إضافة {0}",
+    "ProcessFiles": "معالجة الملفات",
+    "LastStartProcess": "وقت بدء معالجة الملفات",
+    "All files will be Re-Processed": "كل الملفات سيتم إعادة معالجتها",
+    "Attachments of type '{0}' have been processed successfully": "تمت معالجة الملفات من النوع '{0}' بنجاح",
+    "Errors": "Errors",
+
+    //Cloudflare
+    "CloudflareSettingsGroup": "إعدادات Cloudflare",
+    "Permission:AttachmentModule.CloudflareSettings": "إعدادات Cloudflare"
   }
 }

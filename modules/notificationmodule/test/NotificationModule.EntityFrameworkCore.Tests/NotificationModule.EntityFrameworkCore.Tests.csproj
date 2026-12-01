@@ -1,19 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <Import Project="..\..\common.props" />
-
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <!--<Nullable>enable</Nullable>-->
     <RootNamespace>NotificationModule</RootNamespace>
   </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="11.0.0" />
     <ProjectReference Include="..\..\src\NotificationModule.EntityFrameworkCore\NotificationModule.EntityFrameworkCore.csproj" />
     <ProjectReference Include="..\NotificationModule.Application.Tests\NotificationModule.Application.Tests.csproj" />
-    <PackageReference Include="Volo.Abp.EntityFrameworkCore.Sqlite" Version="11.0.0"/>
+    <PackageReference Include="Volo.Abp.EntityFrameworkCore.Sqlite" Version="11.0.0" />
+    <ProjectReference Include="../../../basemodule/test/BaseModule.EntityFrameworkCore.Tests/BaseModule.EntityFrameworkCore.Tests.csproj" />
   </ItemGroup>
-
 </Project>

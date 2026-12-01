@@ -1,9 +1,11 @@
-﻿using Volo.Abp.Modularity;
+using BaseModule;
+using Volo.Abp.Modularity;
 using Volo.Abp.VirtualFileSystem;
 
 namespace EntityDynamicFieldModule;
 
 [DependsOn(
+    typeof(BaseModuleInstallerModule),
     typeof(AbpVirtualFileSystemModule)
     )]
 public class EntityDynamicFieldModuleInstallerModule : AbpModule

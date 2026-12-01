@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using BaseModule;
+using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.Mapperly;
 using Volo.Abp.Modularity;
 using Volo.Abp.Application;
@@ -6,6 +7,7 @@ using Volo.Abp.Application;
 namespace EntityDynamicFieldModule;
 
 [DependsOn(
+    typeof(BaseModuleApplicationModule),
     typeof(EntityDynamicFieldModuleDomainModule),
     typeof(EntityDynamicFieldModuleApplicationContractsModule),
     typeof(AbpDddApplicationModule),

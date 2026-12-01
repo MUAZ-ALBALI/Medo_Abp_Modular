@@ -1,3 +1,4 @@
+using BaseModule.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Volo.Abp;
 using Volo.Abp.Data;
@@ -9,6 +10,7 @@ using Volo.Abp.Uow;
 namespace EntityDynamicFieldModule.EntityFrameworkCore;
 
 [DependsOn(
+    typeof(BaseModuleEntityFrameworkCoreTestModule),
     typeof(EntityDynamicFieldModuleApplicationTestModule),
     typeof(EntityDynamicFieldModuleEntityFrameworkCoreModule),
     typeof(AbpEntityFrameworkCoreSqliteModule)

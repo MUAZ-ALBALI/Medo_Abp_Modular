@@ -1,7 +1,5 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
-
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
   <Import Project="..\..\common.props" />
-
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <!--<Nullable>enable</Nullable>-->
@@ -11,21 +9,19 @@
     <RootNamespace>EntityDynamicFieldModule.Web</RootNamespace>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
   </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="Volo.Abp.Mapperly" Version="11.0.0" />
-    <PackageReference Include="Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared" Version="11.0.0"/>
+    <PackageReference Include="Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared" Version="11.0.0" />
   </ItemGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\EntityDynamicFieldModule.Application.Contracts\EntityDynamicFieldModule.Application.Contracts.csproj" />
+    <ProjectReference Include="../../../basemodule/src/BaseModule.Web/BaseModule.Web.csproj" />
+    <ProjectReference Include="../EntityDynamicFieldModule.HttpApi/EntityDynamicFieldModule.HttpApi.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="11.0.0" />
   </ItemGroup>
-
   <ItemGroup>
     <EmbeddedResource Include="Pages\**\*.css" />
     <EmbeddedResource Include="Pages\**\*.js" />
@@ -38,5 +34,4 @@
     <Content Remove="Components\**\*.css" />
     <Content Remove="wwwroot\**\*.*" />
   </ItemGroup>
-
 </Project>

@@ -1,17 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <Import Project="..\..\common.props" />
-
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <!--<Nullable>enable</Nullable>-->
     <RootNamespace>EntityDynamicFieldModule</RootNamespace>
   </PropertyGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\..\src\EntityDynamicFieldModule.Application\EntityDynamicFieldModule.Application.csproj" />
     <ProjectReference Include="..\EntityDynamicFieldModule.Domain.Tests\EntityDynamicFieldModule.Domain.Tests.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <ProjectReference Include="../../../basemodule/test/BaseModule.Application.Tests/BaseModule.Application.Tests.csproj" />
   </ItemGroup>
-
 </Project>

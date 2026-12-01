@@ -1,3 +1,5 @@
+using NotificationModule;
+using BaseModule.Web;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -14,6 +16,8 @@ using NotificationModule.Permissions;
 namespace NotificationModule.Web;
 
 [DependsOn(
+    typeof(NotificationModuleHttpApiModule),
+    typeof(BaseModuleWebModule),
     typeof(NotificationModuleApplicationContractsModule),
     typeof(AbpAspNetCoreMvcUiThemeSharedModule),
     typeof(AbpMapperlyModule)

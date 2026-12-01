@@ -1,17 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <Import Project="..\..\common.props" />
-
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <!--<Nullable>enable</Nullable>-->
     <RootNamespace>NotificationModule</RootNamespace>
   </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="Volo.Abp.Ddd.Application.Contracts" Version="11.0.0" />
     <PackageReference Include="Volo.Abp.Authorization" Version="11.0.0" />
     <ProjectReference Include="..\NotificationModule.Domain.Shared\NotificationModule.Domain.Shared.csproj" />
+    <ProjectReference Include="../../../basemodule/src/BaseModule.Application.Contracts/BaseModule.Application.Contracts.csproj" />
   </ItemGroup>
-
 </Project>

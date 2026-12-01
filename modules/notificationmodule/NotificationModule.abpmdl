@@ -55,8 +55,13 @@
       "folder": "src"
     },
     "NotificationModule.Installer": {
-       "path": "src/NotificationModule.Installer/NotificationModule.Installer.abppkg",
-       "folder": "src"
+      "path": "src/NotificationModule.Installer/NotificationModule.Installer.abppkg",
+      "folder": "src"
+    }
+  },
+  "imports": {
+    "BaseModule": {
+      "path": "../basemodule/BaseModule.abpmdl"
     }
   }
 }

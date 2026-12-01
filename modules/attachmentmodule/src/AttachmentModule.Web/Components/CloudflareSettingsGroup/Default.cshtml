@@ -1,0 +1,22 @@
+﻿@using AttachmentModule.Attachments
+@model CloudflareSettingsDto
+
+<abp-script src="/Components/CloudflareSettingsGroup/Default.js" />
+
+<form id="CloudflareSettingsForm" method="post">
+    <abp-row>
+        <abp-column size-md="_12">
+
+            <abp-input asp-for="@Model.AccountId" />
+            <abp-input asp-for="@Model.AccountHash" />
+            <abp-input asp-for="@Model.ApiToken" />
+
+            <abp-input asp-for="@Model.IsEnabled" />
+
+            <hr class="my-4" />
+            <div class="text-center">
+                <abp-button button-type="Primary" type="submit"><i class="fa fa-save"></i> @L["Save"]</abp-button>
+            </div>
+        </abp-column>
+    </abp-row>
+</form>

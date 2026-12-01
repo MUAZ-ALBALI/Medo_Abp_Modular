@@ -1,9 +1,11 @@
-﻿using Volo.Abp.Modularity;
+using BaseModule;
+using Volo.Abp.Modularity;
 using Volo.Abp.VirtualFileSystem;
 
 namespace NotificationModule;
 
 [DependsOn(
+    typeof(BaseModuleInstallerModule),
     typeof(AbpVirtualFileSystemModule)
     )]
 public class NotificationModuleInstallerModule : AbpModule

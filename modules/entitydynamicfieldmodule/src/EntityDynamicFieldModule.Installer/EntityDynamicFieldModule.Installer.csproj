@@ -1,20 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
-  <Import Project="..\..\common.props"/>
-
+  <Import Project="..\..\common.props" />
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <!--<Nullable>enable</Nullable>-->
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
     <RootNamespace>EntityDynamicFieldModule</RootNamespace>
   </PropertyGroup>
-
   <ItemGroup>
-    <PackageReference Include="Volo.Abp.VirtualFileSystem" Version="11.0.0"/>
+    <PackageReference Include="Volo.Abp.VirtualFileSystem" Version="11.0.0" />
+    <ProjectReference Include="../../../basemodule/src/BaseModule.Installer/BaseModule.Installer.csproj" />
   </ItemGroup>
-
   <ItemGroup>
-    <None Remove="..\..\EntityDynamicFieldModule.abpmdl"/>
+    <None Remove="..\..\EntityDynamicFieldModule.abpmdl" />
     <Content Include="..\..\EntityDynamicFieldModule.abpmdl">
       <Pack>true</Pack>
       <PackagePath>content\</PackagePath>
@@ -25,5 +22,4 @@
       <PackagePath>content\</PackagePath>
     </Content>
   </ItemGroup>
-
 </Project>

@@ -1,4 +1,5 @@
-﻿using Localization.Resources.AbpUi;
+using BaseModule;
+using Localization.Resources.AbpUi;
 using NotificationModule.Localization;
 using Volo.Abp.AspNetCore.Mvc;
 using Volo.Abp.Localization;
@@ -8,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace NotificationModule;
 
 [DependsOn(
+    typeof(BaseModuleHttpApiModule),
     typeof(NotificationModuleApplicationContractsModule),
     typeof(AbpAspNetCoreMvcModule))]
 public class NotificationModuleHttpApiModule : AbpModule

@@ -1,4 +1,5 @@
-﻿using Volo.Abp.Modularity;
+using BaseModule;
+using Volo.Abp.Modularity;
 using Volo.Abp.Localization;
 using NotificationModule.Localization;
 using Volo.Abp.Domain;
@@ -10,6 +11,7 @@ using Volo.Abp.VirtualFileSystem;
 namespace NotificationModule;
 
 [DependsOn(
+    typeof(BaseModuleDomainSharedModule),
     typeof(AbpValidationModule),
     typeof(AbpDddDomainSharedModule)
 )]

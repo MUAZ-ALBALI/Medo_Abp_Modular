@@ -1,21 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <Import Project="..\..\common.props" />
-
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <!--<Nullable>enable</Nullable>-->
     <RootNamespace>EntityDynamicFieldModule</RootNamespace>
   </PropertyGroup>
-
   <ItemGroup>
-    <PackageReference Include="Volo.Abp.Http.Client" Version="11.0.0"/>
+    <PackageReference Include="Volo.Abp.Http.Client" Version="11.0.0" />
     <ProjectReference Include="..\EntityDynamicFieldModule.Application.Contracts\EntityDynamicFieldModule.Application.Contracts.csproj" />
+    <ProjectReference Include="../../../basemodule/src/BaseModule.HttpApi.Client/BaseModule.HttpApi.Client.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <EmbeddedResource Include="**\*generate-proxy.json" />
     <Content Remove="**\*generate-proxy.json" />
   </ItemGroup>
-
 </Project>

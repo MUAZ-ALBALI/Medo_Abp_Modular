@@ -1,3 +1,5 @@
+using EntityDynamicFieldModule;
+using BaseModule.Web;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -14,6 +16,8 @@ using EntityDynamicFieldModule.Permissions;
 namespace EntityDynamicFieldModule.Web;
 
 [DependsOn(
+    typeof(EntityDynamicFieldModuleHttpApiModule),
+    typeof(BaseModuleWebModule),
     typeof(EntityDynamicFieldModuleApplicationContractsModule),
     typeof(AbpAspNetCoreMvcUiThemeSharedModule),
     typeof(AbpMapperlyModule)

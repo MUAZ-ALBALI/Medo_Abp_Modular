@@ -1,5 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using AttachmentModule.Attachments;
+using Microsoft.EntityFrameworkCore;
 using Volo.Abp;
+using Volo.Abp.EntityFrameworkCore.Modeling;
 
 namespace AttachmentModule.EntityFrameworkCore;
 
@@ -10,24 +12,16 @@ public static class AttachmentModuleDbContextModelCreatingExtensions
     {
         Check.NotNull(builder, nameof(builder));
 
-        /* Configure all entities here. Example:
-
-        builder.Entity<Question>(b =>
+        builder.Entity<Attachment>(b =>
         {
-            //Configure table & schema name
-            b.ToTable(AttachmentModuleDbProperties.DbTablePrefix + "Questions", AttachmentModuleDbProperties.DbSchema);
+            b.ToTable(AttachmentModuleDbProperties.DbTablePrefix + nameof(Attachment), AttachmentModuleDbProperties.DbSchema);
 
             b.ConfigureByConvention();
 
-            //Properties
-            b.Property(q => q.Title).IsRequired().HasMaxLength(QuestionConsts.MaxTitleLength);
+            b.HasIndex(x => x.TenantId);
 
-            //Relations
-            b.HasMany(question => question.Tags).WithOne().HasForeignKey(qt => qt.QuestionId);
-
-            //Indexes
-            b.HasIndex(q => q.CreationTime);
+            b.HasIndex(x => x.AttachmentOwner);
+            b.HasIndex(x => x.OwnerId);
         });
-        */
     }
 }

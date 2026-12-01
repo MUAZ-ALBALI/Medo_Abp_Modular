@@ -55,8 +55,13 @@
       "folder": "src"
     },
     "EntityDynamicFieldModule.Installer": {
-       "path": "src/EntityDynamicFieldModule.Installer/EntityDynamicFieldModule.Installer.abppkg",
-       "folder": "src"
+      "path": "src/EntityDynamicFieldModule.Installer/EntityDynamicFieldModule.Installer.abppkg",
+      "folder": "src"
+    }
+  },
+  "imports": {
+    "BaseModule": {
+      "path": "../basemodule/BaseModule.abpmdl"
     }
   }
 }

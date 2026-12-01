@@ -1,0 +1,108 @@
+.qq-gallery dialog {
+    background-color: #fff;
+    color: var(--bs-body-color);
+    border: 1px dashed #145BA4;
+    border-radius: 20px;
+}
+[data-bs-theme="dark"] .qq-gallery dialog {
+    background-color: #1b1b1b;
+}
+
+.qq-gallery.qq-uploader {
+    background-color: transparent;
+    border-radius: 15px;
+    border: 2px dashed #E6E6E6;
+    padding: 5px;
+    min-height: 60px;
+}
+
+.qq-gallery .qq-upload-button {
+    display: inline;
+    padding: 7px 10px;
+    float: left;
+    z-index: 1;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    background: transparent url('upload.svg') 0% 0% no-repeat padding-box;
+    background-size: contain;
+    /*background-origin: content-box;*/
+    border: 1px solid #F2F2F2;
+    box-shadow: unset;
+}
+
+[dir="rtl"] .qq-gallery .qq-upload-button {
+    float: right;
+}
+
+.qq-upload-itemLimit {
+    font-size: 14px;
+    margin-top: 5px;
+    margin-left: 75px;
+}
+
+[dir="rtl"] .qq-upload-itemLimit {
+    margin-left: 0px;
+    margin-right: 75px;
+}
+
+.qq-upload-itemLimit :not(div:first-child) {
+    opacity: .5;
+}
+
+.qq-gallery:has(.qq-upload-list li) .qq-upload-button {
+    width: 50px;
+    height: 50px;
+}
+
+.qq-gallery:has(.qq-upload-list li) .qq-upload-itemLimit {
+    font-size: 14px;
+    margin-left: 75px;
+}
+
+[dir="rtl"] .qq-gallery:has(.qq-upload-list li) .qq-upload-itemLimit {
+    font-size: 14px;
+    margin-right: 75px;
+}
+
+.qq-gallery .qq-upload-list {
+    padding: 0px 0 0;
+    text-align: center;
+}
+
+    .qq-gallery .qq-upload-list li {
+        background-color: #F2F2F2 !important;
+        height: auto;
+        border-radius: 10px;
+    }
+
+.qq-gallery .qq-thumbnail-wrapper {
+    opacity: 1;
+}
+
+    .qq-gallery .qq-thumbnail-wrapper:hover {
+        opacity: 0.7;
+    }
+
+.qq-gallery .qq-thumbnail-selector {
+    bottom: 0;
+    top: 0;
+    width: 100%;
+    margin: unset;
+    display: unset;
+}
+
+.qq-file-info {
+    padding: 5px 0px !important;
+    text-align: center !important;
+    margin: 0px 8px 0px 8px;
+}
+
+.preview-eye {
+    color: black;
+}
+
+/*magnificPopup*/
+.mfp-bg {
+    z-index: 1060 !important;
+}

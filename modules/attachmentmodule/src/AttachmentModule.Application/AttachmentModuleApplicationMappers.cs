@@ -1,16 +1,19 @@
+using AttachmentModule.Attachments;
 using Riok.Mapperly.Abstractions;
 using Volo.Abp.Mapperly;
 
 namespace AttachmentModule;
 
-/*
-Write your mappings here...
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target)]
+public partial class AttachmentMapper : MapperBase<Attachment, AttachmentDto>
+{
+    public override partial AttachmentDto Map(Attachment source);
+    public override partial void Map(Attachment source, AttachmentDto destination);
+}
 
 [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target)]
-public partial class AttachmentModuleApplicationMappers : MapperBase<Book, BookDto>
+public partial class AttachmentEtoMapper : MapperBase<Attachment, AttachmentEto>
 {
-    public override partial BookDto Map(Book source);
-
-    public override partial void Map(Book source, BookDto destination);
+    public override partial AttachmentEto Map(Attachment source);
+    public override partial void Map(Attachment source, AttachmentEto destination);
 }
-*/
