@@ -1,5 +1,8 @@
+using AttachmentModule;
 using AttachmentModule.Web;
+using BaseModule;
 using BaseModule.Web;
+using EntityDynamicFieldModule;
 using EntityDynamicFieldModule.Web;
 using Medallion.Threading;
 using Medallion.Threading.Redis;
@@ -7,6 +10,7 @@ using Medo.EntityFrameworkCore;
 using Medo.Localization;
 using Medo.MultiTenancy;
 using Medo.Permissions;
+using Medo.Web.Components.MiniProfiler;
 using Medo.Web.HealthChecks;
 using Medo.Web.Menus;
 using Microsoft.AspNetCore.Authentication;
@@ -23,9 +27,11 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi;
+using NotificationModule;
 using NotificationModule.Web;
 using OpenIddict.Server.AspNetCore;
 using OpenIddict.Validation.AspNetCore;
+using StackExchange.Profiling.Storage;
 using StackExchange.Redis;
 using System;
 using System.IO;
@@ -45,12 +51,15 @@ using Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared.Toolbars;
 using Volo.Abp.AspNetCore.Serilog;
 using Volo.Abp.AuditLogging.Web;
 using Volo.Abp.Autofac;
+using Volo.Abp.BackgroundJobs;
+using Volo.Abp.BackgroundWorkers;
 using Volo.Abp.Caching;
 using Volo.Abp.Caching.StackExchangeRedis;
 using Volo.Abp.DistributedLocking;
 using Volo.Abp.FeatureManagement;
 using Volo.Abp.Gdpr.Web;
 using Volo.Abp.Gdpr.Web.Extensions;
+using Volo.Abp.Hangfire;
 using Volo.Abp.Identity;
 using Volo.Abp.Identity.Web;
 using Volo.Abp.LanguageManagement;
@@ -64,6 +73,7 @@ using Volo.Abp.Studio;
 using Volo.Abp.Studio.Client.AspNetCore;
 using Volo.Abp.Swashbuckle;
 using Volo.Abp.TextTemplateManagement.Web;
+using Volo.Abp.Ui.LayoutHooks;
 using Volo.Abp.UI.Navigation;
 using Volo.Abp.UI.Navigation.Urls;
 using Volo.Abp.VirtualFileSystem;
@@ -206,6 +216,11 @@ public class MedoWebModule : AbpModule
         ConfigureSwaggerServices(context.Services);
         ConfigureTheme();
 
+        //Custom Added
+        ConfigureMiniProfiler(context, configuration);
+        //Custom Added
+        ConfigureBackgroundJobs();
+
         Configure<PermissionManagementOptions>(options =>
         {
             options.IsDynamicPermissionStoreEnabled = true;
@@ -220,6 +235,38 @@ public class MedoWebModule : AbpModule
             options.Conventions.AuthorizePage("/Authors/CreateModal", MedoPermissions.Authors.Create);
             options.Conventions.AuthorizePage("/Authors/EditModal", MedoPermissions.Authors.Edit);
         });
+    }
+
+    private void ConfigureBackgroundJobs()
+    {
+        //Custom Added
+        Configure<AbpBackgroundWorkerOptions>(option =>
+        {
+            option.IsEnabled = true;
+        });
+        Configure<AbpBackgroundJobOptions>(options =>
+        {
+            options.IsJobExecutionEnabled = true;
+        });
+    }
+
+    private static void ConfigureMiniProfiler(ServiceConfigurationContext context, IConfiguration configuration)
+    {
+        context.Services.Configure<AbpLayoutHookOptions>(options =>
+        {
+            options.Add(LayoutHooks.Body.Last, typeof(MiniProfilerViewComponent));
+        });
+
+        //https://miniprofiler.com/dotnet/AspDotNetCore
+        context.Services.AddMiniProfiler(options =>
+        {
+            //More options see https://miniprofiler.com/dotnet/AspDotNetCore
+            options.Storage = new RedisStorage(configuration["Redis:Configuration"]);
+            options.ShouldProfile = request =>
+            {
+                return request.Cookies.ContainsKey("EnableMiniProfiler");
+            };
+        }).AddEntityFramework();
     }
 
     private void ConfigureCookieConsent(ServiceConfigurationContext context)
@@ -367,6 +414,12 @@ public class MedoWebModule : AbpModule
         Configure<AbpAspNetCoreMvcOptions>(options =>
         {
             options.ConventionalControllers.Create(typeof(MedoApplicationModule).Assembly);
+
+            //Custom Added
+            options.ConventionalControllers.Create(typeof(BaseModuleApplicationModule).Assembly);
+            options.ConventionalControllers.Create(typeof(AttachmentModuleApplicationModule).Assembly);
+            options.ConventionalControllers.Create(typeof(NotificationModuleApplicationModule).Assembly);
+            options.ConventionalControllers.Create(typeof(EntityDynamicFieldModuleApplicationModule).Assembly);
         });
     }
 
@@ -469,6 +522,12 @@ public class MedoWebModule : AbpModule
             var connection = ConnectionMultiplexer.Connect(configuration["Redis:Configuration"]!);
             return new RedisDistributedSynchronizationProvider(connection.GetDatabase());
         });
+
+        //Custom Added
+        Configure<AbpDistributedLockOptions>(options =>
+        {
+            options.KeyPrefix = "Medo:";
+        });
     }
     // TODO: Remove this method after v10.0.2 is released. This is a temporary fix for issue in AI Management module.
     public override async System.Threading.Tasks.Task OnPostApplicationInitializationAsync(ApplicationInitializationContext context)
@@ -499,6 +558,9 @@ public class MedoWebModule : AbpModule
             app.UseHsts();
         }
 
+        //Custom Added
+        app.UseMiniProfiler();
+
         app.UseAbpCookieConsent();
         app.UseCorrelationId();
         app.UseRouting();
@@ -523,6 +585,15 @@ public class MedoWebModule : AbpModule
         });
         app.UseAuditing();
         app.UseAbpSerilogEnrichers();
+
+        //Custom Added
+        app.UseAbpHangfireDashboard("/hangfire", option =>
+        {
+            option.AsyncAuthorization = [new AbpHangfireAuthorizationFilter(requiredPermissionName: MedoPermissions.Hangfire)];
+            option.DashboardTitle = "Medo Hangfire Dashboard";
+            option.FaviconPath = "/favicon.svg";
+        });
+
         app.UseConfiguredEndpoints();
     }
 }

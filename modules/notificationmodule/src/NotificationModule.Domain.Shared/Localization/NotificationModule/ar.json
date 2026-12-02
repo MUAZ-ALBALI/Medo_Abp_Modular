@@ -14,10 +14,10 @@
     "AttachmentOwner.FirebaseCredential": "بيانات اعتماد فايربيس",
 
     //Sms
-    "SmsSettingsGroup": "إعدادات SMS",
-    "Permission:NotificationModule.SmsSettings": "إعدادات SMS",
-    "Permission:NotificationModule.Sms": "SMS",
-    "Menu:Sms": "SMS",
+    "SmsSettingsGroup": "إعدادات Sms",
+    "Permission:NotificationModule.SmsSettings": "إعدادات Sms",
+    "Permission:NotificationModule.Sms": "Sms",
+    "Menu:Sms": "Sms",
     "Attempt": "محاولة",
 
     //SmsStatus

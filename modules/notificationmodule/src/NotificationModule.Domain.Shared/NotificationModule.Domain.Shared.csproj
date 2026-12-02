@@ -15,6 +15,10 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="11.0.0" />
   </ItemGroup>
+	<ItemGroup>
+		<EmbeddedResource Include="Localization\NotificationModule\*.json" />
+		<Content Remove="Localization\NotificationModule\*.json" />
+	</ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="TextTemplates\*.tpl" />
     <EmbeddedResource Include="Notifications\TextTemplates\*.tpl" />

@@ -1,20 +1,23 @@
-using System.Threading.Tasks;
 using Medo.Localization;
 using Medo.Permissions;
-using Medo.MultiTenancy;
-using Volo.Abp.SettingManagement.Web.Navigation;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using System;
+using System.Threading.Tasks;
+using Volo.Abp.AuditLogging.Web.Navigation;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Identity.Web.Navigation;
-using Volo.Abp.UI.Navigation;
-using Volo.Abp.AuditLogging.Web.Navigation;
 using Volo.Abp.LanguageManagement.Navigation;
-using Volo.FileManagement.Web.Navigation;
-using Volo.Abp.TextTemplateManagement.Web.Navigation;
 using Volo.Abp.OpenIddict.Pro.Web.Menus;
-using Volo.CmsKit.Pro.Admin.Web.Menus;
+using Volo.Abp.SettingManagement.Web.Navigation;
+using Volo.Abp.TextTemplateManagement.Web.Navigation;
+using Volo.Abp.UI.Navigation;
 using Volo.AIManagement.Web.Menus;
+using Volo.CmsKit.Pro.Admin.Web.Menus;
+using Volo.FileManagement.Web.Navigation;
 using Volo.Saas.Host.Navigation;
 namespace Medo.Web.Menus;
+
 public class MedoMenuContributor : IMenuContributor
 {
     public async Task ConfigureMenuAsync(MenuConfigurationContext context)
@@ -103,6 +106,30 @@ public class MedoMenuContributor : IMenuContributor
                 ).RequirePermissions(MedoPermissions.Authors.Default)
             )
         );
+
+        //Custom Added
+        #region Custom Added
+
+        administration.AddItem(new ApplicationMenuItem(MedoMenus.HealthChecks, l["Menu:HealthChecks"],
+             icon: "fa-solid fa-heart-circle-check", url: "/health-ui", target: "_blank", order: 100)
+            .RequirePermissions(MedoPermissions.HealthChecks));
+
+        var _httpContextAccessor = context.ServiceProvider.GetRequiredService<IHttpContextAccessor>();
+        var request = _httpContextAccessor.HttpContext.Request;
+        var enabled = request.Cookies.ContainsKey("EnableMiniProfiler");
+        administration.AddItem(new ApplicationMenuItem(MedoMenus.MiniProfiler, l[$"Menu:MiniProfiler.{(enabled ? "Disable" : "Enable")}"],
+            icon: "fa-solid fa-circle", url: $"/mini-profiler/enable?returnUrl={Uri.EscapeDataString(request.Path + request.QueryString)}", order: 101)
+            .RequirePermissions(MedoPermissions.MiniProfiler));
+        if (enabled)
+            administration.AddItem(new ApplicationMenuItem(MedoMenus.MiniProfiler, l["Menu:MiniProfiler.Results"],
+                icon: "fa-solid fa-circle", url: "/mini-profiler-resources/results-index", target: "_blank", order: 102)
+                .RequirePermissions(MedoPermissions.MiniProfiler));
+
+        administration.AddItem(new ApplicationMenuItem(MedoMenus.Hangfire, l["Menu:Hangfire"],
+            icon: "fa-solid fa-circle", url: "/hangfire", target: "_blank", order: 103)
+            .RequirePermissions(MedoPermissions.Hangfire));
+
+        #endregion
 
         return Task.CompletedTask;
     }

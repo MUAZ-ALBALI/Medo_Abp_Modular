@@ -23,8 +23,11 @@ public class MedoPermissionDefinitionProvider : PermissionDefinitionProvider
         authorsPermission.AddChild(MedoPermissions.Authors.Create, L("Permission:Authors.Create"));
         authorsPermission.AddChild(MedoPermissions.Authors.Edit, L("Permission:Authors.Edit"));
         authorsPermission.AddChild(MedoPermissions.Authors.Delete, L("Permission:Authors.Delete"));
-        //Define your own permissions here. Example:
-        //myGroup.AddPermission(MedoPermissions.MyPermission1, L("Permission:MyPermission1"));
+
+        //Custom Added
+        myGroup.AddPermission(MedoPermissions.HealthChecks, L("Permission:HealthChecks"), MultiTenancySides.Host);
+        myGroup.AddPermission(MedoPermissions.MiniProfiler, L("Permission:MiniProfiler"), MultiTenancySides.Host);
+        myGroup.AddPermission(MedoPermissions.Hangfire, L("Permission:Hangfire"), MultiTenancySides.Host);
     }
 
     private static LocalizableString L(string name)
