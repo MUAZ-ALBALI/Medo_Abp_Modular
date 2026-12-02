@@ -1,75 +1,140 @@
-# How To Install and Use The AttachmentModule?
+# AttachmentModule: Installation and Usage Guide
 
-After adding the `AttachmentModule` to your solution and let your Modules deppends on it,
+A reusable module for uploading, validating, processing, and storing file attachments in ABP-based applications. It provides a form-ready file uploader, per-type configuration, background processing (compression, watermarking), and optional Cloudflare CDN synchronization.
 
-* Follow these steps to add File uploader to your form:
-	1. must be registerd in your `Application.Contracts` module, in the `ConfigureServices` method:
-	```csharp
-		Configure<AttachmentOptions>(options =>
+## Table of Contents
+
+- [Prerequisites](#prerequisites)
+- [Installation and Setup](#installation-and-setup)
+- [Configuration Reference](#configuration-reference)
+- [Cloudflare Synchronization](#cloudflare-synchronization)
+- [Roadmap and Improvements](#roadmap-and-improvements)
+
+## Prerequisites
+
+Add the `AttachmentModule` to your solution and ensure that each of your modules declares a dependency on it.
+
+## Installation and Setup
+
+### 1. Register Attachment Types
+
+In your `Application.Contracts` module, register each attachment type in the `ConfigureServices` method:
+
+```csharp
+Configure<AttachmentOptions>(options =>
+{
+    options.AddOrUpdateDefinition(
+        new AttachmentTypeDefinition(
+            name: ProductAttachmentOwner.ProductPhoto,
+            localizationKey: "AttachmentOwner.ProductPhoto",
+            order: 3,
+            storeOnHost: false, // e.g. a Tenant image uses `storeOnHost: true`
+            acceptFiles: "",
+            allowedExtensions: ".png,.jpg,.jpeg",
+            itemLimit: 1,
+            sizeLimit: 1024000,
+            createPolicies:
+            [
+                ProductPermissions.Create,
+            ],
+            updatePolicies:
+            [
+                ProductPermissions.Update,
+            ],
+            deletePolicies:
+            [
+                ProductPermissions.Delete,
+            ]));
+});
+```
+
+### 2. Enable the Tag Helper
+
+Add the following line to `_ViewImports.cshtml` so the `<fine-uploader>` tag helper is available in your views:
+
+```cshtml
+@addTagHelper *, BaseModule.Web
+```
+
+### 3. Configure Blob Storage
+
+In the `ConfigureServices` method of your `Domain` project, configure `AbpBlobStoringOptions`:
+
+```csharp
+Configure<AbpBlobStoringOptions>(options =>
+{
+    options.Containers.ConfigureDefault(container =>
+    {
+        container.IsMultiTenant = MultiTenancyConsts.IsEnabled;
+
+        container.UseFileSystem(fileSystem =>
         {
-            options.AddOrUpdateDefinition(
-                new AttachmentTypeDefinition(
-                    name: ProductAttachmentOwner.ProductPhoto,
-                    localizationKey: "AttachmentOwner.ProductPhoto",
-                    order: 3,
-                    storeOnHost: false, //ex: Tenant image is  `storeOnHost: true`
-                    acceptFiles: "",
-                    allowedExtensions: ".png,.jpg,.jpeg",
-                    itemLimit: 1,
-                    sizeLimit: 1024000,
-                    createPolicies:
-                    [
-                        ProductPermissions.Create,
-                    ],
-                    updatePolicies:
-                    [
-                        ProductPermissions.Update,
-                    ],
-                    deletePolicies:
-                    [
-                        ProductPermissions.Delete,
-                    ]));
+            fileSystem.BasePath = configuration["BlobStoringOptions:FileSystem:BasePath"];
         });
-	```
-    2. `@addTagHelper *, BaseModule.Web` must be added to the `_ViewImports.cshtml`, so `<fine-uploader ` TagHelper is defined now and can be used in your form.
-    3. Configure the `BlobStoringOptions` in your `ConfigureServices` method of your `Domain` project, for example:
-    ```csharp
-		Configure<AbpBlobStoringOptions>(options =>
-        {
-            options.Containers.ConfigureDefault(container =>
-            {
-                container.IsMultiTenant = MultiTenancyConsts.IsEnabled;
+    });
 
-                container.UseFileSystem(fileSystem =>
-                {
-                    fileSystem.BasePath = configuration["BlobStoringOptions:FileSystem:BasePath"];
-                });
-            });
+    options.Containers.Configure(FirebaseAttachmentOwner.FirebaseCredential, container =>
+    {
+        container.IsMultiTenant = MultiTenancyConsts.IsEnabled;
 
-            options.Containers.Configure(FirebaseAttachmentOwner.FirebaseCredential, container =>
-            {
-                container.IsMultiTenant = MultiTenancyConsts.IsEnabled;
+        // The Firebase credential file is stored in the database for added security.
+        container.UseDatabase();
+    });
+});
+```
 
-                container.UseDatabase(); //FirebaseCredential file is stored in DB for more security
-            });
-        });
-	```
-    4. use the uploader in your form:
-	```csharp
-        <div class=" mb-3">
-            <fine-uploader asp-for="@Model[i].ProductPhotoUuid" ownerId="@Model[i].AttachmentOwner" attachmentOwner="@ProductAttachmentOwner.ProductPhoto" />
-            <span asp-validation-for="@Model[i].ProductPhotoUuid" class="text-danger"></span>
-        </div>
-	```
-    4. add `"attachments"` to the `Hangfire:Queues` array in your `appsettings.json` file.
-    
-## How to Improve this Module:
-* Look at //TODO: comments and handle them
-* you can Add a new option to add a file by URL instead of uploading it.
-* Look at SizeLimit property in the BaseAttachmentsSettingsDto, it has an attribute of [Range(1, 30000000)],
-it is a big limitation for the file size, and to be able to increas it, we must implement a `batch upload` on both front and backend and handle it.
-* `Important` Handle adding attachments on create page, means when the `ownerId` still Not known
-* Add a new Feature named `AttachmentModule` to be able to enable/disable the module for each tenant, 
-and if it is disabled for a tenant, let workers skip handling for that tenant.
-* Replace the FineUploader with Uppy https://uppy.io/examples/, configure upload using [ My Device, Link, OneDrive, Google Drive, ....]
-Remove Fine Controller and relay on the File Controller only.
+### 4. Add the Uploader to Your Form
+
+```cshtml
+<div class="mb-3">
+    <fine-uploader asp-for="@Model[i].ProductPhotoUuid"
+                   ownerId="@Model[i].AttachmentOwner"
+                   attachmentOwner="@ProductAttachmentOwner.ProductPhoto" />
+    <span asp-validation-for="@Model[i].ProductPhotoUuid" class="text-danger"></span>
+</div>
+```
+
+### 5. Register the Hangfire Queue
+
+Add `"attachments"` to the `Hangfire:Queues` array in `appsettings.json`:
+
+```json
+{
+  "Hangfire": {
+    "Queues": [ "default", "attachments" ]
+  }
+}
+```
+
+### 6. Review Module Settings
+
+Run the application and navigate to **Administration → Settings → Attachments Settings** to adjust the settings to your needs.
+
+## Configuration Reference
+
+| Setting / Action | Description |
+| --- | --- |
+| **AllowWatermark** | Applies a watermark to uploaded files. Available only when the attachment type includes image extensions. |
+| **Process Files** | Re-processes all existing files according to the current settings (compression, watermarking, etc.). |
+
+## Cloudflare Synchronization
+
+Use this to sync files of the `AttachmentType.Photo` type with Cloudflare.
+
+1. Navigate to **Administration → Settings → Cloudflare Settings** and enter your keys.
+2. An event handler uploads files to the CDN and removes them when the corresponding actions occur.
+3. `SyncCloudflareWorker` detects files that have not been synced and processes them as needed. This is particularly useful for files added before the Cloudflare settings were configured.
+
+## Roadmap and Improvements
+
+**High priority**
+
+- **Support attachments on create pages.** Handle uploads when the `ownerId` is not yet known.
+
+**Planned enhancements**
+
+- **Resolve open `//TODO:` comments** found throughout the codebase.
+- **Upload by URL.** Add an option to attach a file from a URL instead of uploading it.
+- **Increase the file size limit.** `SizeLimit` in `BaseAttachmentsSettingsDto` is currently restricted by `[Range(1, 30000000)]`. Raising it requires implementing batch (chunked) upload on both the front end and back end.
+- **Tenant-level feature toggle.** Introduce an `AttachmentModule` feature to enable or disable the module per tenant, and have background workers skip tenants where it is disabled.
+- **Replace FineUploader with [Uppy](https://uppy.io/examples/).** Support multiple sources (My Device, Link, OneDrive, Google Drive, and more), and remove the Fine controller so that only the File controller remains.

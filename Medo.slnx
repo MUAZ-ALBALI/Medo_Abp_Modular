@@ -81,6 +81,7 @@
         <File Path=".editorconfig" />
         <File Path=".gitattributes" />
         <File Path=".gitignore" />
+        <File Path="ABP-README.md" />
         <File Path="check-db-async.ps1" />
         <File Path="common.props" />
         <File Path="DeleteBinObjFolders.bat" />
