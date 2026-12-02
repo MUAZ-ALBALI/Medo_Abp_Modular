@@ -1,7 +1,8 @@
-using Riok.Mapperly.Abstractions;
-using Volo.Abp.Mapperly;
 using Medo.Authors;
 using Medo.Books;
+using Riok.Mapperly.Abstractions;
+using System.Globalization;
+using Volo.Abp.Mapperly;
 
 namespace Medo;
 
@@ -13,6 +14,27 @@ public partial class MedoBookToBookDtoMapper : MapperBase<Book, BookDto>
 
     [MapperIgnoreTarget(nameof(BookDto.AuthorName))]
     public override partial void Map(Book source, BookDto destination);
+
+    public override void AfterMap(Book source, BookDto destination)
+    {
+        destination.Name = source.GetTranslatedProp(nameof(Book.Name), CultureInfo.CurrentCulture.Name);
+    }
+}
+
+
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target)]
+public partial class BookTranslationMapper : MapperBase<BookTranslationDto, BookTranslation>
+{
+    public override partial BookTranslation Map(BookTranslationDto source);
+    public override partial void Map(BookTranslationDto source, BookTranslation destination);
+    public partial BookTranslationDto Map(BookTranslation source);
+}
+
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target)]
+public partial class CreateUpdateBookDtoMapper : MapperBase<Book, CreateUpdateBookDto>
+{
+    public override partial CreateUpdateBookDto Map(Book source);
+    public override partial void Map(Book source, CreateUpdateBookDto destination);
 }
 
 [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target)]

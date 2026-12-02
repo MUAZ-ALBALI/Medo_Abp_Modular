@@ -19,7 +19,7 @@ partial class MedoTenantDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261201163003_Initial";
+    public override string LastMigrationId => "20261202105103_addTranslationsToBook";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -3736,6 +3736,31 @@ partial class MedoTenantDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("AuthorId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+
+                b.OwnsMany("Medo.Books.BookTranslation", "Translations", b1 =>
+                    {
+                        b1.Property<Guid>("BookId");
+
+                        b1.Property<int>("__synthesizedOrdinal")
+                            .ValueGeneratedOnAdd();
+
+                        b1.Property<string>("Language");
+
+                        b1.Property<string>("Name");
+
+                        b1.HasKey("BookId", "__synthesizedOrdinal");
+
+                        b1.ToTable("App_Books");
+
+                        b1
+                            .ToJson("Translations")
+                            .HasColumnType("jsonb");
+
+                        b1.WithOwner()
+                            .HasForeignKey("BookId");
+                    });
+
+                b.Navigation("Translations");
             });
 
         modelBuilder.Entity("Volo.AIManagement.Workspaces.WorkspaceMcpServer", b =>

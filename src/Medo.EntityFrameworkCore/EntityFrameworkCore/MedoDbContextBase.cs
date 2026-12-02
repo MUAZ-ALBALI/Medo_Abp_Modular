@@ -87,6 +87,11 @@ public abstract class MedoDbContextBase<TDbContext> : AbpDbContext<TDbContext>
             b.ConfigureByConvention(); //auto configure for the base class props
             b.Property(x => x.Name).IsRequired().HasMaxLength(128);
             b.HasOne<Author>().WithMany().HasForeignKey(x => x.AuthorId).IsRequired();
+
+            b.ComplexCollection(x => x.Translations, p =>
+            {
+                p.ToJson();
+            });
         });
 
         /* Configure your own tables/entities inside here */

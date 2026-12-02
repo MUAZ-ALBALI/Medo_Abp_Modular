@@ -1,6 +1,7 @@
 ﻿using System;
 using Volo.Abp.Application.Dtos;
 namespace Medo.Books;
+
 public class BookDto : AuditedEntityDto<Guid>
 {
     public string Name { get; set; }

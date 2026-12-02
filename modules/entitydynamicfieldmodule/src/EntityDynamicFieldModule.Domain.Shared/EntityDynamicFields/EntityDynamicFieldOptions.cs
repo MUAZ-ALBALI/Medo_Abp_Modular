@@ -1,5 +1,6 @@
 ﻿using Core.EntityTypeDefinition;
 using JetBrains.Annotations;
+using Volo.Abp.MultiTenancy;
 
 namespace EntityDynamicFieldModule.EntityDynamicFields;
 
@@ -12,11 +13,11 @@ public class EntityDynamicFieldDefinition : EntityTypeDefinition
     public EntityDynamicFieldDefinition(
         [NotNull] string name,
         [CanBeNull] string localizationKey,
-        bool allowMultiTenancy,
+        MultiTenancySides multiTenancySides,
         int order) : base(name, localizationKey, order)
     {
-        AllowMultiTenancy = allowMultiTenancy;
+        MultiTenancySides = multiTenancySides;
     }
 
-    public bool AllowMultiTenancy { get; set; }
+    public MultiTenancySides MultiTenancySides { get; set; }
 }

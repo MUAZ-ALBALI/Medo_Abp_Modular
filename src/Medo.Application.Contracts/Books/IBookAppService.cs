@@ -1,6 +1,6 @@
-﻿using System;
+﻿using Medo.Shared;
+using System;
 using System.Threading.Tasks;
-using Medo.Shared;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Application.Services;
 using Volo.Abp.Content;
@@ -14,6 +14,8 @@ public interface IBookAppService :
         PagedAndSortedResultRequestDto, //Used for paging/sorting
         CreateUpdateBookDto> //Used to create/update a book
 {
+    Task<CreateUpdateBookDto> GetForEditAsync(Guid id);
+
     Task<IRemoteStreamContent> GetListAsExcelFileAsync(BookExcelDownloadDto input);
 
     Task<DownloadTokenResultDto> GetDownloadTokenAsync();

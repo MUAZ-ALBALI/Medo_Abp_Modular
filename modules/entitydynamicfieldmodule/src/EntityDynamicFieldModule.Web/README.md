@@ -14,7 +14,7 @@ then you can use it to add dynamic fields to your entities.
                 new EntityDynamicFieldDefinition(
                     name: {*** EntityDynamicField_EntityName value ***},
                     localizationKey: {*** EntityDynamicField_EntityLocalizationKey value ***},
-                    allowMultiTenancy: true/false based on the Entity inhirits IMultiTenant or not
+                    multiTenancySides: MultiTenancySides.Both/Host/Tenant  based on the Entity inhirits IMultiTenant or not
                     order: *1*
                     ));
         });

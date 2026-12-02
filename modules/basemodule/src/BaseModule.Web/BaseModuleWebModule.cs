@@ -103,6 +103,7 @@ public class BaseModuleWebModule : AbpModule
                 LeptonXThemeBundles.Styles.Global,
                 bundle =>
                 {
+                    bundle.AddFiles("https://cdn.jsdelivr.net/npm/intl-tel-input@25.15.0/build/css/intlTelInput.min.css");
                     bundle.AddFiles("/base-global-styles.css");
                 }
             );

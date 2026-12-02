@@ -22,15 +22,15 @@ public static class EntityDynamicFieldModuleDbContextModelCreatingExtensions
 
             b.HasIndex(x => x.EntityName);
 
-            b.OwnsMany(x => x.Translations, option =>
+            b.ComplexCollection(x => x.Translations, option =>
             {
                 option.ToJson();
             });
 
-            b.OwnsMany(x => x.DynamicFieldOptions, option =>
+            b.ComplexCollection(x => x.DynamicFieldOptions, option =>
             {
                 option.ToJson();
-                option.OwnsMany(x => x.Translations);
+                option.ComplexCollection(x => x.Translations);
             });
         });
     }

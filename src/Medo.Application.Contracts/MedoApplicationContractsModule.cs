@@ -1,6 +1,11 @@
 using AttachmentModule;
 using BaseModule;
+using BaseModule.Attachments;
 using EntityDynamicFieldModule;
+using EntityDynamicFieldModule.EntityDynamicFields;
+using Medo.DefaultAttachmentTypes;
+using Medo.EntityDynamicFields;
+using Medo.Permissions;
 using NotificationModule;
 using Volo.Abp.Account;
 using Volo.Abp.AuditLogging;
@@ -9,6 +14,7 @@ using Volo.Abp.Gdpr;
 using Volo.Abp.Identity;
 using Volo.Abp.LanguageManagement;
 using Volo.Abp.Modularity;
+using Volo.Abp.MultiTenancy;
 using Volo.Abp.OpenIddict;
 using Volo.Abp.PermissionManagement;
 using Volo.Abp.SettingManagement;
@@ -52,5 +58,49 @@ public class MedoApplicationContractsModule : AbpModule
     public override void PreConfigureServices(ServiceConfigurationContext context)
     {
         MedoDtoExtensions.Configure();
+    }
+
+    public override void ConfigureServices(ServiceConfigurationContext context)
+    {
+        Configure<EntityDynamicFieldOptions>(options =>
+        {
+            options.AddOrUpdateDefinition(
+                new EntityDynamicFieldDefinition(
+                    name: DefaultEntityDynamicField.Book,
+                    localizationKey: DefaultEntityDynamicField.Book,
+                    multiTenancySides: MultiTenancySides.Both,
+                    order: 1
+                ));
+        });
+
+        Configure<AttachmentOptions>(options =>
+        {
+            options.AddOrUpdateDefinition(
+                new AttachmentTypeDefinition(
+                    name: DefaultAttachmentType.BookImage,
+                    localizationKey: "AttachmentOwner." + DefaultAttachmentType.BookImage,
+                    order: 4,
+                    storeOnHost: false,
+                    acceptFiles: "",
+                    allowedExtensions: ".png,.jpg,.jpeg",
+                    itemLimit: 1,
+                    sizeLimit: 1024000,
+                    getPolicies:
+                    [
+                        MedoPermissions.Books.Default,
+                    ],
+                    createPolicies:
+                    [
+                        MedoPermissions.Books.Create,
+                    ],
+                    updatePolicies:
+                    [
+                        MedoPermissions.Books.Edit,
+                    ],
+                    deletePolicies:
+                    [
+                        MedoPermissions.Books.Delete,
+                    ]));
+        });
     }
 }

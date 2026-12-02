@@ -33,7 +33,9 @@ public class EntityDynamicFieldsSettingsAppService : EntityDynamicFieldModuleApp
     {
         var result = new List<EntityDynamicFieldSettingsDto>();
 
-        foreach (var definition in _options.GetDefinitions().Where(x => x.AllowMultiTenancy == CurrentTenant.IsAvailable))
+        foreach (var definition in _options.GetDefinitions()
+            .WhereIf(CurrentTenant.IsAvailable, x => x.MultiTenancySides != MultiTenancySides.Host)
+            .WhereIf(!CurrentTenant.IsAvailable, x => x.MultiTenancySides != MultiTenancySides.Tenant))
         {
             var isEnabled = await SettingProvider.IsTrueAsync(name: string.Format(EntityDynamicFieldModuleSettings.Setting.IsEnabled, definition.Name));
             var allowedFieldsCount = await SettingProvider.GetAsync<int>(name: string.Format(EntityDynamicFieldModuleSettings.Setting.AllowedFieldsCount, definition.Name));
@@ -58,7 +60,9 @@ public class EntityDynamicFieldsSettingsAppService : EntityDynamicFieldModuleApp
 
     public async Task UpdateAsync(List<EntityDynamicFieldSettingsDto> input)
     {
-        foreach (var definition in _options.GetDefinitions().Where(x => x.AllowMultiTenancy == CurrentTenant.IsAvailable))
+        foreach (var definition in _options.GetDefinitions()
+            .WhereIf(CurrentTenant.IsAvailable, x => x.MultiTenancySides != MultiTenancySides.Host)
+            .WhereIf(!CurrentTenant.IsAvailable, x => x.MultiTenancySides != MultiTenancySides.Tenant))
         {
             var item = input.FirstOrDefault(x => x.EntityName == definition.Name);
             if (item is null)
@@ -77,7 +81,9 @@ public class EntityDynamicFieldsSettingsAppService : EntityDynamicFieldModuleApp
     {
         var result = new List<EntityDynamicFieldSettingsDto>();
 
-        foreach (var definition in _options.GetDefinitions().Where(x => x.AllowMultiTenancy == CurrentTenant.IsAvailable))
+        foreach (var definition in _options.GetDefinitions()
+            .WhereIf(CurrentTenant.IsAvailable, x => x.MultiTenancySides != MultiTenancySides.Host)
+            .WhereIf(!CurrentTenant.IsAvailable, x => x.MultiTenancySides != MultiTenancySides.Tenant))
         {
             var isEnabled = await SettingProvider.IsTrueAsync(name: string.Format(EntityDynamicFieldModuleSettings.Setting.IsEnabled, definition.Name));
             var allowedFieldsCount = await SettingProvider.GetAsync<int>(name: string.Format(EntityDynamicFieldModuleSettings.Setting.AllowedFieldsCount, definition.Name));

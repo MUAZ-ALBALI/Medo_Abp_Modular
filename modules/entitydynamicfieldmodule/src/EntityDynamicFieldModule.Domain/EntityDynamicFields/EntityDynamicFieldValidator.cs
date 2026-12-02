@@ -53,8 +53,9 @@ public class EntityDynamicFieldValidator : IEntityDynamicFieldValidator, ITransi
             .Any(x => !dynamicFields.DynamicFieldValues.Select(x => x.Key).Contains(x)))
         {
             throw new BusinessException(EntityDynamicFieldModuleErrorCodes.MissingDynamicFieldType)
-                .WithData("item", metadataList.Select(m => m.Name)
-                                    .Where(m => !dynamicFields.DynamicFieldValues.Select(x => x.Key).Contains(m))
+                .WithData("item", metadataList
+                                    .Where(m => !dynamicFields.DynamicFieldValues.Select(x => x.Key).Contains(m.Code))
+                                    .Select(m => m.Name)
                                     .JoinAsString(", "));
         }
 

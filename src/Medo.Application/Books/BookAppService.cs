@@ -1,21 +1,25 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.Extensions.Caching.Distributed;
-using MiniExcelLibs;
+﻿using Core.MultiLingual;
+using EntityDynamicFieldModule.EntityDynamicFields;
 using Medo.Authors;
 using Medo.Permissions;
 using Medo.Shared;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Caching.Distributed;
+using MiniExcelLibs;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Threading.Tasks;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Application.Services;
 using Volo.Abp.Authorization;
 using Volo.Abp.Caching;
 using Volo.Abp.Content;
+using Volo.Abp.Data;
 using Volo.Abp.Domain.Repositories;
-using System.Linq.Dynamic.Core;
+using Volo.Abp.Localization;
 
 namespace Medo.Books;
 
@@ -25,15 +29,21 @@ public class BookAppService : ApplicationService, IBookAppService
     private readonly IRepository<Book, Guid> _repository;
     private readonly IRepository<Author, Guid> _authorRepository;
     private readonly IDistributedCache<BookExcelDownloadTokenCacheItem, string> _excelDownloadTokenCache;
+    private readonly ILanguageProvider _languageProvider;
+    private readonly IEntityDynamicFieldValidator _entityDynamicFieldValidator;
 
     public BookAppService(
         IRepository<Book, Guid> repository,
         IRepository<Author, Guid> authorRepository,
-        IDistributedCache<BookExcelDownloadTokenCacheItem, string> excelDownloadTokenCache)
+        IDistributedCache<BookExcelDownloadTokenCacheItem, string> excelDownloadTokenCache,
+        ILanguageProvider languageProvider,
+        IEntityDynamicFieldValidator entityDynamicFieldValidator)
     {
         _repository = repository;
         _authorRepository = authorRepository;
         _excelDownloadTokenCache = excelDownloadTokenCache;
+        _languageProvider = languageProvider;
+        _entityDynamicFieldValidator = entityDynamicFieldValidator;
     }
 
     public async Task<BookDto> GetAsync(Guid id)
@@ -80,8 +90,32 @@ public class BookAppService : ApplicationService, IBookAppService
     public async Task<BookDto> CreateAsync(CreateUpdateBookDto input)
     {
         var book = ObjectMapper.Map<CreateUpdateBookDto, Book>(input);
+
+        //Validate Values of DynamicFieldValues then Set the Values
+        await _entityDynamicFieldValidator.ValidateValuesAsync(input);
+        book.SetProperty(EntityDynamicFieldConsts.DynamicFieldValues_PropName, input.DynamicFieldValues);
+
         await _repository.InsertAsync(book);
         return ObjectMapper.Map<Book, BookDto>(book);
+    }
+
+    public async Task<CreateUpdateBookDto> GetForEditAsync(Guid id)
+    {
+        var entity = await _repository.GetAsync(id);
+
+        var result = ObjectMapper.Map<Book, CreateUpdateBookDto>(entity);
+
+        //set DynamicFieldValues
+        result.DynamicFieldValues = DynamicFieldValue.GetDynamicFieldValueProperty(entity, []);
+
+        var languages = await _languageProvider.GetLanguagesWithoutDefaultAsync(SettingProvider);
+        languages.ForEach(language =>
+        {
+            if (!result.Translations.Any(x => x.Language == language.CultureName))
+                result.Translations.Add(new() { Language = language.CultureName });
+        });
+
+        return result;
     }
 
     [Authorize(MedoPermissions.Books.Edit)]
@@ -89,6 +123,11 @@ public class BookAppService : ApplicationService, IBookAppService
     {
         var book = await _repository.GetAsync(id);
         ObjectMapper.Map(input, book);
+
+        //Validate Values of DynamicFieldValues then Set the Values
+        await _entityDynamicFieldValidator.ValidateValuesAsync(input);
+        book.SetProperty(EntityDynamicFieldConsts.DynamicFieldValues_PropName, input.DynamicFieldValues);
+
         await _repository.UpdateAsync(book);
         return ObjectMapper.Map<Book, BookDto>(book);
     }

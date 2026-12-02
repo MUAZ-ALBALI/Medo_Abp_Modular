@@ -1,5 +1,21 @@
-﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+﻿@using Microsoft.AspNetCore.Authorization;
+@using Microsoft.AspNetCore.Mvc.Localization;
+@using Microsoft.Extensions.Localization;
+@using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Modal;
+@using Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared.Pages.Shared.Components.AbpPageSearchBox
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout;
+@using Volo.Abp.MultiTenancy;
+@using Volo.Abp.Users;
+@using Medo.Localization;
+@using Medo.Web.Menus;
+@using Medo.Permissions;
+@using BaseModule.Helpers;
+
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @addTagHelper *, Volo.Abp.AspNetCore.Mvc.UI
 @addTagHelper *, Volo.Abp.AspNetCore.Mvc.UI.Bootstrap
 @addTagHelper *, Volo.Abp.AspNetCore.Mvc.UI.Bundling
 @addTagHelper *, Owl.reCAPTCHA
+@addTagHelper *, BaseModule.Web
+
+@inherits Medo.Web.Pages.MedoPageBase
