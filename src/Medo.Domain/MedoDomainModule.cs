@@ -67,7 +67,7 @@ namespace Medo;
     typeof(AIManagementQdrantVectorStoreModule),
     typeof(BlobStoringDatabaseDomainModule),
     typeof(AbpBlobStoringFileSystemModule),
-    //Custom Added
+    //Custom For Medo
     typeof(AbpEventBusRabbitMqModule),
     typeof(NotificationModuleDomainModule),
     typeof(EntityDynamicFieldModuleDomainModule),
@@ -107,7 +107,7 @@ public class MedoDomainModule : AbpModule
             });
         });
 
-        //Custom Added
+        //Custom For Medo
         Configure<AbpBlobStoringOptions>(options =>
         {
             options.Containers.ConfigureDefault(container =>
@@ -128,7 +128,7 @@ public class MedoDomainModule : AbpModule
             });
         });
 
-        //Custom Added
+        //Custom For Medo
         //#if DEBUG
         //  context.Services.Replace(ServiceDescriptor.Singleton<IEmailSender, NullEmailSender>());
         //#endif

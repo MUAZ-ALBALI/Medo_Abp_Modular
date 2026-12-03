@@ -30,7 +30,7 @@ public abstract class MedoDbContextFactoryBase<TDbContext> : IDesignTimeDbContex
 
         var builder = new DbContextOptionsBuilder<TDbContext>()
             .UseNpgsql(configuration.GetConnectionString(ConnectionStringName), o =>
-                //Custom Added
+                //Custom For Medo
                 o.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery));
 
         return CreateDbContext(builder.Options);

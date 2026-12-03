@@ -42,7 +42,7 @@ namespace Medo;
     typeof(AbpGdprDomainSharedModule),
     typeof(CmsKitProDomainSharedModule),
     typeof(BlobStoringDatabaseDomainSharedModule),
-    //Custom Added
+    //Custom For Medo
     typeof(NotificationModuleDomainSharedModule),
     typeof(EntityDynamicFieldModuleDomainSharedModule),
     typeof(BaseModuleDomainSharedModule),

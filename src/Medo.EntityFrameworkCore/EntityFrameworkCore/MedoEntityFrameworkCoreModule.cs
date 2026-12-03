@@ -49,7 +49,7 @@ namespace Medo.EntityFrameworkCore;
     typeof(CmsKitProEntityFrameworkCoreModule),
     typeof(AIManagementEntityFrameworkCoreModule),
     typeof(BlobStoringDatabaseEntityFrameworkCoreModule),
-    //Custom Added
+    //Custom For Medo
     typeof(NotificationModuleEntityFrameworkCoreModule),
     typeof(EntityDynamicFieldModuleEntityFrameworkCoreModule),
     typeof(BaseModuleEntityFrameworkCoreModule),
@@ -81,7 +81,7 @@ public class MedoEntityFrameworkCoreModule : AbpModule
             options.AddDefaultRepositories(includeAllEntities: true);
         });
 
-        //Custom Added
+        //Custom For Medo
         context.Services.AddAbpDbContext<AuditLogging.AbpAuditLoggingDbContext>();
 
         if (AbpStudioAnalyzeHelper.IsInAnalyzeMode)
@@ -93,12 +93,12 @@ public class MedoEntityFrameworkCoreModule : AbpModule
         {
             /* The main point to change your DBMS.
             * See also MedoDbContextFactoryBase for EF Core tooling. */
-            //Custom Added
+            //Custom For Medo
             options.UseNpgsql(o =>
                 o.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery));
         });
 
-        //Custom Added
+        //Custom For Medo
         Configure<AbpDistributedEventBusOptions>(options =>
         {
             options.Outboxes.Configure(config =>

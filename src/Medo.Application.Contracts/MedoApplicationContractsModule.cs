@@ -47,7 +47,7 @@ namespace Medo;
     typeof(AIManagementApplicationContractsModule),
     typeof(AIManagementClientApplicationContractsModule),
     typeof(AbpPermissionManagementApplicationContractsModule),
-    //Custom Added
+    //Custom For Medo
     typeof(NotificationModuleApplicationContractsModule),
     typeof(EntityDynamicFieldModuleApplicationContractsModule),
     typeof(BaseModuleApplicationContractsModule),

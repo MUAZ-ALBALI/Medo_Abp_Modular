@@ -35,7 +35,7 @@ public class EntityFrameworkCoreMedoDbSchemaMigrator
             .Database
             .MigrateAsync();
 
-        //Custom Added
+        //Custom For Medo
         await _serviceProvider
             .GetRequiredService<AbpAuditLoggingDbContext>()
             .Database

@@ -18,7 +18,7 @@ namespace Medo;
     typeof(AbpTestBaseModule),
     typeof(AbpAuthorizationModule),
     typeof(AbpBackgroundJobsAbstractionsModule),
-    //Custom Added
+    //Custom For Medo
     typeof(NotificationModuleTestBaseModule),
     typeof(EntityDynamicFieldModuleTestBaseModule),
     typeof(BaseModuleTestBaseModule),

@@ -7,7 +7,7 @@ using Volo.Abp.EntityFrameworkCore;
 
 namespace Medo.EntityFrameworkCore.AuditLogging;
 
-//Custom Added
+//Custom For Medo
 
 [ReplaceDbContext(typeof(IAuditLoggingDbContext))]
 [ConnectionStringName(AbpAuditLoggingDbProperties.ConnectionStringName)]

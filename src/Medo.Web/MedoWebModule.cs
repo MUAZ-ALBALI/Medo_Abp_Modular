@@ -114,7 +114,7 @@ namespace Medo.Web;
     typeof(AbpFeatureManagementWebModule),
     typeof(AbpSwashbuckleModule),
     typeof(AbpAspNetCoreSerilogModule),
-    //Custom Added
+    //Custom For Medo
     typeof(NotificationModuleWebModule),
     typeof(EntityDynamicFieldModuleWebModule),
     typeof(BaseModuleWebModule),
@@ -216,9 +216,9 @@ public class MedoWebModule : AbpModule
         ConfigureSwaggerServices(context.Services);
         ConfigureTheme();
 
-        //Custom Added
+        //Custom For Medo
         ConfigureMiniProfiler(context, configuration);
-        //Custom Added
+        //Custom For Medo
         ConfigureBackgroundJobs();
 
         Configure<PermissionManagementOptions>(options =>
@@ -239,7 +239,7 @@ public class MedoWebModule : AbpModule
 
     private void ConfigureBackgroundJobs()
     {
-        //Custom Added
+        //Custom For Medo
         Configure<AbpBackgroundWorkerOptions>(option =>
         {
             option.IsEnabled = true;
@@ -415,7 +415,7 @@ public class MedoWebModule : AbpModule
         {
             options.ConventionalControllers.Create(typeof(MedoApplicationModule).Assembly);
 
-            //Custom Added
+            //Custom For Medo
             options.ConventionalControllers.Create(typeof(BaseModuleApplicationModule).Assembly);
             options.ConventionalControllers.Create(typeof(AttachmentModuleApplicationModule).Assembly);
             options.ConventionalControllers.Create(typeof(NotificationModuleApplicationModule).Assembly);
@@ -523,7 +523,7 @@ public class MedoWebModule : AbpModule
             return new RedisDistributedSynchronizationProvider(connection.GetDatabase());
         });
 
-        //Custom Added
+        //Custom For Medo
         Configure<AbpDistributedLockOptions>(options =>
         {
             options.KeyPrefix = "Medo:";
@@ -558,7 +558,7 @@ public class MedoWebModule : AbpModule
             app.UseHsts();
         }
 
-        //Custom Added
+        //Custom For Medo
         app.UseMiniProfiler();
 
         app.UseAbpCookieConsent();
@@ -586,7 +586,7 @@ public class MedoWebModule : AbpModule
         app.UseAuditing();
         app.UseAbpSerilogEnrichers();
 
-        //Custom Added
+        //Custom For Medo
         app.UseAbpHangfireDashboard("/hangfire", option =>
         {
             option.AsyncAuthorization = [new AbpHangfireAuthorizationFilter(requiredPermissionName: MedoPermissions.Hangfire)];

@@ -44,7 +44,7 @@ namespace Medo;
    typeof(AIManagementClientHttpApiModule),
    typeof(AbpAccountPublicHttpApiModule),
    typeof(AbpFeatureManagementHttpApiModule),
-   //Custom Added
+   //Custom For Medo
    typeof(NotificationModuleHttpApiModule),
    typeof(EntityDynamicFieldModuleHttpApiModule),
    typeof(BaseModuleHttpApiModule),

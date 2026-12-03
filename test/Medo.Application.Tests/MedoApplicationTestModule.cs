@@ -9,7 +9,7 @@ namespace Medo;
 [DependsOn(
     typeof(MedoApplicationModule),
     typeof(MedoDomainTestModule),
-    //Custom Added
+    //Custom For Medo
     typeof(NotificationModuleApplicationTestModule),
     typeof(EntityDynamicFieldModuleApplicationTestModule),
     typeof(BaseModuleApplicationTestModule),

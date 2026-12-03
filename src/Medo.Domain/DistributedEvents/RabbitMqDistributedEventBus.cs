@@ -16,7 +16,7 @@ using Volo.Abp.Uow;
 
 namespace Medo.DistributedEvents;
 
-//Custom Added
+//Custom For Medo
 [Dependency(ReplaceServices = true)]
 [ExposeServices(typeof(IDistributedEventBus), typeof(CustomRabbitMqDistributedEventBus), typeof(IRabbitMqDistributedEventBus))]
 public class CustomRabbitMqDistributedEventBus : Volo.Abp.EventBus.RabbitMq.RabbitMqDistributedEventBus, ISingletonDependency

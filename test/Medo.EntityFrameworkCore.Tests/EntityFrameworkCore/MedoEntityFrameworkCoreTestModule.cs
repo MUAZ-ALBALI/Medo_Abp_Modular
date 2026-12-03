@@ -20,7 +20,7 @@ namespace Medo.EntityFrameworkCore;
     typeof(MedoApplicationTestModule),
     typeof(MedoEntityFrameworkCoreModule),
     typeof(AbpEntityFrameworkCoreSqliteModule),
-    //Custom Added
+    //Custom For Medo
     typeof(NotificationModuleEntityFrameworkCoreTestModule),
     typeof(EntityDynamicFieldModuleEntityFrameworkCoreTestModule),
     typeof(BaseModuleEntityFrameworkCoreTestModule),

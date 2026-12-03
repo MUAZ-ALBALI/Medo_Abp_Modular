@@ -47,7 +47,7 @@ public abstract class MedoDbContextBase<TDbContext> : AbpDbContext<TDbContext>
         builder.ConfigurePermissionManagement();
         builder.ConfigureSettingManagement();
         builder.ConfigureBackgroundJobs();
-        //Custom Added
+        //Custom For Medo
         //builder.ConfigureAuditLogging();
         builder.ConfigureIdentityPro();
         builder.ConfigureOpenIddictPro();
@@ -63,7 +63,7 @@ public abstract class MedoDbContextBase<TDbContext> : AbpDbContext<TDbContext>
         builder.ConfigureCmsKitPro();
         builder.ConfigureAIManagement();
 
-        //Custom Added
+        //Custom For Medo
         #region Custom Added
         builder.ConfigureBaseModule();
         builder.ConfigureAttachmentModule();

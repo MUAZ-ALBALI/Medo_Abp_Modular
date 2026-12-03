@@ -7,7 +7,7 @@ namespace Medo.EntityFrameworkCore;
 
 [ConnectionStringName("Default")]
 public class MedoDbContext : MedoDbContextBase<MedoDbContext>
-    //Custom Added
+    //Custom For Medo
     , IHasEventOutbox
     , IHasEventInbox
 {
@@ -16,7 +16,7 @@ public class MedoDbContext : MedoDbContextBase<MedoDbContext>
     {
     }
 
-    //Custom Added
+    //Custom For Medo
     public DbSet<OutgoingEventRecord> OutgoingEvents { get; set; }
     public DbSet<IncomingEventRecord> IncomingEvents { get; set; }
 
@@ -27,7 +27,7 @@ public class MedoDbContext : MedoDbContextBase<MedoDbContext>
 
         base.OnModelCreating(builder);
 
-        //Custom Added
+        //Custom For Medo
         builder.ConfigureEventOutbox();
         builder.ConfigureEventInbox();
     }

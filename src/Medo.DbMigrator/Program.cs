@@ -22,7 +22,7 @@ class Program
                 .MinimumLevel.Override("Medo", LogEventLevel.Information)
 #endif
                 .Enrich.FromLogContext()
-            //Custom Added
+            //Custom For Medo
 #if DEBUG
             .WriteTo.Async(c => c.File($"Logs/logs-migrator-.log", rollingInterval: RollingInterval.Day, retainedFileTimeLimit: TimeSpan.FromDays(10)))
 #else

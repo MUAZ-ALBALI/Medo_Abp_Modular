@@ -42,7 +42,7 @@ namespace Medo;
     typeof(AIManagementApplicationModule),
     typeof(AIManagementClientApplicationModule),
     typeof(AbpSettingManagementApplicationModule),
-    //Custom Added
+    //Custom For Medo
     typeof(NotificationModuleApplicationModule),
     typeof(EntityDynamicFieldModuleApplicationModule),
     typeof(BaseModuleApplicationModule),

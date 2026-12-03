@@ -7,7 +7,7 @@ using Volo.Abp.AspNetCore.Mvc;
 
 namespace Medo.Web.Controllers;
 
-//Custom Added
+//Custom For Medo
 
 [Route("/mini-profiler")]
 public class MiniProfilerController : AbpControllerBase

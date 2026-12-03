@@ -8,7 +8,7 @@ using Volo.Abp.EntityFrameworkCore;
 
 namespace Medo.EntityFrameworkCore.AuditLogging;
 
-//Custom Added
+//Custom For Medo
 
 /* This class is needed for EF Core console commands
  * (like Add-Migration and Update-Database commands) */

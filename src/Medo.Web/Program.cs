@@ -13,7 +13,7 @@ public class Program
     {
         Log.Logger = new LoggerConfiguration()
 
-            //Custom Added
+            //Custom For Medo
 #if DEBUG
             .WriteTo.Async(c => c.File($"Logs/logs-web-.log", rollingInterval: RollingInterval.Day, retainedFileTimeLimit: TimeSpan.FromDays(10)))
 #else

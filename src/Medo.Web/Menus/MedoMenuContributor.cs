@@ -107,7 +107,7 @@ public class MedoMenuContributor : IMenuContributor
             )
         );
 
-        //Custom Added
+        //Custom For Medo
         #region Custom Added
 
         administration.AddItem(new ApplicationMenuItem(MedoMenus.HealthChecks, l["Menu:HealthChecks"],
