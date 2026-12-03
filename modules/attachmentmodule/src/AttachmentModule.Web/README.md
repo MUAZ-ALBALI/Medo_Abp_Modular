@@ -6,17 +6,59 @@ A reusable module for uploading, validating, processing, and storing file attach
 
 - [Prerequisites](#prerequisites)
 - [Installation and Setup](#installation-and-setup)
+  - [1. Add module references](#add-module-references)
+  - [2. Register Attachment Types](#register-attachment-types)
+  - [3. Enable the Tag Helper](#enable-the-tag-helper)
+  - [4. Configure Blob Storage](#configure-blob-storage)
+  - [5. Add the Uploader to Your Form](#add-the-uploader-to-your-form)
+  - [6. Register the Hangfire Queue](#register-the-hangfire-queue)
+  - [7. Review Module Settings](#review-module-settings)
 - [Configuration Reference](#configuration-reference)
 - [Cloudflare Synchronization](#cloudflare-synchronization)
 - [Roadmap and Improvements](#roadmap-and-improvements)
 
 ## Prerequisites
 
-Add the `AttachmentModule` to your solution and ensure that each of your modules declares a dependency on it.
+Add the `AttachmentModule` to your solution.
 
 ## Installation and Setup
 
-### 1. Register Attachment Types
+### 1. Add Module References
+
+Each layer of your project must reference the matching layer of the `AttachmentModule` and declare the dependency on it. Add a `ProjectReference` in the `.csproj` file and a `[DependsOn]` attribute on the module class of each layer:
+
+| Your project | Reference | `[DependsOn]` |
+|---|---|---|
+| `Domain` | `AttachmentModule.Domain` | `typeof(AttachmentDomainModule)` |
+| `Application` | `AttachmentModule.Application` | `typeof(AttachmentApplicationModule)` |
+| `Web` | `AttachmentModule.Web` | `typeof(AttachmentWebModule)` |
+| `other layers` | `AttachmentModule.*` | `typeof(Attachment*Module)` |
+
+Only add the layers your project actually uses. Domain references Domain, Application references Application, and so on. Never reference a different layer.
+
+**1. Add the `ProjectReference`** (example for the `Domain` project):
+
+```xml
+<ItemGroup>
+    <ProjectReference Include="../../modules/attachmentmodule/src/AttachmentModule.Domain/AttachmentModule.Domain.csproj" />
+</ItemGroup>
+```
+
+**2. Add `[DependsOn]` to the module class** (example for the `Domain` project):
+
+```csharp
+[DependsOn(
+    typeof(AttachmentModuleDomainModule)
+    // ...your other module dependencies
+)]
+public class MyProjectDomainModule : AbpModule
+{
+}
+```
+
+> **Note:** Adjust the paths and module class names to match your solution structure. Keep your existing `[DependsOn]` entries and only append the new one.
+
+### 2. Register Attachment Types
 
 In your `Application.Contracts` module, register each attachment type in the `ConfigureServices` method:
 
@@ -48,7 +90,7 @@ Configure<AttachmentOptions>(options =>
 });
 ```
 
-### 2. Enable the Tag Helper
+### 3. Enable the Tag Helper
 
 Add the following line to `_ViewImports.cshtml` so the `<fine-uploader>` tag helper is available in your views:
 
@@ -56,7 +98,7 @@ Add the following line to `_ViewImports.cshtml` so the `<fine-uploader>` tag hel
 @addTagHelper *, BaseModule.Web
 ```
 
-### 3. Configure Blob Storage
+### 4. Configure Blob Storage
 
 In the `ConfigureServices` method of your `Domain` project, configure `AbpBlobStoringOptions`:
 
@@ -83,7 +125,7 @@ Configure<AbpBlobStoringOptions>(options =>
 });
 ```
 
-### 4. Add the Uploader to Your Form
+### 5. Add the Uploader to Your Form
 
 ```cshtml
 <div class="mb-3">
@@ -94,7 +136,7 @@ Configure<AbpBlobStoringOptions>(options =>
 </div>
 ```
 
-### 5. Register the Hangfire Queue
+### 6. Register the Hangfire Queue
 
 Add `"attachments"` to the `Hangfire:Queues` array in `appsettings.json`:
 
@@ -106,7 +148,7 @@ Add `"attachments"` to the `Hangfire:Queues` array in `appsettings.json`:
 }
 ```
 
-### 6. Review Module Settings
+### 7. Review Module Settings
 
 Run the application and navigate to **Administration → Settings → Attachments Settings** to adjust the settings to your needs.
 

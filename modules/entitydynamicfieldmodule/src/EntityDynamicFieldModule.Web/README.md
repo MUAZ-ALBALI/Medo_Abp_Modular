@@ -6,12 +6,13 @@ The `EntityDynamicFieldModule` lets you add configurable dynamic fields to any e
 
 - [Prerequisites](#prerequisites)
 - [Integration Guide](#integration-guide)
-  - [1. Implement `IHasDynamicFields` on your DTO](#implement-ihasdynamicfields-on-your-dto)
-  - [2. Register the entity definition](#register-the-entity-definition)
-  - [3. Enable the entity in Settings](#enable-the-entity-in-settings)
-  - [4. Render the form on the Create/Edit page](#render-the-form-on-the-createedit-page)
-  - [5. Validate and persist values in your application service](#validate-and-persist-values-in-your-application-service)
-  - [6. Load values when editing](#load-values-when-editing)
+  - [1. Add module references](#add-module-references)
+  - [2. Implement `IHasDynamicFields` on your DTO](#implement-ihasdynamicfields-on-your-dto)
+  - [3. Register the entity definition](#register-the-entity-definition)
+  - [4. Enable the entity in Settings](#enable-the-entity-in-settings)
+  - [5. Render the form on the Create/Edit page](#render-the-form-on-the-createedit-page)
+  - [6. Validate and persist values in your application service](#validate-and-persist-values-in-your-application-service)
+  - [7. Load values when editing](#load-values-when-editing)
 - [Configuring Fields](#configuring-fields)
 - [Supported Field Types](#supported-field-types)
 - [Roadmap and Contribution Ideas](#roadmap-and-contribution-ideas)
@@ -19,13 +20,47 @@ The `EntityDynamicFieldModule` lets you add configurable dynamic fields to any e
 ## Prerequisites
 
 - Add `EntityDynamicFieldModule` to your solution.
-- Add the module as a dependency of the modules that use it.
 
 ## Integration Guide
 
 Follow these steps to enable dynamic fields on an entity's Create/Update pages.
 
-### 1. Implement `IHasDynamicFields` on your DTO
+### 1. Add module references
+
+Each layer of your project must reference the matching layer of the `EntityDynamicFieldModule` and declare the dependency on it. Add a `ProjectReference` in the `.csproj` file and a `[DependsOn]` attribute on the module class of each layer:
+
+| Your project | Reference | `[DependsOn]` |
+|---|---|---|
+| `Domain` | `EntityDynamicFieldModule.Domain` | `typeof(EntityDynamicFieldDomainModule)` |
+| `Application` | `EntityDynamicFieldModule.Application` | `typeof(EntityDynamicFieldApplicationModule)` |
+| `Web` | `EntityDynamicFieldModule.Web` | `typeof(EntityDynamicFieldWebModule)` |
+| `other layers` | `EntityDynamicFieldModule.*` | `typeof(EntityDynamicField*Module)` |
+
+Only add the layers your project actually uses. Domain references Domain, Application references Application, and so on. Never reference a different layer.
+
+**1. Add the `ProjectReference`** (example for the `Domain` project):
+
+```xml
+<ItemGroup>
+    <ProjectReference Include="../../modules/entitydynamicfieldmodule/src/EntityDynamicFieldModule.Domain/EntityDynamicFieldModule.Domain.csproj" />
+</ItemGroup>
+```
+
+**2. Add `[DependsOn]` to the module class** (example for the `Domain` project):
+
+```csharp
+[DependsOn(
+    typeof(EntityDynamicFieldModuleDomainModule)
+    // ...your other module dependencies
+)]
+public class MyProjectApplicationModule : AbpModule
+{
+}
+```
+
+> **Note:** Adjust the paths and module class names to match your solution structure. Keep your existing `[DependsOn]` entries and only append the new one.
+
+### 2. Implement `IHasDynamicFields` on your DTO
 
 ```csharp
 public class YourEntityDto : IHasDynamicFields
@@ -39,7 +74,7 @@ The interface automatically adds the following properties to your DTO:
 - `EntityDynamicField_EntityName`
 - `EntityDynamicField_EntityLocalizationKey`
 
-### 2. Register the entity definition
+### 3. Register the entity definition
 
 In the `ConfigureServices` method of your `Application.Contracts` module, register the entity using the values of the two properties above:
 
@@ -58,11 +93,11 @@ Configure<EntityDynamicFieldOptions>(options =>
 
 > Choose `multiTenancySides` according to whether the entity implements `IMultiTenant`.
 
-### 3. Enable the entity in Settings
+### 4. Enable the entity in Settings
 
 Go to **Administration → Settings → Entity Dynamic Fields Settings** and enable the entity.
 
-### 4. Render the form on the Create/Edit page
+### 5. Render the form on the Create/Edit page
 
 Add the following view component to your Razor page:
 
@@ -77,7 +112,7 @@ Add the following view component to your Razor page:
     }))
 ```
 
-### 5. Validate and persist values in your application service
+### 6. Validate and persist values in your application service
 
 In `CreateAsync` and `UpdateAsync`, validate the input and store the values on the entity:
 
@@ -86,7 +121,7 @@ await _entityDynamicFieldValidator.ValidateValuesAsync(input);
 {yourEntity}.SetProperty(EntityDynamicFieldConsts.DynamicFieldValues_PropName, input.DynamicFieldValues);
 ```
 
-### 6. Load values when editing
+### 7. Load values when editing
 
 In the method that retrieves the entity for editing, populate the DTO:
 
