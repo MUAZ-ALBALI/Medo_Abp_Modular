@@ -4,6 +4,7 @@ A reusable module for uploading, validating, processing, and storing file attach
 
 ## Table of Contents
 
+- [Overview](#overview)
 - [Prerequisites](#prerequisites)
 - [Installation and Setup](#installation-and-setup)
   - [1. Add module references](#add-module-references)
@@ -16,6 +17,14 @@ A reusable module for uploading, validating, processing, and storing file attach
 - [Configuration Reference](#configuration-reference)
 - [Cloudflare Synchronization](#cloudflare-synchronization)
 - [Roadmap and Improvements](#roadmap-and-improvements)
+
+## Overview 
+
+![Attachment Uploader](attachment-watermark.png)
+> 💡 **Above image shows the uploaded image that applied watermark at the Top-Left side as configured in the settings**
+
+- Attachment settings
+![Attachment settings](attachment-settings.png)
 
 ## Prerequisites
 

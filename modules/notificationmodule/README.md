@@ -26,6 +26,21 @@ The `NotificationModule` provides a unified way to send notifications through mu
 
 **Prerequisite:** The `NotificationModule` has been added to your solution.
 
+- Notification bill
+![Notification Bill](notification-bill.png)
+
+- Notification settings
+![Notification settings](notification-settings.png)
+
+- Notification Cloudflare CDN settings
+![Notification Cloudflare settings](notification-cloudflare-settings.png)
+
+- Notification Sms settings
+![Notification Sms settings](notification-sms-settings.png)
+
+- Notification Firebase settings
+![Notification Firebase settings](notification-firebase-settings.png)
+
 ---
 
 ## 2. Installation

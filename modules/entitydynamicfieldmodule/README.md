@@ -4,6 +4,7 @@ The `EntityDynamicFieldModule` lets you add configurable dynamic fields to any e
 
 ## Table of Contents
 
+- [Overview](#overview)
 - [Prerequisites](#prerequisites)
 - [Integration Guide](#integration-guide)
   - [1. Add module references](#add-module-references)
@@ -16,6 +17,17 @@ The `EntityDynamicFieldModule` lets you add configurable dynamic fields to any e
 - [Configuring Fields](#configuring-fields)
 - [Supported Field Types](#supported-field-types)
 - [Roadmap and Contribution Ideas](#roadmap-and-contribution-ideas)
+
+## Overview 
+
+- Entity Dynamic Field list and build-in field types
+![Entity Dynamic Field list](entityDynamicField-list.png)
+
+- Entity Dynamic Field settings
+![Entity Dynamic Field settings](entityDynamicField-settings.png)
+
+- Entity Dynamic Field properties are stored in the ExtraProperties column in DB
+![Entity Dynamic Field feature](entity-dynamic-field-feature.png)
 
 ## Prerequisites
 

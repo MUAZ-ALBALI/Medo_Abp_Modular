@@ -18,7 +18,9 @@
         <Project Path="modules/basemodule/test/BaseModule.EntityFrameworkCore.Tests/BaseModule.EntityFrameworkCore.Tests.csproj" />
         <Project Path="modules/basemodule/test/BaseModule.TestBase/BaseModule.TestBase.csproj" />
     </Folder>
-    <Folder Name="/modules/AttachmentModule/" />
+    <Folder Name="/modules/AttachmentModule/">
+        <File Path="modules/attachmentmodule/README.md" />
+    </Folder>
     <Folder Name="/modules/AttachmentModule/src/">
         <Project Path="modules/attachmentmodule/src/AttachmentModule.Application.Contracts/AttachmentModule.Application.Contracts.csproj" />
         <Project Path="modules/attachmentmodule/src/AttachmentModule.Application/AttachmentModule.Application.csproj" />
@@ -36,7 +38,9 @@
         <Project Path="modules/attachmentmodule/test/AttachmentModule.EntityFrameworkCore.Tests/AttachmentModule.EntityFrameworkCore.Tests.csproj" />
         <Project Path="modules/attachmentmodule/test/AttachmentModule.TestBase/AttachmentModule.TestBase.csproj" />
     </Folder>
-    <Folder Name="/modules/EntityDynamicFieldModule/" />
+    <Folder Name="/modules/EntityDynamicFieldModule/">
+        <File Path="modules/entitydynamicfieldmodule/README.md" />
+    </Folder>
     <Folder Name="/modules/EntityDynamicFieldModule/src/">
         <Project Path="modules/entitydynamicfieldmodule/src/EntityDynamicFieldModule.Application.Contracts/EntityDynamicFieldModule.Application.Contracts.csproj" />
         <Project Path="modules/entitydynamicfieldmodule/src/EntityDynamicFieldModule.Application/EntityDynamicFieldModule.Application.csproj" />
@@ -54,7 +58,9 @@
         <Project Path="modules/entitydynamicfieldmodule/test/EntityDynamicFieldModule.EntityFrameworkCore.Tests/EntityDynamicFieldModule.EntityFrameworkCore.Tests.csproj" />
         <Project Path="modules/entitydynamicfieldmodule/test/EntityDynamicFieldModule.TestBase/EntityDynamicFieldModule.TestBase.csproj" />
     </Folder>
-    <Folder Name="/modules/NotificationModule/" />
+    <Folder Name="/modules/NotificationModule/">
+        <File Path="modules/notificationmodule/README.md" />
+    </Folder>
     <Folder Name="/modules/NotificationModule/src/">
         <Project Path="modules/notificationmodule/src/NotificationModule.Application.Contracts/NotificationModule.Application.Contracts.csproj" />
         <Project Path="modules/notificationmodule/src/NotificationModule.Application/NotificationModule.Application.csproj" />
