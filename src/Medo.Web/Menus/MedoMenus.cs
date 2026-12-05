@@ -12,6 +12,7 @@ public class MedoMenus
 
 
     public const string HealthChecks = Prefix + ".HealthChecks";
+    public const string Seq = Prefix + ".Seq";
     public const string MiniProfiler = Prefix + ".MiniProfiler";
     public const string Hangfire = Prefix + ".Hangfire";
 }

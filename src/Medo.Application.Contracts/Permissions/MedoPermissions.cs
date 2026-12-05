@@ -5,6 +5,7 @@ public static class MedoPermissions
     public const string GroupName = "Medo";
 
     public const string HealthChecks = GroupName + ".HealthChecks";
+    public const string Seq = GroupName + ".Seq";
     public const string MiniProfiler = GroupName + ".MiniProfiler";
     public const string Hangfire = GroupName + ".Hangfire";
 

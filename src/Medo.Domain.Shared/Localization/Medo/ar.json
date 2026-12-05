@@ -47,6 +47,9 @@
     //HealthChecks
     "Permission:HealthChecks": "Health Checks",
     "Menu:HealthChecks": "Health Checks",
+    //Seq
+    "Permission:Seq": "Seq",
+    "Menu:Seq": "Seq",
     //MiniProfiler
     "Permission:MiniProfiler": "Mini Profiler",
     "Menu:MiniProfiler.Enable": "Enable Mini Profiler",

@@ -114,19 +114,23 @@ public class MedoMenuContributor : IMenuContributor
              icon: "fa-solid fa-heart-circle-check", url: "/health-ui", target: "_blank", order: 100)
             .RequirePermissions(MedoPermissions.HealthChecks));
 
+        administration.AddItem(new ApplicationMenuItem(MedoMenus.Seq, l["Menu:Seq"],
+             icon: "fa-solid fa-circle", url: "http://localhost:5341", target: "_blank", order: 101)
+            .RequirePermissions(MedoPermissions.Seq));
+
         var _httpContextAccessor = context.ServiceProvider.GetRequiredService<IHttpContextAccessor>();
         var request = _httpContextAccessor.HttpContext.Request;
         var enabled = request.Cookies.ContainsKey("EnableMiniProfiler");
         administration.AddItem(new ApplicationMenuItem(MedoMenus.MiniProfiler, l[$"Menu:MiniProfiler.{(enabled ? "Disable" : "Enable")}"],
-            icon: "fa-solid fa-circle", url: $"/mini-profiler/enable?returnUrl={Uri.EscapeDataString(request.Path + request.QueryString)}", order: 101)
+            icon: "fa-solid fa-circle", url: $"/mini-profiler/enable?returnUrl={Uri.EscapeDataString(request.Path + request.QueryString)}", order: 102)
             .RequirePermissions(MedoPermissions.MiniProfiler));
         if (enabled)
             administration.AddItem(new ApplicationMenuItem(MedoMenus.MiniProfiler, l["Menu:MiniProfiler.Results"],
-                icon: "fa-solid fa-circle", url: "/mini-profiler-resources/results-index", target: "_blank", order: 102)
+                icon: "fa-solid fa-circle", url: "/mini-profiler-resources/results-index", target: "_blank", order: 103)
                 .RequirePermissions(MedoPermissions.MiniProfiler));
 
         administration.AddItem(new ApplicationMenuItem(MedoMenus.Hangfire, l["Menu:Hangfire"],
-            icon: "fa-solid fa-circle", url: "/hangfire", target: "_blank", order: 103)
+            icon: "fa-solid fa-circle", url: "/hangfire", target: "_blank", order: 104)
             .RequirePermissions(MedoPermissions.Hangfire));
 
         #endregion

@@ -26,29 +26,22 @@
   "containers": {
     "serviceName": "Medo-Containers",
     "files": {
-      "../../docker/containers/redis.yml": {
-      },
-      "../../docker/containers/rabbitmq.yml": {
-      }
-      ,
-      "../../docker/containers/ollama.yml": {
-      }
-,
-      "../../docker/containers/pgvector.yml": {
-      }
-,
-      "../../docker/containers/qdrant.yml": {
-      }
+      "../../docker/containers/redis.yml": {},
+      "../../docker/containers/rabbitmq.yml": {},
+      "../../docker/containers/ollama.yml": {},
+      "../../docker/containers/pgvector.yml": {},
+      "../../docker/containers/qdrant.yml": {},
+      "../../docker/containers/seq.yml": {}
     }
   },
-  "tasks":{
-    "Initialize Solution":{
+  "tasks": {
+    "Initialize Solution": {
       "behaviour": 2,
       "startCommand": "./initialize-solution.ps1",
       "workingDirectory": "../../scripts",
       "shortDescription": "Prepares the solution for development."
     },
-    "Migrate Database":{
+    "Migrate Database": {
       "behaviour": 0,
       "startCommand": "./migrate-database.ps1",
       "workingDirectory": "../../scripts",

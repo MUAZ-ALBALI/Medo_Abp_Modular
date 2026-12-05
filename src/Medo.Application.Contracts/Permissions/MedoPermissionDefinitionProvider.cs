@@ -26,6 +26,7 @@ public class MedoPermissionDefinitionProvider : PermissionDefinitionProvider
 
         //Custom For Medo
         myGroup.AddPermission(MedoPermissions.HealthChecks, L("Permission:HealthChecks"), MultiTenancySides.Host);
+        myGroup.AddPermission(MedoPermissions.Seq, L("Permission:Seq"), MultiTenancySides.Host);
         myGroup.AddPermission(MedoPermissions.MiniProfiler, L("Permission:MiniProfiler"), MultiTenancySides.Host);
         myGroup.AddPermission(MedoPermissions.Hangfire, L("Permission:Hangfire"), MultiTenancySides.Host);
     }
