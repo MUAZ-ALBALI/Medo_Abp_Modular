@@ -48,6 +48,7 @@ Medo is a **modular monolith**: a single deployable application split into well-
 | Authentication | OpenIddict | OAuth 2.0 / OpenID Connect server |
 | Health monitoring | `AspNetCore.HealthChecks` | Liveness/readiness checks for the app and its dependencies |
 | Profiling | MiniProfiler | Request and SQL performance profiling |
+| Logging & Traces | Serilog.Sinks.Seq | real-time search and analysis server for structured application logs, traces and metrics |
 | Object mapping | Mapperly | Compile-time (source-generated) object mapping |
 | Export | MiniExcel | Low-memory Excel export |
 | Frontend | ASP.NET Core MVC & Razor Pages, jQuery, Bootstrap | Server-rendered UI |
