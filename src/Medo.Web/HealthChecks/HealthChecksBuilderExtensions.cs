@@ -1,10 +1,10 @@
-﻿using System;
-using HealthChecks.UI.Client;
+﻿using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using System;
 
 namespace Medo.Web.HealthChecks;
 
@@ -15,6 +15,7 @@ public static class HealthChecksBuilderExtensions
         // Add your health checks here
         var healthChecksBuilder = services.AddHealthChecks();
         healthChecksBuilder.AddCheck<MedoDatabaseCheck>("Medo DbContext Check", tags: new string[] { "database" });
+        healthChecksBuilder.AddCheck<ThreadCheck>("Medo Threads Check", tags: new string[] { "threads" });
 
         services.ConfigureHealthCheckEndpoint("/health-status");
 
