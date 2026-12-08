@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title description">
+  <title id="title">Entity Dynamic Field Module architecture</title>
+  <desc id="description">Field definitions are configured through the administration UI and stored as module metadata. Host Create and Edit forms load metadata, render type-specific fields, validate values through providers, and persist the values in the host entity's ExtraProperties.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fbff"/>
+      <stop offset="1" stop-color="#eef3fa"/>
+    </linearGradient>
+    <linearGradient id="header" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#15375b"/>
+      <stop offset="1" stop-color="#245a82"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#18324d" flood-opacity=".10"/>
+    </filter>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#3977a5"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#24856c"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #20364c; }
+      .title { font-size: 28px; font-weight: 700; fill: #fff; }
+      .subtitle { font-size: 14px; fill: #d7e8f5; }
+      .section { font-size: 13px; font-weight: 700; letter-spacing: 1.2px; fill: #537087; }
+      .card-title { font-size: 16px; font-weight: 700; }
+      .card-copy { font-size: 13px; fill: #587084; }
+      .label { font-size: 12px; font-weight: 600; fill: #3977a5; }
+      .label-green { font-size: 12px; font-weight: 600; fill: #24856c; }
+      .small { font-size: 12px; fill: #637a8d; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="760" rx="20" fill="url(#background)"/>
+  <rect x="24" y="24" width="1152" height="112" rx="16" fill="url(#header)"/>
+  <circle cx="1104" cy="79" r="44" fill="#ffffff" opacity=".08"/>
+  <circle cx="1104" cy="79" r="29" fill="#ffffff" opacity=".09"/>
+  <text x="58" y="73" class="title">Entity Dynamic Field Module</text>
+  <text x="58" y="103" class="subtitle">Configurable metadata • reusable forms • validated values in host entities</text>
+
+  <text x="58" y="180" class="section">FIELD CONFIGURATION</text>
+
+  <g filter="url(#shadow)">
+    <rect x="58" y="204" width="224" height="110" rx="12" fill="#ffffff"/>
+    <rect x="58" y="204" width="6" height="110" rx="3" fill="#4a8fba"/>
+    <text x="80" y="240" class="card-title">Administration UI</text>
+    <text x="80" y="266" class="card-copy">Enable entity fields</text>
+    <text x="80" y="286" class="card-copy">Manage types, order &amp; options</text>
+
+    <rect x="353" y="204" width="224" height="110" rx="12" fill="#ffffff"/>
+    <rect x="353" y="204" width="6" height="110" rx="3" fill="#4a8fba"/>
+    <text x="375" y="240" class="card-title">Application Services</text>
+    <text x="375" y="266" class="card-copy">Field and settings APIs</text>
+    <text x="375" y="286" class="card-copy">ABP permissions &amp; DTOs</text>
+
+    <rect x="648" y="204" width="224" height="110" rx="12" fill="#ffffff"/>
+    <rect x="648" y="204" width="6" height="110" rx="3" fill="#4a8fba"/>
+    <text x="670" y="240" class="card-title">Domain Metadata</text>
+    <text x="670" y="266" class="card-copy">Audited, tenant-aware fields</text>
+    <text x="670" y="286" class="card-copy">Providers validate templates</text>
+
+    <rect x="943" y="204" width="199" height="110" rx="12" fill="#ffffff"/>
+    <rect x="943" y="204" width="6" height="110" rx="3" fill="#4a8fba"/>
+    <text x="965" y="240" class="card-title">Metadata Store</text>
+    <text x="965" y="266" class="card-copy">EF Core table</text>
+    <text x="965" y="286" class="card-copy">Cached by entity name</text>
+  </g>
+
+  <path d="M282 259h57" fill="none" stroke="#3977a5" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+  <path d="M577 259h57" fill="none" stroke="#3977a5" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+  <path d="M872 259h57" fill="none" stroke="#3977a5" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+  <text x="291" y="245" class="label">configure</text>
+  <text x="586" y="245" class="label">manage</text>
+  <text x="881" y="245" class="label">persist</text>
+
+  <path d="M1042 314v44H465v32" fill="none" stroke="#3977a5" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#arrow-blue)"/>
+  <text x="642" y="350" class="label">metadata read for the active entity</text>
+  <text x="58" y="423" class="section">HOST ENTITY CREATE / EDIT DATA PATH</text>
+
+  <g filter="url(#shadow)">
+    <rect x="58" y="451" width="224" height="122" rx="12" fill="#ffffff"/>
+    <rect x="58" y="451" width="6" height="122" rx="3" fill="#36a181"/>
+    <text x="80" y="489" class="card-title">Host Form + DTO</text>
+    <text x="80" y="515" class="card-copy">Implements IHasDynamicFields</text>
+    <text x="80" y="537" class="card-copy">Carries field values by code</text>
+
+    <rect x="353" y="451" width="224" height="122" rx="12" fill="#ffffff"/>
+    <rect x="353" y="451" width="6" height="122" rx="3" fill="#36a181"/>
+    <text x="375" y="489" class="card-title">Razor ViewComponent</text>
+    <text x="375" y="515" class="card-copy">Loads enabled field metadata</text>
+    <text x="375" y="537" class="card-copy">Renders matching type partials</text>
+
+    <rect x="648" y="451" width="224" height="122" rx="12" fill="#ffffff"/>
+    <rect x="648" y="451" width="6" height="122" rx="3" fill="#36a181"/>
+    <text x="670" y="489" class="card-title">Domain Validator</text>
+    <text x="670" y="515" class="card-copy">Checks field keys and values</text>
+    <text x="670" y="537" class="card-copy">Dispatches to type providers</text>
+
+    <rect x="943" y="451" width="199" height="122" rx="12" fill="#ffffff"/>
+    <rect x="943" y="451" width="6" height="122" rx="3" fill="#36a181"/>
+    <text x="965" y="489" class="card-title">Host Entity</text>
+    <text x="965" y="515" class="card-copy">ExtraProperties</text>
+    <text x="965" y="537" class="card-copy">DynamicFieldValues key</text>
+  </g>
+
+  <path d="M282 512h57" fill="none" stroke="#24856c" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <path d="M577 512h57" fill="none" stroke="#24856c" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <path d="M872 512h57" fill="none" stroke="#24856c" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <text x="294" y="497" class="label-green">render / bind</text>
+  <text x="592" y="497" class="label-green">submit / validate</text>
+  <text x="884" y="497" class="label-green">save values</text>
+
+  <rect x="58" y="627" width="1084" height="78" rx="12" fill="#e5edf5"/>
+  <text x="82" y="659" class="card-title">Separation of responsibilities</text>
+  <text x="82" y="683" class="small">The module owns field definitions and validation infrastructure; the host application owns its entity lifecycle and persists the validated values.</text>
+</svg>

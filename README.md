@@ -1,6 +1,6 @@
 # Medo
 
-A .NET 11 application built on the [ABP Framework](ABP-README.md), designed as a **modular monolith** with **multi-tenancy** support and a dedicated database for each tenant.
+A .NET 11 application built on the [ABP Framework](ABP-README.md), designed as a **modular monolith** with **multi-tenancy** support. Its reusable ABP modules separate shared platform capabilities from application-specific business logic, while the host and each tenant receive dedicated databases.
 
 ## Prerequisites
 
@@ -23,6 +23,7 @@ The Docker setups for the required infrastructure are stored in the **`etc/docke
 | **RabbitMQ** | Message queue / event bus |
 | **Redis** | Distributed cache and distributed locks |
 | **PostgreSQL with pgvector** | Database server (host and tenant databases) |
+| **Seq** | Structured log server |
  
 > ⚠️ **You must start these containers before running the application.** The app will fail to start or connect without them.
  
@@ -32,7 +33,7 @@ Check that the containers are running with `docker ps` before launching the app.
 
 ![Medo Architecture](architecture.svg)
 
-Medo is a **modular monolith**: a single deployable application split into well-isolated modules (see [Modules](#modules)) that share a common foundation. The **host** and **every tenant** each have **two dedicated PostgreSQL databases**: a **main database** for business data and a separate **audit log database** for audit logs. The **Outbox and Inbox** tables live only in the **Host main database**, which handles outbox/inbox processing for both the host and all tenants. Infrastructure concerns (cache, locks, messaging, background jobs) are provided by shared services.
+Medo is a **modular monolith**: a single deployable application split into well-isolated modules (see [Reusable Modules](#reusable-modules)) that share a common foundation. The **host** and **every tenant** each have **two dedicated PostgreSQL databases**: a **main database** for business data and a separate **audit log database** for audit logs. The **Outbox and Inbox** tables live only in the **Host main database**, which handles outbox/inbox processing for both the host and all tenants. Infrastructure concerns (cache, locks, messaging, background jobs) are provided by shared services.
 
 ## Tech Stack
 
@@ -48,7 +49,7 @@ Medo is a **modular monolith**: a single deployable application split into well-
 | Authentication | OpenIddict | OAuth 2.0 / OpenID Connect server |
 | Health monitoring | `AspNetCore.HealthChecks` | Liveness/readiness checks for the app and its dependencies |
 | Profiling | MiniProfiler | Request and SQL performance profiling |
-| Logging & Traces | Serilog.Sinks.Seq | real-time search and analysis server for structured application logs, traces and metrics |
+| Logging | Serilog + Seq | Structured application logs with centralized search and analysis |
 | Object mapping | Mapperly | Compile-time (source-generated) object mapping |
 | Export | MiniExcel | Low-memory Excel export |
 | Frontend | ASP.NET Core MVC & Razor Pages, jQuery, Bootstrap | Server-rendered UI |
@@ -85,8 +86,8 @@ Events are not sent to the broker directly from business code. Instead:
 
 **Benefits for event-driven design**
 
-- **No lost events:** events are persisted durably before publishing, so a crash or broker outage cannot drop them.
-- **Idempotent handlers:** the Inbox guards against duplicate delivery (at-least-once becomes effectively-once processing).
+- **Durable publishing:** events are persisted before publishing, allowing pending messages to be retried after application or broker interruptions.
+- **Duplicate protection:** the Inbox records received messages so duplicate deliveries can be identified and handled safely.
 - **Resilience:** if RabbitMQ is temporarily unavailable, events wait in the Outbox and are delivered once it recovers.
 - **Centralized processing:** one outbox/inbox pipeline serves the host and every tenant.
 - **Better decoupling and scalability:** request handling stays fast because publishing happens in the background.
@@ -130,22 +131,24 @@ Medo customizes and extends the default ABP template. To see which code changes 
 
 Every customization is marked with this comment, so a global search (e.g. `Ctrl+Shift+F` in Visual Studio / Rider / VS Code) will list all of them.
 
-## Modules
+## Reusable Modules
 
-| Module | Description |
-|--------|-------------|
-| [Base Module](#base-module) | Shared classes and common infrastructure that all other modules depend on |
-| [Attachment Module](#attachment-module) | File upload, validation, processing, storage, Cloudflare CDN synchronization |
-| [Entity Dynamic Field Module](#entity-dynamic-field-module) | Configurable dynamic fields for any entity, without schema changes |
-| [Notification Module](#notification-module) | Multi-channel notifications (Push, SMS, Email) |
+The solution is organized around a shared foundation and three feature modules. Each feature module follows ABP's layered architecture and can be integrated selectively; see its guide for project dependencies, configuration, and host responsibilities.
 
-> 💡 **Using the modules without an ABP Commercial license:** All of these modules can be installed in any ABP application, regardless of your ABP license. Simply replace the **Pro / Commercial** packages with their **standard (open-source)** equivalents.
+| Module | Strengths |
+|--------|-----------|
+| [Base Module](#base-module) | Shared contracts, settings, localization, lookup and helper utilities, and common attachment/notification abstractions used by the feature modules |
+| [Attachment Module](#attachment-module) | Owner-defined upload policies, separate metadata and blob storage, reusable uploader, background image processing, and optional Cloudflare Images synchronization |
+| [Entity Dynamic Field Module](#entity-dynamic-field-module) | Admin-managed fields without adding business-table columns; validated values live in the host entity's `ExtraProperties`, with localized forms and extensible field types |
+| [Notification Module](#notification-module) | Type-based event dispatch to in-app, Firebase push, email, and pluggable SMS channels, with per-type settings and tenant-aware records |
+
+> **ABP edition note:** This solution currently targets ABP Commercial and includes Commercial package dependencies. Reusing the custom modules with ABP Community may be possible, but requires replacing or removing commercial dependencies and adapting any commercial-only integrations; the modules are not license-free drop-ins as currently configured.
 
 ---
 
 ### Base Module
 
-The foundation of the solution. It contains the shared classes, abstractions, and common infrastructure used across the codebase.
+The foundation of the solution. It centralizes shared contracts, settings, localization, lookup DTOs, and common helpers. It also exposes the attachment and notification abstractions consumed by the feature modules, helping keep their contracts consistent across application layers.
 
 > ⚠️ **All other modules depend on the Base Module.** It must be installed and referenced whenever you use any of the other modules.
 
@@ -153,13 +156,14 @@ The foundation of the solution. It contains the shared classes, abstractions, an
 
 ### Attachment Module
 
-A reusable module for uploading, validating, processing, and storing file attachments in ABP-based applications.
+A reusable attachment lifecycle for ABP applications. The host defines attachment owners and their policies; the module validates uploads, stores file content through ABP Blob Storing, and tracks metadata separately.
 
 **Key features**
-- Form-ready file uploader component
-- Per-type configuration (allowed extensions, size limits, etc.)
-- Background processing, including compression and watermarking
-- Optional Cloudflare CDN synchronization
+- Owner-specific file types, extensions, size/item limits, tenancy behavior, and authorization policies
+- Reusable FineUploader-based Razor Tag Helper and upload/download application services
+- Optional image compression and watermarking, including background reprocessing
+- Optional Cloudflare Images synchronization for photo attachments
+- Attachment metadata and file content stored separately, with host-selected blob storage
 
 📄 [Documentation](modules/attachmentmodule/README.md)
 
@@ -167,7 +171,13 @@ A reusable module for uploading, validating, processing, and storing file attach
 
 ### Entity Dynamic Field Module
 
-Adds configurable dynamic fields to any entity's form without requiring database schema changes. All dynamic field values are persisted in the entity's `ExtraProperties` column.
+Adds configurable, localized fields to supported entity forms without requiring a new database column per field. Administrators manage field definitions separately; the host validates submitted values and stores them in the entity's `ExtraProperties`.
+
+**Key features**
+- Reusable form component with built-in and provider-extensible field types
+- Server-side validation against current field definitions and type-specific rules
+- Tenant-aware definitions and settings, with metadata caching and invalidation
+- Translated field names, help text, and option labels
 
 📄 [Documentation](modules/entitydynamicfieldmodule/README.md)
 
@@ -175,29 +185,38 @@ Adds configurable dynamic fields to any entity's form without requiring database
 
 ### Notification Module
 
-Provides a unified API for sending notifications across multiple channels: **Push**, **SMS**, and **Email**. Each notification type is configured independently, with its own template, localization, and permitted channels.
+Provides an event-driven notification pipeline that persists notification records and dispatches through enabled channels.
+
+**Key features**
+- In-app notification center with unread counts and read-state management
+- Firebase push delivery to registered devices, including tenant-scoped broadcasts
+- Per-type Scriban email templates using the host's ABP email sender
+- Pluggable SMS gateway integration with persisted attempt status and retry processing
+- Per-notification-type channel settings and tenant-aware records
 
 📄 [Documentation](modules/notificationmodule/README.md)
 
 ---
 
-## Featurees Overview:
+## Feature Overview
 
-![Medo Featurees](features.png)
+![Medo feature overview](features.png)
 
-> 💡 **Above image shows the Create Book modal, which shows:**
-- **1. the Multi-Lingual feature that allows you to store your Entity's property in system languages (ex: English, Arabic, ...)**
-- **2. the Attachment feature that allows you to upload any file typ and link it to your entity with 3 lines of code, as well as you can configure it to compress, add watermark and sync it with CDN**
-- **3. the Entity Dynamic Field feature that allows you to store your Entity's property in system languages (ex: English, Arabic, ...)**
+> The screenshot shows the Create Book form and illustrates how the solution's reusable capabilities can be composed in a business workflow:
+> - **Multilingual values:** store translated entity properties for the application's supported languages.
+> - **Attachments:** upload files under owner-specific rules, with optional image processing and CDN synchronization.
+> - **Dynamic fields:** add configurable fields without changing the business entity's database schema.
 
-### Multi-Lingual feature
-- Inherit IMultiLingualObject<> interface in your Entity to implement Multi-Lingual feature
+### Multilingual data
+
+Implement `IMultiLingualObject<TTranslation>` on an entity to store translated values:
 ```csharp
 public class Book : AuditedAggregateRoot<Guid>, IMultiLingualObject<BookTranslation>
 {
 }
 ```
-- then add the Mapping object like following to the Mapper class, so the when you map the Entity to the Dto, the property will be set as your current language:
+
+Map the translated property to the current culture in the entity-to-DTO mapper:
 ```csharp
 public override void AfterMap(Book source, BookDto destination)
 {
@@ -205,21 +224,29 @@ public override void AfterMap(Book source, BookDto destination)
 }
 ```
 
-- Multi-Lingual properties are stored as an array in jsonb column type in DB
-![Multi-Lingual](multi-lingual-feature.png)
+Translated properties are stored as an array in a PostgreSQL `jsonb` column.
 
-### Attachment feature
-- Attachment feature that allows you to upload any file typ and link it to your entity with 3 lines of code, as well as you can configure it to compress, add watermark and sync it with CDN
+![Multilingual data example](multi-lingual-feature.png)
+
+### Attachment workflow
+
+Use the module's Tag Helper on a host form and configure the attachment owner in the application:
 ```csharp
 <fine-uploader asp-for="Book.ProductPhotoUuid" ownerId="@Book.AttachmentOwner" attachmentOwner="@BookAttachmentOwner.BookImage" />
 ```
-![Attachment Uploader](modules/attachmentmodule/attachment-watermark.png)
-> 💡 **Above image shows the uploaded image that applied watermark at the Top-Left side as configured in the settings**
 
-### Entity Dynamic Field feature
-- Entity Dynamic Field properties are stored in the ExtraProperties column in DB
-![Entity Dynamic Field feature](modules/entitydynamicfieldmodule/entity-dynamic-field-feature.png)
+![Attachment watermark example](modules/attachmentmodule/attachment-watermark.png)
 
-### Notification feature
-- Send notification with one line of code and will be displayed under the bill icon
-![Notification feature](modules/notificationmodule/notification-bill.png)
+> The example image shows a configured watermark applied to an uploaded image.
+
+### Dynamic fields
+
+Dynamic field definitions are managed independently of business entities. The host validates submitted values and stores them in the entity's `ExtraProperties`.
+
+![Entity Dynamic Field example](modules/entitydynamicfieldmodule/entity-dynamic-field-feature.png)
+
+### Notifications
+
+Publish a `SendNotificationEto` through ABP's distributed event bus; the module persists it and dispatches to channels enabled for its notification type. Email and SMS require a user recipient; push can also target tenant-scoped broadcasts.
+
+![Notification center example](modules/notificationmodule/notification-bill.png)

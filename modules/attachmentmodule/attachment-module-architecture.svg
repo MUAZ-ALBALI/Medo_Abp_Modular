@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title description">
+  <title id="title">Attachment Module architecture</title>
+  <desc id="description">The host registers attachment owners and policies. A FineUploader Tag Helper sends files to the Attachment API, which validates the owner, policy and limits, processes photos, stores bytes in blob storage, and saves metadata in EF Core. Events invalidate caches and optionally synchronize photos with Cloudflare. Background jobs reprocess existing files.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fbff"/>
+      <stop offset="1" stop-color="#eef3fa"/>
+    </linearGradient>
+    <linearGradient id="header" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#15375b"/>
+      <stop offset="1" stop-color="#245a82"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#18324d" flood-opacity=".10"/>
+    </filter>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#3977a5"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#24856c"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #20364c; }
+      .title { font-size: 28px; font-weight: 700; fill: #fff; }
+      .subtitle { font-size: 14px; fill: #d7e8f5; }
+      .section { font-size: 13px; font-weight: 700; letter-spacing: 1.2px; fill: #537087; }
+      .card-title { font-size: 16px; font-weight: 700; }
+      .card-copy { font-size: 13px; fill: #587084; }
+      .label { font-size: 12px; font-weight: 600; fill: #3977a5; }
+      .label-green { font-size: 12px; font-weight: 600; fill: #24856c; }
+      .small { font-size: 12px; fill: #637a8d; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="800" rx="20" fill="url(#background)"/>
+  <rect x="24" y="24" width="1152" height="112" rx="16" fill="url(#header)"/>
+  <circle cx="1104" cy="79" r="44" fill="#ffffff" opacity=".08"/>
+  <circle cx="1104" cy="79" r="29" fill="#ffffff" opacity=".09"/>
+  <text x="58" y="73" class="title">Attachment Module</text>
+  <text x="58" y="103" class="subtitle">Owner-based policies • blob-backed files • asynchronous image lifecycle</text>
+
+  <text x="58" y="180" class="section">HOST CONFIGURATION</text>
+  <g filter="url(#shadow)">
+    <rect x="58" y="204" width="320" height="104" rx="12" fill="#ffffff"/>
+    <rect x="58" y="204" width="6" height="104" rx="3" fill="#4a8fba"/>
+    <text x="82" y="240" class="card-title">Attachment Owner Definition</text>
+    <text x="82" y="266" class="card-copy">Limits • tenancy • operation policies</text>
+    <text x="82" y="287" class="card-copy">Optional owner-specific settings provider</text>
+
+    <rect x="432" y="204" width="320" height="104" rx="12" fill="#ffffff"/>
+    <rect x="432" y="204" width="6" height="104" rx="3" fill="#4a8fba"/>
+    <text x="456" y="240" class="card-title">Blob Storage Configuration</text>
+    <text x="456" y="266" class="card-copy">Default or named ABP containers</text>
+    <text x="456" y="287" class="card-copy">Provider and tenant isolation settings</text>
+  </g>
+  <path d="M378 256h48" fill="none" stroke="#3977a5" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+  <text x="382" y="242" class="label">configure</text>
+
+  <text x="58" y="362" class="section">UPLOAD AND PERSISTENCE</text>
+  <g filter="url(#shadow)">
+    <rect x="58" y="386" width="200" height="112" rx="12" fill="#ffffff"/>
+    <rect x="58" y="386" width="6" height="112" rx="3" fill="#36a181"/>
+    <text x="80" y="424" class="card-title">Razor Form</text>
+    <text x="80" y="451" class="card-copy">FineUploader Tag Helper</text>
+    <text x="80" y="473" class="card-copy">Persisted owner ID</text>
+
+    <rect x="312" y="386" width="230" height="112" rx="12" fill="#ffffff"/>
+    <rect x="312" y="386" width="6" height="112" rx="3" fill="#36a181"/>
+    <text x="334" y="424" class="card-title">Attachment API</text>
+    <text x="334" y="451" class="card-copy">Policy and owner checks</text>
+    <text x="334" y="473" class="card-copy">Extension, count, size limits</text>
+
+    <rect x="596" y="386" width="230" height="112" rx="12" fill="#ffffff"/>
+    <rect x="596" y="386" width="6" height="112" rx="3" fill="#36a181"/>
+    <text x="618" y="424" class="card-title">Attachment Manager</text>
+    <text x="618" y="451" class="card-copy">Classifies and processes photos</text>
+    <text x="618" y="473" class="card-copy">Compresses / applies watermark</text>
+
+    <rect x="880" y="386" width="262" height="112" rx="12" fill="#ffffff"/>
+    <rect x="880" y="386" width="6" height="112" rx="3" fill="#36a181"/>
+    <text x="902" y="424" class="card-title">Persistence</text>
+    <text x="902" y="451" class="card-copy">Blob: file bytes</text>
+    <text x="902" y="473" class="card-copy">EF Core: attachment metadata</text>
+  </g>
+  <path d="M258 442h46" fill="none" stroke="#24856c" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <path d="M542 442h46" fill="none" stroke="#24856c" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <path d="M826 442h46" fill="none" stroke="#24856c" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <text x="263" y="428" class="label-green">upload</text>
+  <text x="547" y="428" class="label-green">validate</text>
+  <text x="832" y="428" class="label-green">store</text>
+
+  <text x="58" y="552" class="section">POST-UPLOAD AND OPERATIONS</text>
+  <g filter="url(#shadow)">
+    <rect x="58" y="576" width="320" height="112" rx="12" fill="#ffffff"/>
+    <rect x="58" y="576" width="6" height="112" rx="3" fill="#d89a43"/>
+    <text x="82" y="614" class="card-title">Domain Events</text>
+    <text x="82" y="641" class="card-copy">Invalidate attachment caches</text>
+    <text x="82" y="663" class="card-copy">Cloudflare and blob cleanup events</text>
+
+    <rect x="432" y="576" width="320" height="112" rx="12" fill="#ffffff"/>
+    <rect x="432" y="576" width="6" height="112" rx="3" fill="#d89a43"/>
+    <text x="456" y="614" class="card-title">Hangfire: attachments queue</text>
+    <text x="456" y="641" class="card-copy">Reprocess existing files in background</text>
+    <text x="456" y="663" class="card-copy">Scheduled worker finds unsynced photos</text>
+
+    <rect x="806" y="576" width="336" height="112" rx="12" fill="#ffffff"/>
+    <rect x="806" y="576" width="6" height="112" rx="3" fill="#d89a43"/>
+    <text x="830" y="614" class="card-title">Optional Cloudflare Images</text>
+    <text x="830" y="641" class="card-copy">Photo delivery via CDN path</text>
+    <text x="830" y="663" class="card-copy">Create, reprocess, delete, scheduled sync</text>
+  </g>
+  <path d="M1011 498v62H218v12" fill="none" stroke="#d89a43" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#arrow-blue)"/>
+  <path d="M752 632h48" fill="none" stroke="#d89a43" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+  <text x="590" y="544" class="label">entity events</text>
+
+  <text x="58" y="740" class="small">The host defines owners and business relationships; the module owns upload validation, storage metadata, and attachment processing.</text>
+</svg>
