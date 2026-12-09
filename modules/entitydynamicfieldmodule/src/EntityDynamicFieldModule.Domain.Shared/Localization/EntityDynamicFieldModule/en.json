@@ -1,6 +1,8 @@
 {
   "culture": "en",
   "texts": {
+    "en": "English",
+    "ar": "Arabic",
     //AttachmentOwner
     "AttachmentOwner.EntityDynamicField_FileBox": "Dynamic Field FileBox",
     "AttachmentOwner.EntityDynamicField_Textarea": "Dynamic Field Textarea",
@@ -74,6 +76,23 @@
     "Info:ThereIsNoItems": "There Is No Items",
     "Info:ThereIsNoValues": "There is no values",
     "Info:DoesNotSupportValues": "Does not support values",
-    "SuccessfullyReordered": "Successfully Reordered"
+    "SuccessfullyReordered": "Successfully Reordered",
+    //Configurations
+    "RegexPattern": "Regex Pattern",
+    "AcceptFiles": "Accept Files",
+    "AllowedExtensions": "Allowed Extensions",
+    "ItemLimit": "Item Limit",
+    "SizeLimit": "Size Limit",
+    "Decimal Places": "Decimal Places",
+    "MinValue": "Min Value",
+    "MaxValue": "Max Value",
+    "OptionButtonType": "Option Button Type",
+    "MinSelection": "Min Selection",
+    "MaxSelection": "Mix Selection",
+    "MinLength": "Min Length",
+    "MaxLength": "Max Length",
+    "Rows": "Rows",
+    "IsEditor": "Is Editor",
+    "Time Dimension": "Time Dimension"
   }
 }

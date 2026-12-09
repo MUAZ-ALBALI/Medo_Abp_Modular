@@ -1,6 +1,6 @@
 ﻿namespace EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.TimePicker;
 
-public class TimePickerDynamicFieldTypeConfigurations
+public class TimePickerDynamicFieldTypeConfigurations : IDynamicFieldTypeConfigurations
 {
     public TimeDimension TimeDimension { get; set; }
 

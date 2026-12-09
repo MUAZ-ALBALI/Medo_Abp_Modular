@@ -32,7 +32,10 @@ public class AttachmentModuleWebModule : AbpModule
     {
         context.Services.PreConfigure<AbpMvcDataAnnotationsLocalizationOptions>(options =>
         {
-            options.AddAssemblyResource(typeof(AttachmentModuleResource), typeof(AttachmentModuleWebModule).Assembly);
+            options.AddAssemblyResource(typeof(AttachmentModuleResource),
+                typeof(AttachmentModuleDomainSharedModule).Assembly,
+                typeof(AttachmentModuleApplicationContractsModule).Assembly,
+                typeof(AttachmentModuleWebModule).Assembly);
         });
 
         PreConfigure<IMvcBuilder>(mvcBuilder =>

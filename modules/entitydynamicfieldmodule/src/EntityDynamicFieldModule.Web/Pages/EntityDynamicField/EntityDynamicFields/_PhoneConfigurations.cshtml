@@ -1,0 +1,6 @@
+@inherits Microsoft.AspNetCore.Mvc.Razor.RazorPage<EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.Phone.PhoneDynamicFieldTypeConfigurations>
+@inject IHtmlLocalizer<EntityDynamicFieldModuleResource> L
+
+<abp-input asp-for="MinLength" title="@L["MinLength"]" />
+<abp-input asp-for="MaxLength" title="@L["MaxLength"]" />
+<abp-input asp-for="RegexPattern" title="@L["RegexPattern"]" />

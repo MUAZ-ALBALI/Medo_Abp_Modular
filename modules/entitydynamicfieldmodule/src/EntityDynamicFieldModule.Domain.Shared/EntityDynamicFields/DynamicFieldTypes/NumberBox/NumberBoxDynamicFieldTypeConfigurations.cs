@@ -1,6 +1,6 @@
 ﻿namespace EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.NumberBox;
 
-public class NumberBoxDynamicFieldTypeConfigurations
+public class NumberBoxDynamicFieldTypeConfigurations : IDynamicFieldTypeConfigurations
 {
     public byte DecimalPlaces { get; set; }
 

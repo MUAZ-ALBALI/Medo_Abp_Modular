@@ -1,0 +1,6 @@
+@inherits Microsoft.AspNetCore.Mvc.Razor.RazorPage<EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.OptionButtons.OptionButtonsDynamicFieldTypeConfigurations>
+@inject IHtmlLocalizer<EntityDynamicFieldModuleResource> L
+
+<abp-select asp-for="OptionButtonType" title="@L["OptionButtonType"]" />
+<abp-input asp-for="MinSelection" title="@L["MinSelection"]" />
+<abp-input asp-for="MaxSelection" title="@L["MaxSelection"]" />

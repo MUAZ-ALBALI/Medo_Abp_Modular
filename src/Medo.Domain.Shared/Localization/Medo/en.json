@@ -82,7 +82,8 @@
     "Welcome": "Welcome",
 
     //Custom For Medo
-
+    "en": "English",
+    "ar": "Arabic",
     //Hangfire
     "Permission:Hangfire": "Hangfire",
     "Menu:Hangfire": "Hangfire",

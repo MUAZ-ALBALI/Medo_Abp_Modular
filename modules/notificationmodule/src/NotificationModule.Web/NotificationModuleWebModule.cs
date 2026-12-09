@@ -37,7 +37,10 @@ public class NotificationModuleWebModule : AbpModule
     {
         context.Services.PreConfigure<AbpMvcDataAnnotationsLocalizationOptions>(options =>
         {
-            options.AddAssemblyResource(typeof(NotificationModuleResource), typeof(NotificationModuleWebModule).Assembly);
+            options.AddAssemblyResource(typeof(NotificationModuleResource),
+                typeof(NotificationModuleDomainSharedModule).Assembly,
+                typeof(NotificationModuleApplicationContractsModule).Assembly,
+                typeof(NotificationModuleWebModule).Assembly);
         });
 
         PreConfigure<IMvcBuilder>(mvcBuilder =>

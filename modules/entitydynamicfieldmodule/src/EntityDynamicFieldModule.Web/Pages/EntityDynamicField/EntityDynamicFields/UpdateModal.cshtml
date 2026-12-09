@@ -36,10 +36,14 @@
 
             <abp-input asp-for="DynamicFieldViewModel.IsRequired" />
 
-            @if(Model.DynamicFieldViewModel.Configurations.Length > 2)
-            {
-                <abp-input asp-for="DynamicFieldViewModel.Configurations" text-area rows="5" dir="ltr" />
-            }
+            <fieldset class="border rounded-4 p-3 mt-3">
+                <legend class="px-1 h5 mb-0">@L["Configurations"]</legend>
+
+                <abp-input type="hidden" asp-for="DynamicFieldViewModel.Configurations" add-margin-bottom-class="false" />
+
+                @await Html.PartialAsync($"_{Model.DynamicFieldType.Replace("DynamicFieldTypeConfigurations", "")}Configurations", Model.ConfigurationViewModel,
+                    new ViewDataDictionary(ViewData) { TemplateInfo = { HtmlFieldPrefix = "ConfigurationViewModel" } })
+            </fieldset>
 
         </abp-modal-body>
         <abp-modal-footer buttons="@(AbpModalButtons.Cancel | AbpModalButtons.Save)"></abp-modal-footer>

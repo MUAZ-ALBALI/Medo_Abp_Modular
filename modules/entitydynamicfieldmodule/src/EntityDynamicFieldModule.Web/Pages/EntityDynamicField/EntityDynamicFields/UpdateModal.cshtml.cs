@@ -1,5 +1,6 @@
 using Core.MultiLingual;
 using EntityDynamicFieldModule.EntityDynamicFields;
+using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -27,6 +28,8 @@ public class UpdateModalModel : EntityDynamicFieldModulePageModel
 
     [BindProperty]
     public DynamicFieldCreateUpdateDto DynamicFieldViewModel { get; set; }
+
+    public IDynamicFieldTypeConfigurations ConfigurationViewModel { get; set; }
 
     private readonly ILanguageProvider _languageProvider;
     private readonly IEntityDynamicFieldAppService _entityDynamicFieldAppService;
@@ -68,6 +71,16 @@ public class UpdateModalModel : EntityDynamicFieldModulePageModel
             DynamicFieldType = DynamicFieldViewModel.DynamicFieldType;
         }
 
+        var configurationType = await _entityDynamicFieldAppService.GetConfigurationTypeAsync(DynamicFieldType);
+        if (configurationType != null)
+        {
+            var configuration = JsonConvert.DeserializeObject(DynamicFieldViewModel.Configurations, configurationType)
+                ?? throw new JsonSerializationException("The dynamic field configuration must be a JSON object.");
+
+            ConfigurationViewModel = configuration as IDynamicFieldTypeConfigurations
+                ?? throw new JsonSerializationException($"Configuration type '{configurationType.Name}' must implement {nameof(IDynamicFieldTypeConfigurations)}.");
+        }
+
         DynamicFieldType_LocalizationItemKey = (await _entityDynamicFieldAppService.GetDynamicFieldTypesAsync()).FirstOrDefault(x => x.Name == DynamicFieldType).LocalizationKey;
 
         return Page();
@@ -75,8 +88,32 @@ public class UpdateModalModel : EntityDynamicFieldModulePageModel
 
     public async Task<NoContentResult> OnPostAsync()
     {
-        ValidateModel();
+        var configurationType = await _entityDynamicFieldAppService.GetConfigurationTypeAsync(DynamicFieldViewModel.DynamicFieldType);
+        if (configurationType != null)
+        {
+            var configurations = JObject.Parse(DynamicFieldViewModel.Configurations);
+            var form = await Request.ReadFormAsync();
 
+            foreach (var property in configurationType.GetProperties())
+            {
+                if (!form.TryGetValue($"{nameof(ConfigurationViewModel)}.{property.Name}", out var values) || values.Count == 0)
+                    continue;
+
+                var existingProperty = configurations.Property(property.Name, StringComparison.OrdinalIgnoreCase);
+                if (existingProperty == null)
+                {
+                    configurations.Add(property.Name, values.FirstOrDefault().ToString());
+                }
+                else
+                {
+                    existingProperty.Value = values.FirstOrDefault().ToString();
+                }
+            }
+
+            DynamicFieldViewModel.Configurations = configurations.ToString(Formatting.None);
+        }
+
+        ValidateModel();
         await _entityDynamicFieldAppService.UpdateAsync(DynamicFieldViewModel);
 
         return NoContent();

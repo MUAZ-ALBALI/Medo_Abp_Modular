@@ -47,6 +47,14 @@ public class EntityDynamicFieldAppService : EntityDynamicFieldModuleAppService, 
         return _entityDynamicFieldTypeOptions.GetDefinitions();
     }
 
+    public async Task<Type> GetConfigurationTypeAsync(string dynamicFieldTypeDefinitionName)
+    {
+        var provider = _entityDynamicFieldTypeProviderResolver.Resolve(dynamicFieldTypeDefinitionName);
+        var configurations = await provider.CreateConfigurationsObjectOrNullAsync();
+
+        return configurations?.GetType();
+    }
+
     public async Task<string> GetConfigurationJsonTemplateAsync(string dynamicFieldTypeDefinitionName)
     {
         var provider = _entityDynamicFieldTypeProviderResolver.Resolve(dynamicFieldTypeDefinitionName);

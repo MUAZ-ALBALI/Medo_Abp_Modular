@@ -1,0 +1,7 @@
+@inherits Microsoft.AspNetCore.Mvc.Razor.RazorPage<EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.FileBox.FileBoxDynamicFieldTypeConfigurations>
+@inject IHtmlLocalizer<EntityDynamicFieldModuleResource> L
+
+<abp-input asp-for="AcceptFiles" title="@L["AcceptFiles"]" />
+<abp-input asp-for="AllowedExtensions" title="@L["AllowedExtensions"]" />
+<abp-input asp-for="ItemLimit" title="@L["ItemLimit"]" />
+<abp-input asp-for="SizeLimit" title="@L["SizeLimit"]" />

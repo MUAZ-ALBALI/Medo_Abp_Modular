@@ -31,7 +31,12 @@ public class EntityDynamicFieldModuleWebModule : AbpModule
     {
         context.Services.PreConfigure<AbpMvcDataAnnotationsLocalizationOptions>(options =>
         {
-            options.AddAssemblyResource(typeof(EntityDynamicFieldModuleResource), typeof(EntityDynamicFieldModuleWebModule).Assembly);
+            options.AddAssemblyResource(
+                typeof(EntityDynamicFieldModuleResource),
+                typeof(EntityDynamicFieldModuleDomainSharedModule).Assembly,
+                typeof(EntityDynamicFieldModuleApplicationContractsModule).Assembly,
+                typeof(EntityDynamicFieldModuleWebModule).Assembly
+            );
         });
 
         PreConfigure<IMvcBuilder>(mvcBuilder =>

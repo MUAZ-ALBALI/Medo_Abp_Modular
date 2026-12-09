@@ -1,0 +1,6 @@
+@inherits Microsoft.AspNetCore.Mvc.Razor.RazorPage<EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.NumberBox.NumberBoxDynamicFieldTypeConfigurations>
+@inject IHtmlLocalizer<EntityDynamicFieldModuleResource> L
+
+<abp-input asp-for="DecimalPlaces" title="@L["DecimalPlaces"]" />
+<abp-input asp-for="MinValue" title="@L["MinValue"]" />
+<abp-input asp-for="MaxValue" title="@L["MaxValue"]" />

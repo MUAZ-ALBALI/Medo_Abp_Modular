@@ -40,7 +40,8 @@
     "ChoosePhoto": "اختر صورة",
 
     //Custom For Medo
-
+    "en": "English",
+    "ar": "العربية",
     //Hangfire
     "Permission:Hangfire": "Hangfire",
     "Menu:Hangfire": "Hangfire",

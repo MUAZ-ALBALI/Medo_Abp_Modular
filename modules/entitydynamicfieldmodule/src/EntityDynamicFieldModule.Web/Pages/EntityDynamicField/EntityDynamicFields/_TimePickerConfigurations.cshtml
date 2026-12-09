@@ -1,0 +1,5 @@
+@using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.TimePicker
+@inherits Microsoft.AspNetCore.Mvc.Razor.RazorPage<EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.TimePicker.TimePickerDynamicFieldTypeConfigurations>
+@inject IHtmlLocalizer<EntityDynamicFieldModuleResource> L
+
+<abp-select asp-for="TimeDimension" title="@L["TimeDimension"]" />

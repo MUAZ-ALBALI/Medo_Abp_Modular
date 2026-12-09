@@ -1,6 +1,6 @@
 ﻿namespace EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.OptionButtons;
 
-public class OptionButtonsDynamicFieldTypeConfigurations
+public class OptionButtonsDynamicFieldTypeConfigurations : IDynamicFieldTypeConfigurations
 {
     public OptionButtonType OptionButtonType { get; set; }
 

@@ -31,7 +31,7 @@ public class FileBoxDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, ISc
 
     public override async Task ValidateTemplateAsync(IEntityDynamicFieldMetadata metadata)
     {
-        var configurations = GetConfigurations<BaseAttachmentsSettingsDto>(metadata);
+        var configurations = GetConfigurations<FileBoxDynamicFieldTypeConfigurations>(metadata);
 
         var settings = await _attachmentSettingsManager.GetSettingsAsync(EntityDynamicFieldsAttachmentOwner.EntityDynamicField_FileBox);
 
@@ -72,7 +72,7 @@ public class FileBoxDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, ISc
             return Task.CompletedTask;
         }
 
-        var configurations = GetConfigurations<BaseAttachmentsSettingsDto>(metadata);
+        var configurations = GetConfigurations<FileBoxDynamicFieldTypeConfigurations>(metadata);
 
         if (configurations.ItemLimit < value.Split(FileBoxDynamicFieldTypeProviderKey.FileIdSeparator, StringSplitOptions.RemoveEmptyEntries).Length)
         {
@@ -87,7 +87,7 @@ public class FileBoxDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, ISc
     {
         var settings = await _attachmentSettingsManager.GetSettingsAsync(EntityDynamicFieldsAttachmentOwner.EntityDynamicField_FileBox);
 
-        return new BaseAttachmentsSettingsDto
+        return new FileBoxDynamicFieldTypeConfigurations
         {
             AcceptFiles = settings.AcceptFiles,
             AllowedExtensions = settings.AllowedExtensions,

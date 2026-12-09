@@ -1,6 +1,6 @@
 ﻿namespace EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.Textarea;
 
-public class TextareaDynamicFieldTypeConfigurations
+public class TextareaDynamicFieldTypeConfigurations : IDynamicFieldTypeConfigurations
 {
     public int Rows { get; set; } = 3;
 

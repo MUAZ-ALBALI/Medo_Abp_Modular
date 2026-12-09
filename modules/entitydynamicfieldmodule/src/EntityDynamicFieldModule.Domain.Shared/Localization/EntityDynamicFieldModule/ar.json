@@ -1,6 +1,8 @@
 {
   "culture": "ar",
   "texts": {
+    "en": "English",
+    "ar": "العربية",
     //AttachmentOwner
     "AttachmentOwner.EntityDynamicField_FileBox": "صورة الحقل الديناميكي",
     "AttachmentOwner.EntityDynamicField_Textarea": "صورة محرر الحقل الديناميكي",
@@ -74,6 +76,23 @@
     "Info:ThereIsNoItems": "لا توجد عناصر",
     "Info:ThereIsNoValues": "لا توجد قيم",
     "Info:DoesNotSupportValues": "لا يدعم القيم",
-    "SuccessfullyReordered": "تم إعادة الترتيب بنجاح"
+    "SuccessfullyReordered": "تم إعادة الترتيب بنجاح",
+    //Configurations
+    "RegexPattern": "نمط التعبير النمطي",
+    "AcceptFiles": "الملفات المقبولة",
+    "AllowedExtensions": "الامتدادات المسموح بها",
+    "ItemLimit": "الحد الأقصى للعناصر",
+    "SizeLimit": "الحد الأقصى للحجم",
+    "Decimal Places": "المنازل العشرية",
+    "MinValue": "الحد الأدنى للقيمة",
+    "MaxValue": "الحد الأقصى للقيمة",
+    "OptionButtonType": "نوع زر الخيار",
+    "MinSelection": "الحد الأدنى للاختيار",
+    "MaxSelection": "الحد الأقصى للاختيار",
+    "MinLength": "الحد الأدنى للطول",
+    "MaxLength": "الحد الأقصى للطول",
+    "Rows": "الصفوف",
+    "IsEditor": "محرر",
+    "Time Dimension": "البعد الزمني"
   }
 }

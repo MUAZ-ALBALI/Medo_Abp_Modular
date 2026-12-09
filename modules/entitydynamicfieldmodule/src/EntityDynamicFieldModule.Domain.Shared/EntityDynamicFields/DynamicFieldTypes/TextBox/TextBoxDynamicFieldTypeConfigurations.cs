@@ -2,7 +2,7 @@
 
 namespace EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.TextBox;
 
-public class TextBoxDynamicFieldTypeConfigurations
+public class TextBoxDynamicFieldTypeConfigurations : IDynamicFieldTypeConfigurations
 {
     public int? MinLength { get; set; }
     public int? MaxLength { get; set; }

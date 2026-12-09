@@ -9,6 +9,7 @@ namespace EntityDynamicFieldModule.EntityDynamicFields;
 public interface IEntityDynamicFieldAppService : IApplicationService
 {
     Task<List<DynamicFieldTypeDefinition>> GetDynamicFieldTypesAsync();
+    Task<Type> GetConfigurationTypeAsync(string dynamicFieldTypeDefinitionName);
     Task<string> GetConfigurationJsonTemplateAsync(string dynamicFieldTypeDefinitionName);
 
     Task<PagedResultDto<EntityDynamicFieldDto>> GetListAsync(GetDynamicFieldsFilterListDto input);

@@ -1,0 +1,5 @@
+﻿namespace EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes;
+
+public interface IDynamicFieldTypeConfigurations
+{
+}

@@ -30,7 +30,10 @@ public class BaseModuleWebModule : AbpModule
     {
         context.Services.PreConfigure<AbpMvcDataAnnotationsLocalizationOptions>(options =>
         {
-            options.AddAssemblyResource(typeof(BaseModuleResource), typeof(BaseModuleWebModule).Assembly);
+            options.AddAssemblyResource(typeof(BaseModuleResource),
+                typeof(BaseModuleDomainSharedModule).Assembly,
+                typeof(BaseModuleApplicationContractsModule).Assembly,
+                typeof(BaseModuleWebModule).Assembly);
         });
 
         PreConfigure<IMvcBuilder>(mvcBuilder =>
