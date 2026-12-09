@@ -49,7 +49,7 @@ public class FileBoxDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, ISc
                 .WithData("item", metadata.Name)
                 .WithData("allowedExtensions", settings.AllowedExtensions);
 
-        if (configurations.ItemLimit > settings.SizeLimit)
+        if (configurations.SizeLimit > settings.SizeLimit)
             throw new BusinessException(EntityDynamicFieldModuleErrorCodes.FileBoxInvalidSizeLimit)
               .WithData("item", metadata.Name)
               .WithData("sizeLimit", settings.SizeLimit);
