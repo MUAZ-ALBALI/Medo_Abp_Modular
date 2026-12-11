@@ -277,7 +277,7 @@ The provider is responsible for server-side validation. A provider registration 
 
 ![Dynamic field management list](entityDynamicField-list.png)
 
-**Create/Edit form with configured dynamic fields**
+**Create/Edit form with configured dynamic field types**
 
 ![Dynamic field form integration](features.png)
 
