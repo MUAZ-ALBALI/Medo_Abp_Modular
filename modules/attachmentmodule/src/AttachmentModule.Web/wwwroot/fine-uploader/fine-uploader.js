@@ -93,8 +93,8 @@ function initFineUploader(elementId, inputUuids_name, ownerId, attachmentOwner, 
         thumbnails: {
             placeholders: {
                 waitUntilResponse: true,
-                waitingPath: 'https://raw.githubusercontent.com/recca0120/upload/master/docs/demo/js/fine-uploader/placeholders/waiting-generic.png',
-                notAvailablePath: 'https://raw.githubusercontent.com/recca0120/upload/master/docs/demo/js/fine-uploader/placeholders/not_available-generic.png'
+                waitingPath: '/fine-uploader/waiting-generic.png',
+                notAvailablePath: '/fine-uploader/not_available-generic.png'
             }
         },
         //scaling: {

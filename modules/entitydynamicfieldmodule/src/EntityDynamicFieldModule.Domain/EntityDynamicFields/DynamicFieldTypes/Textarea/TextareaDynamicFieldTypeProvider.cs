@@ -23,8 +23,7 @@ public class TextareaDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IS
     {
         var configurations = GetConfigurations<TextareaDynamicFieldTypeConfigurations>(metadata);
 
-        if (configurations.MinLength.HasValue && configurations.MaxLength.HasValue &&
-            configurations.MinLength > configurations.MaxLength)
+        if (configurations.MinLength > configurations.MaxLength)
         {
             throw new BusinessException(EntityDynamicFieldModuleErrorCodes.TextareaInvalidMaxLength)
                 .WithData("item", metadata.Name);
@@ -46,13 +45,12 @@ public class TextareaDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IS
 
         var configurations = GetConfigurations<TextareaDynamicFieldTypeConfigurations>(metadata);
 
-        if (configurations.MinLength.HasValue && !isEmptyValue && value.Length < configurations.MinLength ||
-            (configurations.MaxLength.HasValue && !isEmptyValue && value.Length > configurations.MaxLength))
+        if (value.Length < configurations.MinLength || value.Length > configurations.MaxLength)
         {
             throw new BusinessException(EntityDynamicFieldModuleErrorCodes.TextareaInvalidValueLength)
                 .WithData("item", metadata.Name)
-                .WithData("min", configurations.MinLength ?? 0)
-                .WithData("max", configurations.MaxLength.HasValue ? configurations.MaxLength.Value : "∞");
+                .WithData("min", configurations.MinLength)
+                .WithData("max", configurations.MaxLength);
         }
 
         return Task.CompletedTask;
