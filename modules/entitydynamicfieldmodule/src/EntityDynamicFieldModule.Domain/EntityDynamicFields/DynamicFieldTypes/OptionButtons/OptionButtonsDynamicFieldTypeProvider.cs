@@ -36,8 +36,7 @@ public class OptionButtonsDynamicFieldTypeProvider : DynamicFieldTypeProviderBas
                 .WithData("item", metadata.Name);
         }
 
-        if (configurations.MinSelection.HasValue && configurations.MaxSelection.HasValue &&
-            configurations.MinSelection > configurations.MaxSelection)
+        if (configurations.MinSelection > configurations.MaxSelection)
         {
             throw new BusinessException(EntityDynamicFieldModuleErrorCodes.OptionButtonsInvalidMaxSelection)
                 .WithData("item", metadata.Name);
@@ -64,7 +63,7 @@ public class OptionButtonsDynamicFieldTypeProvider : DynamicFieldTypeProviderBas
 
         var configurations = GetConfigurations<OptionButtonsDynamicFieldTypeConfigurations>(metadata);
 
-        var selections = configurations.OptionButtonType == OptionButtonType.MultiSelect
+        var selections = new[] { OptionButtonType.MultiSelect, OptionButtonType.Grouped_CheckBox }.Contains(configurations.OptionButtonType)
             ? value.Split(OptionButtonsDynamicFieldTypeProviderKey.SelectionSeparator, StringSplitOptions.RemoveEmptyEntries)
             : isEmptyValue ? [] : [value];
 
@@ -88,15 +87,14 @@ public class OptionButtonsDynamicFieldTypeProvider : DynamicFieldTypeProviderBas
                     .WithData("item", metadata.Name);
             }
         }
-        else if (configurations.OptionButtonType == OptionButtonType.MultiSelect)
+        else if (new[] { OptionButtonType.MultiSelect, OptionButtonType.Grouped_CheckBox }.Contains(configurations.OptionButtonType))
         {
-            if ((configurations.MinSelection.HasValue && selections.Length < configurations.MinSelection) ||
-                (configurations.MaxSelection.HasValue && selections.Length > configurations.MaxSelection))
+            if (selections.Length < configurations.MinSelection || selections.Length > configurations.MaxSelection)
             {
                 throw new BusinessException(EntityDynamicFieldModuleErrorCodes.OptionButtonsInvalidOptionQuantitySelected)
                     .WithData("item", metadata.Name)
-                    .WithData("min", configurations.MinSelection ?? 0)
-                    .WithData("max", configurations.MaxSelection.HasValue ? configurations.MaxSelection.Value : "∞");
+                    .WithData("min", configurations.MinSelection)
+                    .WithData("max", configurations.MaxSelection);
             }
         }
     }

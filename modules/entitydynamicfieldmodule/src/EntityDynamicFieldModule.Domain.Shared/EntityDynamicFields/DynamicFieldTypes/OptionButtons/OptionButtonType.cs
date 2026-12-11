@@ -6,5 +6,7 @@ public enum OptionButtonType
 
     Select = 1,
 
-    MultiSelect = 2
+    MultiSelect = 2,
+
+    Grouped_CheckBox = 3,
 }
