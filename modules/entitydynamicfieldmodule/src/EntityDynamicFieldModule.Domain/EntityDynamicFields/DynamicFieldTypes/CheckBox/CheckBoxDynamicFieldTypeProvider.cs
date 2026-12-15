@@ -38,7 +38,7 @@ public class CheckBoxDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IS
         var value = dynamicFieldValues.DynamicFieldValues[metadata.Code]?.ToString();
         var isEmptyValue = value.IsNullOrWhiteSpace();
 
-        if (isEmptyValue)
+        if (metadata.IsRequired && (isEmptyValue || !value.Equals(TrueValue, StringComparison.InvariantCultureIgnoreCase)))
         {
             throw new BusinessException(EntityDynamicFieldModuleErrorCodes.DynamicFieldTypeValueIsRequired)
                 .WithData("item", metadata.Name);

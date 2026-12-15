@@ -19,7 +19,7 @@ partial class MedoDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261202105127_addTranslationsToBook";
+    public override string LastMigrationId => "20261214134813_AddParentIdtoEntityDynamicFields";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -182,13 +182,51 @@ partial class MedoDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Order")
                     .HasColumnType("integer");
 
+                b.Property<Guid?>("ParentId")
+                    .HasColumnType("uuid");
+
                 b.Property<Guid?>("TenantId")
                     .HasColumnType("uuid")
                     .HasColumnName("TenantId");
 
+                b.ComplexCollection(typeof(List<Dictionary<string, object>>), "DynamicFieldOptions", "EntityDynamicFieldModule.EntityDynamicFields.EntityDynamicField.DynamicFieldOptions#DynamicFieldOption", b1 =>
+                    {
+                        b1.Property<bool>("IsDeleted");
+
+                        b1.Property<string>("Option");
+
+                        b1.Property<Guid>("OptionId");
+
+                        b1.ComplexCollection(typeof(List<Dictionary<string, object>>), "Translations", "EntityDynamicFieldModule.EntityDynamicFields.EntityDynamicField.DynamicFieldOptions#DynamicFieldOption.Translations#DynamicFieldOptionTranslation", b2 =>
+                            {
+                                b2.Property<string>("Language");
+
+                                b2.Property<string>("Option");
+                            });
+
+                        b1
+                            .ToJson("DynamicFieldOptions")
+                            .HasColumnType("jsonb");
+                    });
+
+                b.ComplexCollection(typeof(List<Dictionary<string, object>>), "Translations", "EntityDynamicFieldModule.EntityDynamicFields.EntityDynamicField.Translations#DynamicFieldTranslation", b1 =>
+                    {
+                        b1.Property<string>("InfoText");
+
+                        b1.Property<string>("Language");
+
+                        b1.Property<string>("Name");
+
+                        b1
+                            .ToJson("Translations")
+                            .HasColumnType("jsonb");
+                    });
+
                 b.HasKey("Id");
 
                 b.HasIndex("EntityName");
+
+                b.HasIndex("ParentId");
 
                 b.HasIndex("TenantId");
 
@@ -308,6 +346,17 @@ partial class MedoDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("Type")
                     .HasColumnType("integer");
+
+                b.ComplexCollection(typeof(List<Dictionary<string, object>>), "Translations", "Medo.Books.Book.Translations#BookTranslation", b1 =>
+                    {
+                        b1.Property<string>("Language");
+
+                        b1.Property<string>("Name");
+
+                        b1
+                            .ToJson("Translations")
+                            .HasColumnType("jsonb");
+                    });
 
                 b.HasKey("Id");
 
@@ -4974,82 +5023,10 @@ partial class MedoDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("EntityDynamicFieldModule.EntityDynamicFields.EntityDynamicField", b =>
             {
-                b.OwnsMany("EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldOption", "DynamicFieldOptions", b1 =>
-                    {
-                        b1.Property<Guid>("EntityDynamicFieldId");
-
-                        b1.Property<int>("__synthesizedOrdinal")
-                            .ValueGeneratedOnAdd();
-
-                        b1.Property<bool>("IsDeleted");
-
-                        b1.Property<string>("Option");
-
-                        b1.Property<Guid>("OptionId");
-
-                        b1.HasKey("EntityDynamicFieldId", "__synthesizedOrdinal");
-
-                        b1.ToTable("EntityDynamicFieldModule_EntityDynamicField");
-
-                        b1
-                            .ToJson("DynamicFieldOptions")
-                            .HasColumnType("jsonb");
-
-                        b1.WithOwner()
-                            .HasForeignKey("EntityDynamicFieldId");
-
-                        b1.OwnsMany("EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldOptionTranslation", "Translations", b2 =>
-                            {
-                                b2.Property<Guid>("DynamicFieldOptionEntityDynamicFieldId");
-
-                                b2.Property<int>("DynamicFieldOption__synthesizedOrdinal");
-
-                                b2.Property<int>("__synthesizedOrdinal")
-                                    .ValueGeneratedOnAdd();
-
-                                b2.Property<string>("Language");
-
-                                b2.Property<string>("Option");
-
-                                b2.HasKey("DynamicFieldOptionEntityDynamicFieldId", "DynamicFieldOption__synthesizedOrdinal", "__synthesizedOrdinal");
-
-                                b2.ToTable("EntityDynamicFieldModule_EntityDynamicField");
-
-                                b2.WithOwner()
-                                    .HasForeignKey("DynamicFieldOptionEntityDynamicFieldId", "DynamicFieldOption__synthesizedOrdinal");
-                            });
-
-                        b1.Navigation("Translations");
-                    });
-
-                b.OwnsMany("EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTranslation", "Translations", b1 =>
-                    {
-                        b1.Property<Guid>("EntityDynamicFieldId");
-
-                        b1.Property<int>("__synthesizedOrdinal")
-                            .ValueGeneratedOnAdd();
-
-                        b1.Property<string>("InfoText");
-
-                        b1.Property<string>("Language");
-
-                        b1.Property<string>("Name");
-
-                        b1.HasKey("EntityDynamicFieldId", "__synthesizedOrdinal");
-
-                        b1.ToTable("EntityDynamicFieldModule_EntityDynamicField");
-
-                        b1
-                            .ToJson("Translations")
-                            .HasColumnType("jsonb");
-
-                        b1.WithOwner()
-                            .HasForeignKey("EntityDynamicFieldId");
-                    });
-
-                b.Navigation("DynamicFieldOptions");
-
-                b.Navigation("Translations");
+                b.HasOne("EntityDynamicFieldModule.EntityDynamicFields.EntityDynamicField", null)
+                    .WithMany("Children")
+                    .HasForeignKey("ParentId")
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
         modelBuilder.Entity("Medo.Books.Book", b =>
@@ -5059,31 +5036,6 @@ partial class MedoDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("AuthorId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
-
-                b.OwnsMany("Medo.Books.BookTranslation", "Translations", b1 =>
-                    {
-                        b1.Property<Guid>("BookId");
-
-                        b1.Property<int>("__synthesizedOrdinal")
-                            .ValueGeneratedOnAdd();
-
-                        b1.Property<string>("Language");
-
-                        b1.Property<string>("Name");
-
-                        b1.HasKey("BookId", "__synthesizedOrdinal");
-
-                        b1.ToTable("App_Books");
-
-                        b1
-                            .ToJson("Translations")
-                            .HasColumnType("jsonb");
-
-                        b1.WithOwner()
-                            .HasForeignKey("BookId");
-                    });
-
-                b.Navigation("Translations");
             });
 
         modelBuilder.Entity("Volo.AIManagement.Workspaces.WorkspaceMcpServer", b =>
@@ -5345,6 +5297,11 @@ partial class MedoDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("TenantId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("EntityDynamicFieldModule.EntityDynamicFields.EntityDynamicField", b =>
+            {
+                b.Navigation("Children");
             });
 
         modelBuilder.Entity("Volo.AIManagement.Workspaces.Workspace", b =>

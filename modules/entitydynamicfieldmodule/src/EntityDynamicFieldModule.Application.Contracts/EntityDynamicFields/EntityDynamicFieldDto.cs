@@ -1,4 +1,4 @@
-﻿using Core.MultiLingual;
+using Core.MultiLingual;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -26,6 +26,9 @@ public class EntityDynamicFieldDto : FullAuditedEntityDto<Guid>, IEntityDynamicF
     public string Configurations { get; set; } = "{}";
 
     public int Order { get; set; }
+
+    public Guid? ParentId { get; set; }
+    public List<EntityDynamicFieldDto> Children { get; set; } = [];
 
     public List<DynamicFieldOptionDto> DynamicFieldOptions { get; set; } = [];
 

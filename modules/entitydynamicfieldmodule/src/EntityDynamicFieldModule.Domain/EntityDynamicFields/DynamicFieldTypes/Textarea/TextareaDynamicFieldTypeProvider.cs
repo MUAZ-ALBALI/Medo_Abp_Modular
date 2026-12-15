@@ -43,6 +43,11 @@ public class TextareaDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IS
                 .WithData("item", metadata.Name);
         }
 
+        if (isEmptyValue)
+        {
+            return Task.CompletedTask;
+        }
+
         var configurations = GetConfigurations<TextareaDynamicFieldTypeConfigurations>(metadata);
 
         if (value.Length < configurations.MinLength || value.Length > configurations.MaxLength)

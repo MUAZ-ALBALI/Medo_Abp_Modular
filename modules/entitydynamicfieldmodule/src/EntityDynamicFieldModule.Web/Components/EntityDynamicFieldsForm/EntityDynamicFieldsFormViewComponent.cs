@@ -40,7 +40,7 @@ public class EntityDynamicFieldsFormViewComponent : AbpViewComponent
             DynamicFieldValues = dynamicFieldValues
         };
 
-        foreach (var item in list.Items)
+        foreach (var item in model.DynamicFields)
         {
             if (!model.DynamicFieldValues.Any(x => x.Key == item.Code))
                 model.DynamicFieldValues.Add(item.Code, default);

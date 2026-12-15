@@ -38,6 +38,9 @@ public class EntityDynamicField : FullAuditedAggregateRoot<Guid>, IMultiLingualO
 
     public int Order { get; set; }
 
+    public Guid? ParentId { get; set; }
+    public virtual ICollection<EntityDynamicField> Children { get; set; } = [];
+
     public List<DynamicFieldOption> DynamicFieldOptions { get; set; } = [];
 
     public List<DynamicFieldTranslation> Translations { get; set; } = [];

@@ -13,6 +13,7 @@
 
     var ownerId = Model.EntityId.IsNullOrWhiteSpace() ? null : 
         $"{Model.EntityName}{FileBoxDynamicFieldTypeProviderKey.OwnerIdSeparator}{Model.EntityId}{FileBoxDynamicFieldTypeProviderKey.OwnerIdSeparator}{attrCode}";
+    var uploaderName = $"FineUploader_{attr.EntityName}_{Model.EntityId}_{attrCode}";
 }
 
 <abp-column size-md="@(ColumnSize)attr.ColumnSize" class="mb-3">
@@ -31,14 +32,14 @@
 
         initFineUploader(
             "EntityDynamicField_@(Model.EntityId)_@Html.IdFor(x => x.DynamicFieldValues[attrCode])",
-            "FineUploader_@(attr.EntityName)_@(attrCode)",
+            "@uploaderName",
             "@ownerId",
             "@EntityDynamicFieldModule.EntityDynamicFields.EntityDynamicFieldsAttachmentOwner.EntityDynamicField_FileBox",
             true,
             true,
             function (id, fileName, response, xhr) {
                 let ids = [];
-                $(`[name="FineUploader_@(attr.EntityName)_@(attrCode)"]`).each(function (index, element) {
+                $(`[name="@uploaderName"]`).each(function (index, element) {
                     ids.push(element.value);
                 });
 
@@ -46,7 +47,7 @@
             },
             function (id, xhr, isError) {
                 let ids = [];
-                $(`[name="FineUploader_@(attr.EntityName)_@(attrCode)"]`).each(function (index, element) {
+                $(`[name="@uploaderName"]`).each(function (index, element) {
                     ids.push(element.value);
                 });
 

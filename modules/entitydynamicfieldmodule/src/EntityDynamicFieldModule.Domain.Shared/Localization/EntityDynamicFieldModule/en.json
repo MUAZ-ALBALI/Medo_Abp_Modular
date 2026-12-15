@@ -63,7 +63,9 @@
     "DynamicFieldType.CheckBox": "Check Box",
     "DynamicFieldType.OptionButtons": "Option Buttons",
     "DynamicFieldType.FileBox": "File Box",
+    "DynamicFieldType.Repeater": "Repeater",
     "Options": "Options",
+    "Children": "Children",
     "Filter": "Filter",
     "Choose": "Choose",
     "New": "New",
@@ -76,6 +78,7 @@
     "Info:ThereIsNoItems": "There Is No Items",
     "Info:ThereIsNoValues": "There is no values",
     "Info:DoesNotSupportValues": "Does not support values",
+    "Info:DoesNotSupportChildren": "Does not support children",
     "SuccessfullyReordered": "Successfully Reordered",
     //Configurations
     "RegexPattern": "Regex Pattern",

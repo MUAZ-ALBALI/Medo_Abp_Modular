@@ -9,11 +9,10 @@
     <abp-modal centered="true" scrollable="true" size="Default">
         <abp-modal-header title="@(L[Model.Id == Guid.Empty ? "Create" : "Update"].Value + " (" + L[Model.DynamicFieldType_LocalizationItemKey].Value + ")")"></abp-modal-header>
         <abp-modal-body>
-            <abp-input type="hidden" asp-for="EntityName" add-margin-bottom-class="false" />
             <abp-input type="hidden" asp-for="DynamicFieldViewModel.EntityName" add-margin-bottom-class="false" />
             <abp-input type="hidden" asp-for="DynamicFieldViewModel.DynamicFieldType" add-margin-bottom-class="false" />
+            <abp-input type="hidden" asp-for="DynamicFieldViewModel.ParentId" add-margin-bottom-class="false" />
             <abp-input type="hidden" asp-for="DynamicFieldViewModel.Id" add-margin-bottom-class="false" />
-            <abp-input type="hidden" asp-for="DynamicFieldViewModel.Order" add-margin-bottom-class="false" />
 
             <abp-tabs name="update-DynamicField-modal-tabs">
                 <abp-tab title="@L[DefaultLanguage].Value">
@@ -31,6 +30,8 @@
             </abp-tabs>
 
             <abp-input asp-for="DynamicFieldViewModel.Code" readonly="@(Model.DynamicFieldViewModel.Id != Guid.Empty)" />
+
+            <abp-input type="@(Model.DynamicFieldViewModel.ParentId.HasValue ? "number" : "hidden")" asp-for="DynamicFieldViewModel.Order" add-margin-bottom-class="@(!Model.DynamicFieldViewModel.ParentId.HasValue)" />
 
             <abp-select asp-for="DynamicFieldViewModel.ColumnSize" asp-items="Html.GetEnumSelectList<ColumnSize>()" select2="true" />
 

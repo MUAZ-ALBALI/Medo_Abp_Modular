@@ -22,6 +22,8 @@ public static class EntityDynamicFieldModuleDbContextModelCreatingExtensions
 
             b.HasIndex(x => x.EntityName);
 
+            b.HasOne<EntityDynamicField>().WithMany(x => x.Children).HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.Cascade);
+
             b.ComplexCollection(x => x.Translations, option =>
             {
                 option.ToJson();

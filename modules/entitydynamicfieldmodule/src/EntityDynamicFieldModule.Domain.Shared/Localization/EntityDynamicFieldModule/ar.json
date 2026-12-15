@@ -63,7 +63,9 @@
     "DynamicFieldType.CheckBox": "خانة اختيار",
     "DynamicFieldType.OptionButtons": "إختيار من متعدد",
     "DynamicFieldType.FileBox": "ملف",
+    "DynamicFieldType.Repeater": "مجموعة تكرار",
     "Options": "خيارات",
+    "Children": "الحقول الفرعية",
     "Filter": "فلتر",
     "Choose": "اختر",
     "New": "جديد",
@@ -76,6 +78,7 @@
     "Info:ThereIsNoItems": "لا توجد عناصر",
     "Info:ThereIsNoValues": "لا توجد قيم",
     "Info:DoesNotSupportValues": "لا يدعم القيم",
+    "Info:DoesNotSupportChildren": "لا يدعم الحقول الفرعية",
     "SuccessfullyReordered": "تم إعادة الترتيب بنجاح",
     //Configurations
     "RegexPattern": "نمط التعبير النمطي",

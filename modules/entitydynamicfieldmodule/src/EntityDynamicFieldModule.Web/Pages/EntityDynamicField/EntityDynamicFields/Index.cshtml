@@ -19,7 +19,7 @@
 @section content_toolbar {
     @if (await Authorization.IsGrantedAsync(EntityDynamicFieldModulePermissions.Update) && !Model.DynamicFieldsFilterList.EntityName.IsNullOrWhiteSpace())
     {
-        <abp-dropdown>
+        <abp-dropdown id="CreateEntityDynamicFieldDropdown">
             <abp-dropdown-button size="Small" button-type="Primary" icon="plus" text="@L["Create"].Value" />
             <abp-dropdown-menu>
                 @foreach (var item in Model.DynamicFieldTypes)

@@ -6,6 +6,9 @@
         abp.appPath + 'EntityDynamicField/EntityDynamicFields/UpdateModal'
     );
 
+    var optionsTypes = ["OptionButtons"];
+    var childrenTypes = ["Repeater"];
+
     abp.ui.extensions.entityActions.get('dynamicField').addContributor(
         function (actionList) {
             return actionList.addManyTail(
@@ -51,12 +54,31 @@
                         className: 'fa-sort-order text-center',
                     },
                     {
-                        className: 'dt-control',
-                        title: '',
+                        className: '',
+                        createdCell: function (td, cellData, rowData, rowIndex, colIndex) {
+                            if (optionsTypes.includes(rowData.dynamicFieldType)) {
+                                $(td).addClass('dt-control Options');
+                            }
+                        },
+                        title: l('Options'),
                         defaultContent: '',
                         data: 'id',
                         render: function (data, type, row) {
-                            return `<span hidden id="${row.id}">${row.id}</span>`;
+                            return `<span hidden id="Options_${row.id}">${row.id}</span>`;
+                        },
+                    },
+                    {
+                        className: '',
+                        createdCell: function (td, cellData, rowData, rowIndex, colIndex) {
+                            if (childrenTypes.includes(rowData.dynamicFieldType)) {
+                                $(td).addClass('dt-control Children');
+                            }
+                        },
+                        title: l('Children'),
+                        defaultContent: '',
+                        data: 'id',
+                        render: function (data, type, row) {
+                            return `<span hidden id="Children_${row.id}">${row.id}</span>`;
                         },
                     },
                     {
@@ -132,9 +154,6 @@
         })
     );
 
-    _updateModal.onResult(function () {
-        _dataTable.ajax.reloadEx();
-    });
 
     $('.CreateEntityDynamicField').click(function (e) {
         e.preventDefault();
@@ -176,7 +195,7 @@
 
     /////////////////////////////////////////Options/////////////////////////////////////////
 
-    _$wrapper.find('tbody').on('click', 'td.dt-control', function () {
+    _$wrapper.find('tbody').on('click', 'td.dt-control.Options', function () {
         let tr = $(this).closest('tr');
         let row = _dataTable.row(tr);
 
@@ -197,7 +216,7 @@
             tr.addClass('shown');
 
             $('.CreateOption').click(function () {
-                _optionModal.open({ fieldId: $(this).data('fieldid') })
+                _optionModal.open({ fieldId: $(this).data('fieldid'), parentId: $(this).data('parentid') })
             });
             $('.UpdateOption').click(function () {
                 _optionModal.open({ fieldId: $(this).data('fieldid'), id: $(this).data('id') })
@@ -227,12 +246,12 @@
     });
     function childFormat(d) {
         let content = `<div class="text-center">` + l('Info:DoesNotSupportValues') + `</div>`;
-        if (["OptionButtons"].includes(d.dynamicFieldType)) {
+        if (optionsTypes.includes(d.dynamicFieldType)) {
             content = `<div class="card">
                             <div class="card-body">
                                 <div class="d-flex justify-content-between my-1">
                                     <h4>${l('Options')}</h4>
-                                    <button class="btn btn-primary btn-sm CreateOption" data-fieldid="${d.id}" type="button"><i class="fa fa-plus"></i></button>
+                                    <button class="btn btn-primary btn-sm CreateOption" data-fieldid="${d.id}" data-parentid="${d.parentId}" type="button"><i class="fa fa-plus"></i></button>
                                 </div>
                                 <table class="table table-vcenter js-dataTable-responsive text-center table-hover table-bordered">`;
 
@@ -273,8 +292,8 @@
     );
 
     _optionModal.onResult(function (x, response) {
-        let tr = $('#' + response.xhr.responseJSON.fieldId).closest('tr');
-        $(tr).find('.dt-control').click();
+        let tr = $('#Options_' + response.xhr.responseJSON.fieldId).closest('tr');
+        $(tr).find('.dt-control.Options').click();
 
         let row = _dataTable.row(tr);
         var temp = row.data();
@@ -287,7 +306,147 @@
 
         row.data(temp);
 
-        $(tr).find('td.dt-control').click();
+        $(tr).find('td.dt-control.Options').click();
+
+        abp.notify.success(l('SavedSuccessfully'));
     });
+
+    /////////////////////////////////////////Children/////////////////////////////////////////
+
+    _$wrapper.find('tbody').on('click', 'td.dt-control.Children', function () {
+        let tr = $(this).closest('tr');
+        let row = _dataTable.row(tr);
+
+        let current = row.data();
+
+        $('.CreateChildren').off('click');
+        $('.UpdateChildren').off('click');
+        $('.DeleteChildren').off('click');
+
+        if (row.child.isShown()) {
+            // This row is already open - close it
+            row.child.hide();
+            tr.removeClass('shown');
+        }
+        else {
+            // Open this row
+            row.child(childFormat_Children(current)).show();
+            tr.addClass('shown');
+
+            $('.CreateChildren').click(function () {
+                _updateModal.open({ entityName: EntityName, parentId: $(this).data('fieldid'), dynamicFieldType: $(this).data('type') })
+            });
+            $('.UpdateChildren').click(function () {
+                _updateModal.open({ id: $(this).data('id') })
+            });
+            $('.DeleteChildren').click(function () {
+                let $this = $(this);
+                let id = $this.data('id');
+
+                abp.message.confirm(l('AreYouSureToDelete'))
+                    .then(function (confirmed) {
+                        if (confirmed) {
+                            _entityDynamicFieldAppService
+                                .delete(id)
+                                .then(function () {
+                                    $this.closest('tr').remove();
+                                    abp.notify.success(l('SuccessfullyDeleted'));
+
+                                    current.children.remove(current.children[current.children.findIndex(x => x.id == id)]);
+                                    row.data(temp);
+                                });
+                        }
+                    });
+
+            });
+        }
+    });
+    function childFormat_Children(d) {
+        let content = `<div class="text-center">` + l('Info:DoesNotSupportChildren') + `</div>`;
+        if (childrenTypes.includes(d.dynamicFieldType)) {
+
+            let $dropdown = '';
+            if ($('#CreateEntityDynamicFieldDropdown').length) {
+                let dropdown = $('#CreateEntityDynamicFieldDropdown').clone().removeAttr('id');
+                dropdown.find('.dropdown-toggle span').remove();
+                dropdown.find('.CreateEntityDynamicField').removeClass('CreateEntityDynamicField').addClass('CreateChildren').attr('data-fieldid', d.id);
+                $dropdown = dropdown.prop('outerHTML');
+            }
+
+            content = `<div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between my-1">
+                                <h4>${l('Children')}</h4>
+                                ${$dropdown}
+                            </div>
+                            <table class="table table-vcenter js-dataTable-responsive text-center table-hover table-bordered">`;
+
+            if (d.children.length > 0) {
+                content += `<tr>
+                                <th>${l('Code')}</th>
+                                <th>${l('Name')}</th>
+                                <th>${l('DynamicFieldType')}</th>
+                                <th>${l('IsRequired')}</th>
+                                <th></th>
+                            </tr>`;
+
+                $.each(d.children, function (index, x) {
+                    content += `
+                        <tr>
+                            <td>${x.code}</td>
+                            <td>${x.name}</td>
+                            <td>${x.dynamicFieldType}</td>
+                            <td>${abp.libs.datatables.defaultRenderers['bool'](x.isRequired)}</td>
+                            <td class="text-center">
+                                <div class="btn-group">`;
+
+                    if (abp.auth.isGranted('EntityDynamicFieldModule.EntityDynamicFields.Update')) {
+                        content += `<button type="button" class="btn btn-sm btn-alt-secondary UpdateChildren" data-id="${x.id}" data-bs-toggle="tooltip" title="${l('Edit')}"><i class="fas fa-edit"></i></button>`;
+                    }
+                    if (abp.auth.isGranted('EntityDynamicFieldModule.EntityDynamicFields.Delete')) {
+                        content += `<button type="button" class="btn btn-sm btn-alt-danger DeleteChildren" data-id="${x.id}" data-bs-toggle="tooltip" title="${l('Delete')}"><i class="fas fa-trash-alt"></i></button>`;
+                    }
+
+                    content += `</div>
+                            </td>
+                        </tr>`;
+                })
+            } else {
+                content += '<tr><td>' + l('Info:ThereIsNoValues') + '</td></tr>';
+            }
+            content += `</table>
+                        </div>
+                    </div>`;
+        }
+        return content;
+    }
+
+    _updateModal.onResult(function (x, response) {
+        if (response.xhr.responseJSON.field.parentId) {
+
+            let tr = $('#Children_' + response.xhr.responseJSON.field.parentId).closest('tr');
+            $(tr).find('.dt-control.Children').click();
+
+            let row = _dataTable.row(tr);
+            var temp = row.data();
+
+            if (response.xhr.responseJSON.isNew)
+                temp.children.push(response.xhr.responseJSON.field);
+            else
+                temp.children[temp.children.findIndex(x => x.id == response.xhr.responseJSON.field.id)] =
+                    response.xhr.responseJSON.field;
+
+            temp.children.sort((a, b) => a.order - b.order);
+
+            row.data(temp);
+
+            $(tr).find('td.dt-control.Children').click();
+        } else {
+            _dataTable.ajax.reloadEx();
+        }
+
+        abp.notify.success(l('SavedSuccessfully'));
+    });
+
 
 })(jQuery);

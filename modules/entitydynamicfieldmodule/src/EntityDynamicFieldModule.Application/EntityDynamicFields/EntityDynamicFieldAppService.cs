@@ -113,11 +113,10 @@ public class EntityDynamicFieldAppService : EntityDynamicFieldModuleAppService, 
 
         if (input.ListOrder.Count > 0)
         {
-            var entities = await _entityDynamicFieldRepository.GetListAsync(x => x.EntityName == input.EntityName);
             var ids = input.ListOrder.Select(o => o.Id);
-            var list = entities.Where(x => ids.Contains(x.Id)).ToList();
+            var entities = await _entityDynamicFieldRepository.GetListAsync(x => x.EntityName == input.EntityName && ids.Contains(x.Id));
 
-            foreach (var item in list)
+            foreach (var item in entities)
                 item.Order = input.ListOrder.FirstOrDefault(x => x.Id == item.Id).Order;
 
             await _entityDynamicFieldRepository.UpdateManyAsync(entities);
@@ -194,7 +193,8 @@ public class EntityDynamicFieldAppService : EntityDynamicFieldModuleAppService, 
 
             dynamicField = ObjectMapper.Map<DynamicFieldCreateUpdateDto, EntityDynamicField>(input);
 
-            await _entityDynamicFieldRepository.InsertAsync(dynamicField);
+            return ObjectMapper.Map<EntityDynamicField, EntityDynamicFieldDto>(
+                await _entityDynamicFieldRepository.InsertAsync(dynamicField));
         }
         else
         {
@@ -205,12 +205,12 @@ public class EntityDynamicFieldAppService : EntityDynamicFieldModuleAppService, 
             dynamicField.IsRequired = input.IsRequired;
             dynamicField.Configurations = input.Configurations;
             dynamicField.Order = input.Order;
+            //dynamicField.ParentId = input.ParentId;
             dynamicField.Translations = ObjectMapper.Map<List<DynamicFieldTranslationDto>, List<DynamicFieldTranslation>>(input.Translations);
 
-            await _entityDynamicFieldRepository.UpdateAsync(dynamicField);
+            return ObjectMapper.Map<EntityDynamicField, EntityDynamicFieldDto>(
+                await _entityDynamicFieldRepository.UpdateAsync(dynamicField));
         }
-
-        return ObjectMapper.Map<EntityDynamicField, EntityDynamicFieldDto>(dynamicField);
     }
 
     #region DynamicFieldOption
@@ -231,7 +231,7 @@ public class EntityDynamicFieldAppService : EntityDynamicFieldModuleAppService, 
         return result;
     }
 
-    [Authorize(EntityDynamicFieldModulePermissions.Delete)]
+    [Authorize(EntityDynamicFieldModulePermissions.Update)]
     public virtual async Task DeleteOptionAsync(Guid fieldId, Guid id)
     {
         var entity = await _entityDynamicFieldRepository.GetAsync(fieldId);

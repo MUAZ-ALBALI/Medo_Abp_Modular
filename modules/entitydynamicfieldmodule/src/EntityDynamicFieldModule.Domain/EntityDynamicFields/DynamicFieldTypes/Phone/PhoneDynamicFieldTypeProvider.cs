@@ -57,6 +57,11 @@ public class PhoneDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IScop
                 .WithData("item", metadata.Name);
         }
 
+        if (isEmptyValue)
+        {
+            return Task.CompletedTask;
+        }
+
         var configurations = GetConfigurations<PhoneDynamicFieldTypeConfigurations>(metadata);
 
         if (value.Length < configurations.MinLength || value.Length > configurations.MaxLength)
@@ -67,7 +72,7 @@ public class PhoneDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IScop
                 .WithData("max", configurations.MaxLength);
         }
 
-        if (!isEmptyValue && !configurations.RegexPattern.IsNullOrWhiteSpace() &&
+        if (!configurations.RegexPattern.IsNullOrWhiteSpace() &&
             !Regex.IsMatch(value!, configurations.RegexPattern!))
         {
             throw new BusinessException(EntityDynamicFieldModuleErrorCodes.InvalidDynamicFieldTypeValue)

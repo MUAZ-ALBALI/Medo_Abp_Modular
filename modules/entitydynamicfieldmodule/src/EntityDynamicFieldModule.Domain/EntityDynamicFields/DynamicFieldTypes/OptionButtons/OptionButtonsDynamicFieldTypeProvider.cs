@@ -58,14 +58,14 @@ public class OptionButtonsDynamicFieldTypeProvider : DynamicFieldTypeProviderBas
 
         if (isEmptyValue)
         {
-            value = string.Empty;
+            return;
         }
 
         var configurations = GetConfigurations<OptionButtonsDynamicFieldTypeConfigurations>(metadata);
 
         var selections = new[] { OptionButtonType.MultiSelect, OptionButtonType.Grouped_CheckBox }.Contains(configurations.OptionButtonType)
             ? value.Split(OptionButtonsDynamicFieldTypeProviderKey.SelectionSeparator, StringSplitOptions.RemoveEmptyEntries)
-            : isEmptyValue ? [] : [value];
+            : [value];
 
         var availableValues = (await _entityDynamicFieldRepository.GetAsync(metadata.Id))?.DynamicFieldOptions?
             .Where(x => !x.IsDeleted)

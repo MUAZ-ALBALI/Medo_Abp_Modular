@@ -38,13 +38,25 @@ public class EfCoreEntityDynamicFieldRepository : BaseModuleEfCoreRepository<Ent
         {
             using var softDeleteDispose = DataFilter.Disable<ISoftDelete>();
 
-            return await (await GetQueryableAsync()).AsNoTracking().Where(x => x.EntityName == entityName).ToListAsync(GetCancellationToken(cancellationToken));
+            return await (await GetQueryableAsync()).AsNoTracking()
+                .Include(x => x.Children.OrderBy(x => x.Order))
+                .Where(x => !x.ParentId.HasValue)
+                .Where(x => x.EntityName == entityName)
+                .OrderBy(x => x.Order)
+                .ToListAsync(GetCancellationToken(cancellationToken));
         }, token: GetCancellationToken(cancellationToken));
 
-        return [.. items
+        items = [.. items
             .WhereIf(!includeDeleted, e => !e.IsDeleted)
             .WhereIf(!filter.IsNullOrEmpty(), e => e.Name.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
                 e.Translations.Any(t => !t.Name.IsNullOrEmpty() && t.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)))
-            .OrderBy(x => x.Order)];
+            ];
+
+        items.ForEach(x =>
+        {
+            x.Children.RemoveAll(x => !includeDeleted && x.IsDeleted == true);
+        });
+
+        return items;
     }
 }
