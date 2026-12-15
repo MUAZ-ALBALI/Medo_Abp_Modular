@@ -6,7 +6,7 @@ using Volo.Abp.DependencyInjection;
 
 namespace EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.TextBox;
 
-public class TextBoxDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IScopedDependency, IDynamicFieldTypeProvider
+public class TextBoxDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IScopedDependency
 {
     public static DynamicFieldTypeOptions RegisterType(DynamicFieldTypeOptions coreOptions, int order)
     {
