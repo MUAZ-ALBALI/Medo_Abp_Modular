@@ -11,8 +11,14 @@
     var provider = _entityDynamicFieldTypeProviderResolver.Resolve(attr.DynamicFieldType);
     var config = provider.GetConfigurations<BaseAttachmentsSettingsDto>(attr);
 
-    var ownerId = Model.EntityId.IsNullOrWhiteSpace() ? null : 
-        $"{Model.EntityName}{FileBoxDynamicFieldTypeProviderKey.OwnerIdSeparator}{Model.EntityId}{FileBoxDynamicFieldTypeProviderKey.OwnerIdSeparator}{attrCode}";
+    // Inside a Repeater section the owner id also carries the section path and ends with the field Id,
+    // so every section keeps its own files (see EntityDynamicFieldAttachmentSettingProvider).
+    var sectionPath = ViewData["dynSectionPath"] as string;
+    var separator = FileBoxDynamicFieldTypeProviderKey.OwnerIdSeparator;
+    var ownerId = Model.EntityId.IsNullOrWhiteSpace() ? null :
+        string.IsNullOrEmpty(sectionPath)
+            ? $"{Model.EntityName}{separator}{Model.EntityId}{separator}{attrCode}"
+            : $"{Model.EntityName}{separator}{Model.EntityId}{separator}{sectionPath}{separator}{attr.Id}";
     var uploaderName = $"FineUploader_{Html.IdFor(x => x.DynamicFieldValues[attrCode])}";
 }
 
@@ -44,7 +50,8 @@
                 });
 
                 $(`#@Html.IdFor(x => x.DynamicFieldValues[attrCode])`)
-                    .val(ids.join('@FileBoxDynamicFieldTypeProviderKey.FileIdSeparator'));
+                    .val(ids.join('@FileBoxDynamicFieldTypeProviderKey.FileIdSeparator'))
+                    .trigger('change'); // lets a parent Repeater update its value
             },
             function (id, xhr, isError) {
                 let ids = [];
@@ -53,7 +60,8 @@
                 });
 
                 $(`#@Html.IdFor(x => x.DynamicFieldValues[attrCode])`)
-                    .val(ids.join('@FileBoxDynamicFieldTypeProviderKey.FileIdSeparator'));
+                    .val(ids.join('@FileBoxDynamicFieldTypeProviderKey.FileIdSeparator'))
+                    .trigger('change'); // lets a parent Repeater update its value
             },
             150,
             '@config.AcceptFiles', '@config.AllowedExtensions', @config.ItemLimit, @config.SizeLimit, '@attr.Name'

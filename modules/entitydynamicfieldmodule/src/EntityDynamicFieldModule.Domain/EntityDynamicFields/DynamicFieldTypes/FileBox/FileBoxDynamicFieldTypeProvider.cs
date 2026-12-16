@@ -77,7 +77,8 @@ public class FileBoxDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, ISc
         if (configurations.ItemLimit < value.Split(FileBoxDynamicFieldTypeProviderKey.FileIdSeparator, StringSplitOptions.RemoveEmptyEntries).Length)
         {
             throw new BusinessException(EntityDynamicFieldModuleErrorCodes.FileBoxInvalidValue)
-                .WithData("item", metadata.Name);
+                .WithData("item", metadata.Name)
+                .WithData("itemLimit", configurations.ItemLimit);
         }
 
         return;

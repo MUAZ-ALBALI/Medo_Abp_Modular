@@ -10,7 +10,13 @@
     var provider = _entityDynamicFieldTypeProviderResolver.Resolve(attr.DynamicFieldType);
     var config = provider.GetConfigurations<TextareaDynamicFieldTypeConfigurations>(attr);
 
-    var ownerId = $"{Model.EntityName}{TextareaDynamicFieldTypeProviderKey.OwnerIdSeparator}{Model.EntityId}{TextareaDynamicFieldTypeProviderKey.OwnerIdSeparator}{attrCode}";
+    // Inside a Repeater section the owner id also carries the section path and ends with the field Id,
+    // so each section keeps its own files (see EntityDynamicFieldAttachmentSettingProvider).
+    var sectionPath = ViewData["dynSectionPath"] as string;
+    var separator = TextareaDynamicFieldTypeProviderKey.OwnerIdSeparator;
+    var ownerId = string.IsNullOrEmpty(sectionPath)
+        ? $"{Model.EntityName}{separator}{Model.EntityId}{separator}{attrCode}"
+        : $"{Model.EntityName}{separator}{Model.EntityId}{separator}{sectionPath}{separator}{attr.Id}";
 }
 
 <abp-script src="/libs/uppy/uppy.min.js" />

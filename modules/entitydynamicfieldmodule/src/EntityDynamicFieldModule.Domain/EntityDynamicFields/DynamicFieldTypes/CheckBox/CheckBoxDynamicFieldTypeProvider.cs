@@ -44,6 +44,9 @@ public class CheckBoxDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IS
                 .WithData("item", metadata.Name);
         }
 
+        if (isEmptyValue)
+            return;
+
         if (!value.Equals(TrueValue, StringComparison.InvariantCultureIgnoreCase) &&
             !value.Equals(FalseValue, StringComparison.InvariantCultureIgnoreCase))
         {

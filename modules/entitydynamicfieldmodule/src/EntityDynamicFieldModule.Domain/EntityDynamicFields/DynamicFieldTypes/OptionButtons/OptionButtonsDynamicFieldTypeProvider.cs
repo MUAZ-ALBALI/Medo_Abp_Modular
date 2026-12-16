@@ -8,12 +8,6 @@ namespace EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.OptionB
 
 public class OptionButtonsDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IScopedDependency
 {
-    private readonly IEntityDynamicFieldRepository _entityDynamicFieldRepository;
-    public OptionButtonsDynamicFieldTypeProvider(IEntityDynamicFieldRepository entityDynamicFieldRepository)
-    {
-        _entityDynamicFieldRepository = entityDynamicFieldRepository;
-    }
-
     public static DynamicFieldTypeOptions RegisterType(DynamicFieldTypeOptions coreOptions, int order)
     {
         coreOptions.AddOrUpdateDefinition(new DynamicFieldTypeDefinition(
@@ -67,9 +61,10 @@ public class OptionButtonsDynamicFieldTypeProvider : DynamicFieldTypeProviderBas
             ? value.Split(OptionButtonsDynamicFieldTypeProviderKey.SelectionSeparator, StringSplitOptions.RemoveEmptyEntries)
             : [value];
 
-        var availableValues = (await _entityDynamicFieldRepository.GetAsync(metadata.Id))?.DynamicFieldOptions?
+        var availableValues = (((EntityDynamicField)metadata).DynamicFieldOptions ?? [])
             .Where(x => !x.IsDeleted)
-            .Select(x => x.OptionId.ToString());
+            .Select(x => x.OptionId.ToString())
+            .ToList();
 
         if (availableValues.Any() && selections.Any(selection => !availableValues.Contains(selection)))
         {

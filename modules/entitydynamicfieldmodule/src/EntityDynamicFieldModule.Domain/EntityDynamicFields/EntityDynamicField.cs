@@ -12,7 +12,11 @@ namespace EntityDynamicFieldModule.EntityDynamicFields;
 public class EntityDynamicField : FullAuditedAggregateRoot<Guid>, IMultiLingualObject<DynamicFieldTranslation>, IMultiTenant, ICacheableEntity,
     IEntityDynamicFieldMetadata
 {
-    public string[] CacheKeys => [string.Format(EntityDynamicFieldsCacheKey.EntityDynamicFields, EntityName)];
+    public string[] CacheKeys =>
+    [
+        string.Format(EntityDynamicFieldsCacheKey.EntityDynamicFields, EntityName, false),
+        string.Format(EntityDynamicFieldsCacheKey.EntityDynamicFields, EntityName, true)
+    ];
     public new Guid Id { get; set; }
     public Guid? TenantId { get; set; }
 

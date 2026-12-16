@@ -7,11 +7,22 @@
 }
 @section styles {
     <link rel="stylesheet" href="https://cdn.datatables.net/rowreorder/1.5.0/css/rowReorder.dataTables.min.css" />
+    <style>
+        /* Nested Repeater children */
+        .dyn-children-panel { border-left: 3px solid var(--bs-primary); }
+        .dyn-children-panel .dyn-children-panel { border-left-color: var(--bs-info); }
+        .dyn-children-panel .dyn-children-panel .dyn-children-panel { border-left-color: var(--bs-warning); }
+        tr.dyn-nested-row > td { padding: .25rem .5rem .75rem 1.5rem; background: transparent; }
+        td.dyn-drag-handle { cursor: grab; width: 1%; color: var(--bs-secondary); }
+        tr.dyn-child-row[draggable="true"] td.dyn-drag-handle { cursor: grabbing; }
+        tr.dyn-dragging { opacity: .5; }
+    </style>
 }
 @section scripts {
     <script src="https://cdn.datatables.net/rowreorder/1.5.0/js/dataTables.rowReorder.min.js"></script>
     <script>
         var EntityName = '@Model.DynamicFieldsFilterList.EntityName';
+        var RepeaterMaxNestingLevel = @EntityDynamicFieldModule.EntityDynamicFields.EntityDynamicFieldConsts.MaxNestingLevel;
     </script>
     <abp-script src="/Pages/EntityDynamicField/EntityDynamicFields/index.js" />
 }

@@ -42,8 +42,8 @@ public class EntityDynamicFieldsSettingsAppService : EntityDynamicFieldModuleApp
 
             if (CurrentTenant.IsAvailable)
             {
-                isEnabled = Convert.ToBoolean(await _settingManager.GetOrNullForTenantAsync(EntityDynamicFieldModuleSettings.Setting.IsEnabled, CurrentTenant.GetId(), false));
-                allowedFieldsCount = Convert.ToInt32(await _settingManager.GetOrNullForTenantAsync(EntityDynamicFieldModuleSettings.Setting.AllowedFieldsCount, CurrentTenant.GetId(), false));
+                isEnabled = Convert.ToBoolean(await _settingManager.GetOrNullForTenantAsync(string.Format(EntityDynamicFieldModuleSettings.Setting.IsEnabled, definition.Name), CurrentTenant.GetId(), false));
+                allowedFieldsCount = Convert.ToInt32(await _settingManager.GetOrNullForTenantAsync(string.Format(EntityDynamicFieldModuleSettings.Setting.AllowedFieldsCount, definition.Name), CurrentTenant.GetId(), false));
             }
 
             result.Add(new EntityDynamicFieldSettingsDto
@@ -90,8 +90,8 @@ public class EntityDynamicFieldsSettingsAppService : EntityDynamicFieldModuleApp
 
             if (CurrentTenant.IsAvailable)
             {
-                isEnabled = Convert.ToBoolean(await _settingManager.GetOrNullForTenantAsync(EntityDynamicFieldModuleSettings.Setting.IsEnabled, CurrentTenant.GetId(), false));
-                allowedFieldsCount = Convert.ToInt32(await _settingManager.GetOrNullForTenantAsync(EntityDynamicFieldModuleSettings.Setting.AllowedFieldsCount, CurrentTenant.GetId(), false));
+                isEnabled = Convert.ToBoolean(await _settingManager.GetOrNullForTenantAsync(string.Format(EntityDynamicFieldModuleSettings.Setting.IsEnabled, definition.Name), CurrentTenant.GetId(), false));
+                allowedFieldsCount = Convert.ToInt32(await _settingManager.GetOrNullForTenantAsync(string.Format(EntityDynamicFieldModuleSettings.Setting.AllowedFieldsCount, definition.Name), CurrentTenant.GetId(), false));
             }
 
             result.Add(new EntityDynamicFieldSettingsDto

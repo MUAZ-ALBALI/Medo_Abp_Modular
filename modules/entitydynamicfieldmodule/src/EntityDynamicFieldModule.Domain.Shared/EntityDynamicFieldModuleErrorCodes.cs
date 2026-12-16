@@ -7,6 +7,9 @@ public static class EntityDynamicFieldModuleErrorCodes
     public const string InvalidDynamicFieldTypeValue = "Error.DynamicField:InvalidDynamicFieldTypeValue";
     public const string DynamicFieldTypeValueIsRequired = "Error.DynamicField:DynamicFieldTypeValueIsRequired";
 
+    public const string InvalidParent = "Error.DynamicField:InvalidParent";
+    public const string RepeaterMaxNestingLevelExceeded = "Error.DynamicField:RepeaterMaxNestingLevelExceeded";
+
     public const string TextBoxInvalidMaxLength = "Error.DynamicField:TextBoxInvalidMaxLength";
     public const string TextBoxInvalidValueLength = "Error.DynamicField:TextBoxInvalidValueLength";
     public const string InvalidRegexPattern = "Error.DynamicField:InvalidRegexPattern";

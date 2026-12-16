@@ -1,5 +1,6 @@
 ﻿using Core.MultiLingual;
 using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes;
+using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.Repeater;
 using EntityDynamicFieldModule.Permissions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
@@ -106,6 +107,7 @@ public class EntityDynamicFieldAppService : EntityDynamicFieldModuleAppService, 
         return existing;
     }
 
+    [Authorize(EntityDynamicFieldModulePermissions.Update)]
     public async Task<bool> PostReOrderTableAsync(ReOrderDynamicFieldDto input)
     {
         if (input.EntityName.IsNullOrWhiteSpace())
@@ -132,8 +134,7 @@ public class EntityDynamicFieldAppService : EntityDynamicFieldModuleAppService, 
 
         var result = ObjectMapper.Map<List<EntityDynamicField>, List<EntityDynamicFieldDto>>(list);
 
-        foreach (var item in result)
-            item.DynamicFieldOptions.RemoveAll(x => x.IsDeleted == true);
+        RemoveDeletedOptions(result);
 
         return new PagedResultDto<EntityDynamicFieldDto>
         {
@@ -142,6 +143,19 @@ public class EntityDynamicFieldAppService : EntityDynamicFieldModuleAppService, 
         };
     }
 
+    private static void RemoveDeletedOptions(IEnumerable<EntityDynamicFieldDto> fields, int level = 1)
+    {
+        if (level > EntityDynamicFieldConsts.MaxNestingLevel + 1)
+            return;
+
+        foreach (var item in fields)
+        {
+            item.DynamicFieldOptions.RemoveAll(x => x.IsDeleted == true);
+            RemoveDeletedOptions(item.Children ?? [], level + 1);
+        }
+    }
+
+    [Authorize(EntityDynamicFieldModulePermissions.Update)]
     public async Task<DynamicFieldCreateUpdateDto> GetForEditAsync(Guid id)
     {
         var result = ObjectMapper.Map<EntityDynamicField, DynamicFieldCreateUpdateDto>(await _entityDynamicFieldRepository.GetAsync(id));
@@ -160,10 +174,35 @@ public class EntityDynamicFieldAppService : EntityDynamicFieldModuleAppService, 
         return result;
     }
 
+    /// <summary>
+    /// Deletes the field and every field below it (a Repeater's children, their children, and so on).
+    /// </summary>
     [Authorize(EntityDynamicFieldModulePermissions.Delete)]
     public virtual async Task DeleteAsync(Guid id)
     {
-        await _entityDynamicFieldRepository.DeleteAsync(id);
+        var field = await _entityDynamicFieldRepository.GetAsync(id);
+        var allFields = await _entityDynamicFieldRepository.GetListAsync(x => x.EntityName == field.EntityName);
+        var byParent = allFields.Where(x => x.ParentId.HasValue).ToLookup(x => x.ParentId.Value);
+
+        var ids = new List<Guid>();
+        var visited = new HashSet<Guid>();
+        var stack = new Stack<Guid>();
+        stack.Push(id);
+
+        while (stack.Count > 0)
+        {
+            var current = stack.Pop();
+            if (!visited.Add(current))
+                continue;
+
+            ids.Add(current);
+            foreach (var child in byParent[current])
+                stack.Push(child.Id);
+        }
+
+        // Children first, so no field is left pointing to a deleted parent if the delete stops half way.
+        ids.Reverse();
+        await _entityDynamicFieldRepository.DeleteManyAsync(ids);
     }
 
     [Authorize(EntityDynamicFieldModulePermissions.Update)]
@@ -175,10 +214,44 @@ public class EntityDynamicFieldAppService : EntityDynamicFieldModuleAppService, 
         var dynamicField = await _entityDynamicFieldRepository.FindAsync(x => x.EntityName == input.EntityName && x.Id == input.Id);
 
         var list = await _entityDynamicFieldRepository.GetCachedListAsync(input.EntityName);
-        if (list.Any(x => x.Id != input.Id && x.Code == input.Code))
+        var tree = EntityDynamicFieldTree.Flatten(list).ToList();
+
+        // The parent can't be changed after creation, so use the stored one when updating.
+        var parentId = dynamicField != null ? dynamicField.ParentId : input.ParentId;
+        input.ParentId = parentId;
+
+        // Fields at the same level are the keys of one value object (the entity values, or one Repeater section),
+        // so the code only has to be unique among its siblings.
+        List<EntityDynamicField> siblings;
+        if (parentId.HasValue)
+        {
+            var parent = tree.FirstOrDefault(x => x.Field.Id == parentId.Value);
+            if (parent.Field == null || parent.Field.DynamicFieldType != RepeaterDynamicFieldTypeProviderKey.Name || parentId.Value == input.Id)
+            {
+                throw new BusinessException(EntityDynamicFieldModuleErrorCodes.InvalidParent)
+                    .WithData("item", input.Name);
+            }
+
+            // Recursion guard: the new field sits one level below its parent.
+            if (parent.Level + 1 > EntityDynamicFieldConsts.MaxNestingLevel)
+            {
+                throw new BusinessException(EntityDynamicFieldModuleErrorCodes.RepeaterMaxNestingLevelExceeded)
+                    .WithData("item", input.Name)
+                    .WithData("max", EntityDynamicFieldConsts.MaxNestingLevel);
+            }
+
+            siblings = [.. parent.Field.Children ?? []];
+        }
+        else
+        {
+            siblings = list;
+        }
+
+        if (siblings.Any(x => x.Id != input.Id && x.Code == input.Code))
             throw new UserFriendlyException(L["Code Already Exists"]);
 
-        if (input.Id == Guid.Empty)
+        // The limit counts the top level fields of the entity.
+        if (input.Id == Guid.Empty && !parentId.HasValue)
             if (EntityNameSettings.AllowedFieldsCount <= list.Count)
                 throw new UserFriendlyException(L["{0} AllowedFieldsCount is {1}", input.EntityName, EntityNameSettings.AllowedFieldsCount]);
 
@@ -189,7 +262,7 @@ public class EntityDynamicFieldAppService : EntityDynamicFieldModuleAppService, 
         if (input.Id == Guid.Empty)
         {
             input.Id = GuidGenerator.Create();
-            input.Order = list.Count > 0 ? (list.Max(x => x.Order) + 1) : 1;
+            input.Order = siblings.Count > 0 ? (siblings.Max(x => x.Order) + 1) : 1;
 
             dynamicField = ObjectMapper.Map<DynamicFieldCreateUpdateDto, EntityDynamicField>(input);
 
@@ -215,6 +288,7 @@ public class EntityDynamicFieldAppService : EntityDynamicFieldModuleAppService, 
 
     #region DynamicFieldOption
 
+    [Authorize(EntityDynamicFieldModulePermissions.Update)]
     public async Task<DynamicFieldOptionCreateUpdateDto> GetOptionForEditAsync(Guid fieldId, Guid id)
     {
         var entity = await _entityDynamicFieldRepository.GetAsync(fieldId);

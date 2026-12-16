@@ -1,0 +1,146 @@
+﻿@* Client side for the _Repeater partial: add, remove and reorder sections, and keep each Repeater's hidden JSON value in sync.
+   Rendered once per form by Default.cshtml; the handlers are delegated, so sections added later (and nested Repeaters) work too. *@
+<script>
+    // jQuery may be loaded at the end of the page, so wait for the document before using $.
+    do_function_onDocumentReady_or_DOMContentLoaded(function () {
+        if (window.EntityDynamicFieldRepeater)
+            return;
+
+        function readValue($section, prefix, code) {
+            var name = prefix + '.DynamicFieldValues[' + code + ']';
+            var $inputs = $section.find('[name]').filter(function () { return this.name === name; });
+
+            if (!$inputs.length)
+                return null;
+
+            if ($inputs.hasClass('dyn-repeater-value')) {
+                try { return JSON.parse($inputs.val() || '[]'); } catch (e) { return []; }
+            }
+
+            var $checkbox = $inputs.filter(':checkbox');
+            if ($checkbox.length)
+                return $checkbox.first().prop('checked') ? 'true' : 'false';
+
+            var $radio = $inputs.filter(':radio');
+            if ($radio.length) {
+                var $checked = $radio.filter(':checked');
+                return $checked.length ? $checked.val() : null;
+            }
+
+            var value = $inputs.first().val();
+            return value === undefined ? null : value;
+        }
+
+        // Writes one Repeater's sections into its hidden input.
+        function sync($repeater) {
+            var children = $repeater.data('children') || [];
+            var sectionIdKey = $repeater.attr('data-section-id-key');
+            var sections = [];
+
+            $repeater.children('.card-body').children('.dyn-repeater-sections').children('.dyn-repeater-section').each(function (index) {
+                var $section = $(this);
+                var prefix = $section.attr('data-section-prefix');
+                var section = {};
+                if (sectionIdKey)
+                    section[sectionIdKey] = $section.attr('data-section-id');
+
+                children.forEach(function (code) {
+                    section[code] = readValue($section, prefix, code);
+                });
+
+                sections.push(section);
+                $section.find('.dyn-repeater-section-number').first().text('#' + (index + 1));
+            });
+
+            $repeater.children('.card-body').children('.dyn-repeater-value').val(JSON.stringify(sections));
+        }
+
+        // Syncs the Repeater that holds the element, then every Repeater around it, innermost first.
+        function syncUp(element) {
+            $(element).parents('.dyn-repeater').each(function () {
+                sync($(this));
+            });
+        }
+
+        function reparseValidation($element) {
+            var $form = $element.closest('form');
+            if ($form.length && $.validator && $.validator.unobtrusive) {
+                $form.removeData('validator').removeData('unobtrusiveValidation');
+                $.validator.unobtrusive.parse($form);
+            }
+        }
+
+        $(document).on('click', '.dyn-repeater-add', function () {
+            var $repeater = $(this).closest('.dyn-repeater');
+            var template = $repeater.children('.card-body').children('template.dyn-repeater-template')[0];
+            var token = $repeater.attr('data-index-token');
+            // New stable section id (letters and digits only: it is used in names, element ids and owner ids).
+            var sectionId = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+            // Only this level's token is replaced; nested templates keep theirs until their own "add" is used.
+            var html = template.innerHTML.split(token).join(sectionId);
+            var $section = $($.parseHTML(html, document, true)).filter('.dyn-repeater-section');
+
+            // Field partials repeat their library tags (e.g. TinyMCE in _Textarea): drop external scripts the page already loaded.
+            var loadedSources = $.map(document.scripts, function (script) { return script.src || null; });
+            $section.find('script[src]').filter(function () {
+                return loadedSources.indexOf(this.src) !== -1;
+            }).remove();
+
+            // jQuery runs the inline scripts of the field partials (file uploader, editor, multi select...) on insert,
+            // and ABP's DOM initializers (abp.dom.onNodeAdded: select2, phone input...) pick up the new elements.
+            $repeater.children('.card-body').children('.dyn-repeater-sections').append($section);
+
+            reparseValidation($repeater);
+            sync($repeater);
+            syncUp($repeater);
+        });
+
+        $(document).on('click', '.dyn-repeater-remove', function () {
+            var $section = $(this).closest('.dyn-repeater-section');
+            var $repeater = $section.closest('.dyn-repeater');
+
+            // Destroy the editors of the removed textareas, so TinyMCE does not keep instances for missing elements.
+            if (window.tinymce) {
+                $section.find('textarea[id]').each(function () {
+                    var editor = tinymce.get(this.id);
+                    if (editor)
+                        editor.remove();
+                });
+            }
+
+            $section.remove();
+            sync($repeater);
+            syncUp($repeater);
+        });
+
+        $(document).on('click', '.dyn-repeater-up, .dyn-repeater-down', function () {
+            var $section = $(this).closest('.dyn-repeater-section');
+            var $repeater = $section.closest('.dyn-repeater');
+
+            if ($(this).hasClass('dyn-repeater-up'))
+                $section.prev('.dyn-repeater-section').before($section);
+            else
+                $section.next('.dyn-repeater-section').after($section);
+
+            sync($repeater);
+            syncUp($repeater);
+        });
+
+        $(document).on('input change', '.dyn-repeater-section :input', function () {
+            syncUp(this);
+        });
+
+        // Editors (TinyMCE) and plugins that set values without a change event: sync every Repeater just before saving.
+        $(document).on('click', 'form :submit', function () {
+            if (window.tinymce && tinymce.triggerSave)
+                tinymce.triggerSave();
+
+            $($(this).closest('form').find('.dyn-repeater').get().reverse()).each(function () {
+                sync($(this));
+            });
+        });
+
+        window.EntityDynamicFieldRepeater = { sync: sync, syncUp: syncUp };
+    });
+</script>
