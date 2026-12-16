@@ -20,7 +20,7 @@ public class PhoneDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IScop
         return coreOptions;
     }
 
-    public override Task ValidateTemplateAsync(IEntityDynamicFieldMetadata metadata)
+    public override async Task ValidateTemplateAsync(IEntityDynamicFieldMetadata metadata)
     {
         var configurations = GetConfigurations<PhoneDynamicFieldTypeConfigurations>(metadata);
 
@@ -43,10 +43,10 @@ public class PhoneDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IScop
             }
         }
 
-        return Task.CompletedTask;
+        return;
     }
 
-    public override Task ValidateValueAsync(IEntityDynamicFieldMetadata metadata, IHasDynamicFields dynamicFieldValues)
+    public override async Task ValidateValueAsync(IEntityDynamicFieldMetadata metadata, IHasDynamicFields dynamicFieldValues)
     {
         var value = dynamicFieldValues.DynamicFieldValues[metadata.Code]?.ToString();
         var isEmptyValue = value.IsNullOrWhiteSpace();
@@ -59,7 +59,7 @@ public class PhoneDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IScop
 
         if (isEmptyValue)
         {
-            return Task.CompletedTask;
+            return;
         }
 
         var configurations = GetConfigurations<PhoneDynamicFieldTypeConfigurations>(metadata);
@@ -79,11 +79,11 @@ public class PhoneDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IScop
                 .WithData("item", metadata.Name);
         }
 
-        return Task.CompletedTask;
+        return;
     }
 
-    public override Task<object> CreateConfigurationsObjectOrNullAsync()
+    public override async Task<object> CreateConfigurationsObjectOrNullAsync()
     {
-        return Task.FromResult<object>(new PhoneDynamicFieldTypeConfigurations());
+        return new PhoneDynamicFieldTypeConfigurations();
     }
 }

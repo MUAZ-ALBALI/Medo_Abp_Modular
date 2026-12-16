@@ -26,7 +26,7 @@ public class OptionButtonsDynamicFieldTypeProvider : DynamicFieldTypeProviderBas
         return coreOptions;
     }
 
-    public override Task ValidateTemplateAsync(IEntityDynamicFieldMetadata metadata)
+    public override async Task ValidateTemplateAsync(IEntityDynamicFieldMetadata metadata)
     {
         var configurations = GetConfigurations<OptionButtonsDynamicFieldTypeConfigurations>(metadata);
 
@@ -42,7 +42,7 @@ public class OptionButtonsDynamicFieldTypeProvider : DynamicFieldTypeProviderBas
                 .WithData("item", metadata.Name);
         }
 
-        return Task.CompletedTask;
+        return;
     }
 
     public override async Task ValidateValueAsync(IEntityDynamicFieldMetadata metadata, IHasDynamicFields dynamicFieldValues)
@@ -100,8 +100,8 @@ public class OptionButtonsDynamicFieldTypeProvider : DynamicFieldTypeProviderBas
         }
     }
 
-    public override Task<object> CreateConfigurationsObjectOrNullAsync()
+    public override async Task<object> CreateConfigurationsObjectOrNullAsync()
     {
-        return Task.FromResult<object>(new OptionButtonsDynamicFieldTypeConfigurations());
+        return new OptionButtonsDynamicFieldTypeConfigurations();
     }
 }

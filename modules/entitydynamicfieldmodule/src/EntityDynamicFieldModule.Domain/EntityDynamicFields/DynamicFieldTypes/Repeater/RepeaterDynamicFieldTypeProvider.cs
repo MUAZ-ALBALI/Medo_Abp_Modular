@@ -26,7 +26,7 @@ public class RepeaterDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IS
         return coreOptions;
     }
 
-    public override Task ValidateTemplateAsync(IEntityDynamicFieldMetadata metadata)
+    public override async Task ValidateTemplateAsync(IEntityDynamicFieldMetadata metadata)
     {
         //var configurations = GetConfigurations<RepeaterDynamicFieldTypeConfigurations>(metadata);
 
@@ -36,7 +36,7 @@ public class RepeaterDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IS
         //        .WithData("item", metadata.Name);
         //}
 
-        return Task.CompletedTask;
+        return;
     }
 
     public override async Task ValidateValueAsync(IEntityDynamicFieldMetadata metadata, IHasDynamicFields dynamicFieldValues)
@@ -78,9 +78,9 @@ public class RepeaterDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IS
         dynamicFieldValues.DynamicFieldValues[metadata.Code] = sections;
     }
 
-    public override Task<object> CreateConfigurationsObjectOrNullAsync()
+    public override async Task<object> CreateConfigurationsObjectOrNullAsync()
     {
-        return Task.FromResult<object>(new RepeaterDynamicFieldTypeConfigurations());
+        return new RepeaterDynamicFieldTypeConfigurations();
     }
 
     private sealed class RepeaterSectionDynamicFields : IHasDynamicFields

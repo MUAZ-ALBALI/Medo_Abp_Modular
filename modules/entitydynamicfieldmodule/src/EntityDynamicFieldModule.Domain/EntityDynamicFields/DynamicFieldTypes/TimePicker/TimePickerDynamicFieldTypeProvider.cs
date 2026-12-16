@@ -26,7 +26,7 @@ public class TimePickerDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, 
         return coreOptions;
     }
 
-    public override Task ValidateTemplateAsync(IEntityDynamicFieldMetadata metadata)
+    public override async Task ValidateTemplateAsync(IEntityDynamicFieldMetadata metadata)
     {
         var configurations = GetConfigurations<TimePickerDynamicFieldTypeConfigurations>(metadata);
 
@@ -36,10 +36,10 @@ public class TimePickerDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, 
                 .WithData("item", metadata.Name);
         }
 
-        return Task.CompletedTask;
+        return;
     }
 
-    public override Task ValidateValueAsync(IEntityDynamicFieldMetadata metadata, IHasDynamicFields dynamicFieldValues)
+    public override async Task ValidateValueAsync(IEntityDynamicFieldMetadata metadata, IHasDynamicFields dynamicFieldValues)
     {
         var value = dynamicFieldValues.DynamicFieldValues[metadata.Code]?.ToString();
         var isEmptyValue = value.IsNullOrWhiteSpace();
@@ -52,7 +52,7 @@ public class TimePickerDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, 
 
         if (isEmptyValue)
         {
-            return Task.CompletedTask;
+            return;
         }
 
         var configurations = GetConfigurations<TimePickerDynamicFieldTypeConfigurations>(metadata);
@@ -66,12 +66,12 @@ public class TimePickerDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, 
         //store value in corrcet formate
         dynamicFieldValues.DynamicFieldValues[metadata.Code] = FormatValue(dateTimeValue, configurations.TimeDimension);
 
-        return Task.CompletedTask;
+        return;
     }
 
-    public override Task<object> CreateConfigurationsObjectOrNullAsync()
+    public override async Task<object> CreateConfigurationsObjectOrNullAsync()
     {
-        return Task.FromResult<object>(new TimePickerDynamicFieldTypeConfigurations());
+        return new TimePickerDynamicFieldTypeConfigurations();
     }
 
     private static string FormatValue(DateTime value, TimeDimension dimension)
