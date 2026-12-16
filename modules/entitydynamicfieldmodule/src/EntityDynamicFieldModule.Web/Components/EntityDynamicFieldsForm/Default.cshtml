@@ -1,4 +1,4 @@
-﻿@using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.Textarea
+@using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.Textarea
 @using EntityDynamicFieldModule.Web.Components.EntityDynamicFieldsForm;
 @model EntityDynamicFieldsFormModel
 @{
@@ -13,3 +13,9 @@
         @await Html.PartialAsync($"_{attr.DynamicFieldType}.cshtml", Model, new ViewDataDictionary(ViewData) { ["attrCode"] = attr.Code })
     }
 </abp-row>
+
+@* Nested Repeaters only exist under a top-level one, so checking the top level is enough. *@
+@if (Model.DynamicFields.Any(x => x.DynamicFieldType == EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.Repeater.RepeaterDynamicFieldTypeProviderKey.Name))
+{
+    @await Html.PartialAsync("_RepeaterScript.cshtml")
+}

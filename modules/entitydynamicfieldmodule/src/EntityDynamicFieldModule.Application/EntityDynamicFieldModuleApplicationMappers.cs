@@ -4,6 +4,7 @@ using Newtonsoft.Json.Linq;
 using Riok.Mapperly.Abstractions;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using Volo.Abp.Mapperly;
 
 namespace EntityDynamicFieldModule;
@@ -27,6 +28,15 @@ public partial class EntityDynamicFieldMapper : MapperBase<EntityDynamicField, E
         if (!source.DynamicFieldOptions.IsNullOrEmpty())
             for (int i = 0; i < source.DynamicFieldOptions.Count; i++)
                 _dynamicFieldOptionMapper.AfterMap(source.DynamicFieldOptions[i], destination.DynamicFieldOptions[i]);
+
+        // The generated mapper maps nested Children, but AfterMap only runs for the top object,
+        // so translate the children (and their children) here.
+        if (source.Children != null && destination.Children != null)
+        {
+            var sourceChildren = source.Children.ToList();
+            for (int i = 0; i < sourceChildren.Count && i < destination.Children.Count; i++)
+                AfterMap(sourceChildren[i], destination.Children[i]);
+        }
     }
 }
 

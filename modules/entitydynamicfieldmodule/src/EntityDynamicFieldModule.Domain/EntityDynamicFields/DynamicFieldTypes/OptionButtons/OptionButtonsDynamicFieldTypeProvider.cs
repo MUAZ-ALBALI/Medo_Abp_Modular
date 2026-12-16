@@ -8,12 +8,6 @@ namespace EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.OptionB
 
 public class OptionButtonsDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IScopedDependency
 {
-    private readonly IEntityDynamicFieldRepository _entityDynamicFieldRepository;
-    public OptionButtonsDynamicFieldTypeProvider(IEntityDynamicFieldRepository entityDynamicFieldRepository)
-    {
-        _entityDynamicFieldRepository = entityDynamicFieldRepository;
-    }
-
     public static DynamicFieldTypeOptions RegisterType(DynamicFieldTypeOptions coreOptions, int order)
     {
         coreOptions.AddOrUpdateDefinition(new DynamicFieldTypeDefinition(
@@ -26,7 +20,7 @@ public class OptionButtonsDynamicFieldTypeProvider : DynamicFieldTypeProviderBas
         return coreOptions;
     }
 
-    public override Task ValidateTemplateAsync(IEntityDynamicFieldMetadata metadata)
+    public override async Task ValidateTemplateAsync(IEntityDynamicFieldMetadata metadata)
     {
         var configurations = GetConfigurations<OptionButtonsDynamicFieldTypeConfigurations>(metadata);
 
@@ -42,7 +36,7 @@ public class OptionButtonsDynamicFieldTypeProvider : DynamicFieldTypeProviderBas
                 .WithData("item", metadata.Name);
         }
 
-        return Task.CompletedTask;
+        return;
     }
 
     public override async Task ValidateValueAsync(IEntityDynamicFieldMetadata metadata, IHasDynamicFields dynamicFieldValues)
@@ -58,19 +52,19 @@ public class OptionButtonsDynamicFieldTypeProvider : DynamicFieldTypeProviderBas
 
         if (isEmptyValue)
         {
-            value = string.Empty;
+            return;
         }
 
         var configurations = GetConfigurations<OptionButtonsDynamicFieldTypeConfigurations>(metadata);
 
         var selections = new[] { OptionButtonType.MultiSelect, OptionButtonType.Grouped_CheckBox }.Contains(configurations.OptionButtonType)
             ? value.Split(OptionButtonsDynamicFieldTypeProviderKey.SelectionSeparator, StringSplitOptions.RemoveEmptyEntries)
-            : isEmptyValue ? [] : [value];
+            : [value];
 
-        var availableValues = (await _entityDynamicFieldRepository.GetAsync(metadata.Id))?.DynamicFieldOptions?
+        var availableValues = (((EntityDynamicField)metadata).DynamicFieldOptions ?? [])
             .Where(x => !x.IsDeleted)
-            .Select(x => x.OptionId.ToString());
-
+            .Select(x => x.OptionId.ToString())
+            .ToList();
 
         if (availableValues.Any() && selections.Any(selection => !availableValues.Contains(selection)))
         {
@@ -78,29 +72,31 @@ public class OptionButtonsDynamicFieldTypeProvider : DynamicFieldTypeProviderBas
                 .WithData("item", metadata.Name);
         }
 
-        if (configurations.OptionButtonType == OptionButtonType.Radio ||
-            configurations.OptionButtonType == OptionButtonType.Select)
+        switch (configurations.OptionButtonType)
         {
-            if (selections.Length > 1)
-            {
-                throw new BusinessException(EntityDynamicFieldModuleErrorCodes.InvalidDynamicFieldTypeValue)
-                    .WithData("item", metadata.Name);
-            }
-        }
-        else if (new[] { OptionButtonType.MultiSelect, OptionButtonType.Grouped_CheckBox }.Contains(configurations.OptionButtonType))
-        {
-            if (selections.Length < configurations.MinSelection || selections.Length > configurations.MaxSelection)
-            {
-                throw new BusinessException(EntityDynamicFieldModuleErrorCodes.OptionButtonsInvalidOptionQuantitySelected)
-                    .WithData("item", metadata.Name)
-                    .WithData("min", configurations.MinSelection)
-                    .WithData("max", configurations.MaxSelection);
-            }
+            case OptionButtonType.Radio:
+            case OptionButtonType.Select:
+                if (selections.Length > 1)
+                    throw new BusinessException(EntityDynamicFieldModuleErrorCodes.InvalidDynamicFieldTypeValue)
+                        .WithData("item", metadata.Name);
+                break;
+
+            case OptionButtonType.MultiSelect:
+            case OptionButtonType.Grouped_CheckBox:
+                if (selections.Length < configurations.MinSelection || selections.Length > configurations.MaxSelection)
+                    throw new BusinessException(EntityDynamicFieldModuleErrorCodes.OptionButtonsInvalidOptionQuantitySelected)
+                        .WithData("item", metadata.Name)
+                        .WithData("min", configurations.MinSelection)
+                        .WithData("max", configurations.MaxSelection);
+                break;
+
+            default:
+                throw new InvalidOperationException("Invalid option button type.");
         }
     }
 
-    public override Task<object> CreateConfigurationsObjectOrNullAsync()
+    public override async Task<object> CreateConfigurationsObjectOrNullAsync()
     {
-        return Task.FromResult<object>(new OptionButtonsDynamicFieldTypeConfigurations());
+        return new OptionButtonsDynamicFieldTypeConfigurations();
     }
 }

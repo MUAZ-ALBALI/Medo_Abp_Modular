@@ -19,6 +19,10 @@ public class UpdateModalModel : EntityDynamicFieldModulePageModel
 
     [HiddenInput]
     [BindProperty(SupportsGet = true)]
+    public Guid? ParentId { get; set; }
+
+    [HiddenInput]
+    [BindProperty(SupportsGet = true)]
     public string DynamicFieldType { get; set; }
     public string DynamicFieldType_LocalizationItemKey { get; set; }
 
@@ -48,6 +52,7 @@ public class UpdateModalModel : EntityDynamicFieldModulePageModel
             DynamicFieldViewModel = new()
             {
                 EntityName = EntityName,
+                ParentId = ParentId,
                 DynamicFieldType = DynamicFieldType,
                 Configurations = JToken.Parse(await _entityDynamicFieldAppService.GetConfigurationJsonTemplateAsync(DynamicFieldType)).ToString(Formatting.Indented)
             };
@@ -69,6 +74,7 @@ public class UpdateModalModel : EntityDynamicFieldModulePageModel
         {
             DynamicFieldViewModel = await _entityDynamicFieldAppService.GetForEditAsync(Id);
             DynamicFieldType = DynamicFieldViewModel.DynamicFieldType;
+            ParentId = DynamicFieldViewModel.ParentId;
         }
 
         var configurationType = await _entityDynamicFieldAppService.GetConfigurationTypeAsync(DynamicFieldType);
@@ -86,7 +92,7 @@ public class UpdateModalModel : EntityDynamicFieldModulePageModel
         return Page();
     }
 
-    public async Task<NoContentResult> OnPostAsync()
+    public async Task<IActionResult> OnPostAsync()
     {
         var configurationType = await _entityDynamicFieldAppService.GetConfigurationTypeAsync(DynamicFieldViewModel.DynamicFieldType);
         if (configurationType != null)
@@ -114,8 +120,11 @@ public class UpdateModalModel : EntityDynamicFieldModulePageModel
         }
 
         ValidateModel();
-        await _entityDynamicFieldAppService.UpdateAsync(DynamicFieldViewModel);
 
-        return NoContent();
+        return new JsonResult(new
+        {
+            IsNew = DynamicFieldViewModel.Id == Guid.Empty,
+            Field = await _entityDynamicFieldAppService.UpdateAsync(DynamicFieldViewModel)
+        });
     }
 }

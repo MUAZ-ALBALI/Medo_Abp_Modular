@@ -35,6 +35,8 @@ public class DynamicFieldCreateUpdateDto : IEntityDynamicFieldMetadata
 
     public int Order { get; set; }
 
+    public Guid? ParentId { get; set; }
+
     public List<DynamicFieldTranslationDto> Translations { get; set; } = [];
 }
 

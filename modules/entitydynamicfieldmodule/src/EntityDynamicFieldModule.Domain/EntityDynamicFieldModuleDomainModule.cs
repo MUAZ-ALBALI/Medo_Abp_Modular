@@ -8,6 +8,7 @@ using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.FileBox;
 using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.NumberBox;
 using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.OptionButtons;
 using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.Phone;
+using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.Repeater;
 using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.Textarea;
 using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.TextBox;
 using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.TimePicker;
@@ -43,6 +44,7 @@ public class EntityDynamicFieldModuleDomainModule : AbpModule
             CheckBoxDynamicFieldTypeProvider.RegisterType(options, order: 7);
             OptionButtonsDynamicFieldTypeProvider.RegisterType(options, order: 8);
             FileBoxDynamicFieldTypeProvider.RegisterType(options, order: 9);
+            RepeaterDynamicFieldTypeProvider.RegisterType(options, order: 10);
         });
 
         Configure<AttachmentOptions>(options =>

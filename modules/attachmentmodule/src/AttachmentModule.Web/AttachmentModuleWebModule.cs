@@ -5,6 +5,7 @@ using BaseModule.Web;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using System.IO;
 using Volo.Abp.AspNetCore.Mvc.Localization;
 using Volo.Abp.AspNetCore.Mvc.UI.Bundling;
 using Volo.Abp.AspNetCore.Mvc.UI.Theme.LeptonX.Bundling;
@@ -56,6 +57,11 @@ public class AttachmentModuleWebModule : AbpModule
         Configure<AbpVirtualFileSystemOptions>(options =>
         {
             options.FileSets.AddEmbedded<AttachmentModuleWebModule>();
+
+            if (hostingEnvironment.IsDevelopment())
+            {
+                options.FileSets.ReplaceEmbeddedByPhysical<AttachmentModuleWebModule>(Path.Combine(hostingEnvironment.ContentRootPath, $"..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}modules/attachmentmodule/src/AttachmentModule.Web"));
+            }
         });
 
         context.Services.AddMapperlyObjectMapper<AttachmentModuleWebModule>();

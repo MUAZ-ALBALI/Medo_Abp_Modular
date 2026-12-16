@@ -20,7 +20,7 @@ public class NumberBoxDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, I
         return coreOptions;
     }
 
-    public override Task ValidateTemplateAsync(IEntityDynamicFieldMetadata metadata)
+    public override async Task ValidateTemplateAsync(IEntityDynamicFieldMetadata metadata)
     {
         var configurations = GetConfigurations<NumberBoxDynamicFieldTypeConfigurations>(metadata);
 
@@ -31,10 +31,10 @@ public class NumberBoxDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, I
                 .WithData("item", metadata.Name);
         }
 
-        return Task.CompletedTask;
+        return;
     }
 
-    public override Task ValidateValueAsync(IEntityDynamicFieldMetadata metadata, IHasDynamicFields dynamicFieldValues)
+    public override async Task ValidateValueAsync(IEntityDynamicFieldMetadata metadata, IHasDynamicFields dynamicFieldValues)
     {
         var value = dynamicFieldValues.DynamicFieldValues[metadata.Code]?.ToString();
         var isEmptyValue = value.IsNullOrWhiteSpace();
@@ -47,7 +47,7 @@ public class NumberBoxDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, I
 
         if (isEmptyValue)
         {
-            return Task.CompletedTask;
+            return;
         }
 
         if (!decimal.TryParse(value, CultureInfo.InvariantCulture, out var numericValue))
@@ -71,11 +71,11 @@ public class NumberBoxDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, I
                 .WithData("max", configurations.MaxValue.HasValue ? configurations.MaxValue.Value : "∞");
         }
 
-        return Task.CompletedTask;
+        return;
     }
 
-    public override Task<object> CreateConfigurationsObjectOrNullAsync()
+    public override async Task<object> CreateConfigurationsObjectOrNullAsync()
     {
-        return Task.FromResult<object>(new NumberBoxDynamicFieldTypeConfigurations());
+        return new NumberBoxDynamicFieldTypeConfigurations();
     }
 }

@@ -4,6 +4,7 @@ using BaseModule.Web.Menus;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using System.IO;
 using Volo.Abp.AspNetCore.Mvc.Localization;
 using Volo.Abp.AspNetCore.Mvc.UI.Bundling;
 using Volo.Abp.AspNetCore.Mvc.UI.Theme.LeptonX.Bundling;
@@ -54,6 +55,11 @@ public class BaseModuleWebModule : AbpModule
         Configure<AbpVirtualFileSystemOptions>(options =>
         {
             options.FileSets.AddEmbedded<BaseModuleWebModule>();
+
+            if (hostingEnvironment.IsDevelopment())
+            {
+                options.FileSets.ReplaceEmbeddedByPhysical<BaseModuleWebModule>(Path.Combine(hostingEnvironment.ContentRootPath, $"..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}modules/basemodule/src/BaseModule.Web"));
+            }
         });
 
         context.Services.AddMapperlyObjectMapper<BaseModuleWebModule>();

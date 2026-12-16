@@ -1,0 +1,115 @@
+﻿@using EntityDynamicFieldModule.EntityDynamicFields
+@using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.Repeater
+@using EntityDynamicFieldModule.Web.Components.EntityDynamicFieldsForm;
+@using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Grid
+@model EntityDynamicFieldsFormModel
+@{
+    var attrCode = ViewData["attrCode"] as string ?? string.Empty;
+    var attr = Model.DynamicFields.FirstOrDefault(x => x.Code == attrCode);
+
+    // Nesting level of this Repeater (a root Repeater is 1). Each level uses its own index token in the section template,
+    // so cloning an outer section does not touch the tokens of the Repeaters inside it.
+    var level = ViewData["dynRepeaterLevel"] as int? ?? 1;
+    var indexToken = $"__s{level}__";
+
+    // Path of the section this Repeater sits in ("" at the top level), e.g. "Items:a1b2/SubItems:c3d4".
+    var parentSectionPath = ViewData["dynSectionPath"] as string ?? string.Empty;
+
+    var children = (attr.Children ?? []).OrderBy(x => x.Order).ToList();
+    var sections = Model.RepeaterValues != null && Model.RepeaterValues.TryGetValue(attrCode, out var existingSections)
+        ? existingSections
+        : [];
+
+    // The whole Repeater is posted as one JSON value in this hidden input (Prefix.DynamicFieldValues[code]).
+    var valueName = Html.NameFor(x => x.DynamicFieldValues[attrCode]).ToString();
+    var valueId = Html.IdFor(x => x.DynamicFieldValues[attrCode]).ToString();
+
+    // Child inputs get names outside the model prefix, so model binding ignores them; the JS reads them into the JSON value.
+    var sectionsPrefix = $"DynamicFieldRepeater_{valueId}";
+
+    var renderedSections = sections.Count > 0 || !attr.IsRequired ? sections : [new DynamicFieldValue()];
+}
+
+@functions {
+    // The stable id stored in the section, or its position for data saved before sections had ids.
+    // Only letters, digits, '_' and '-' are kept, because the id goes into field names, element ids and owner ids.
+    private static string GetSectionId(DynamicFieldValue section, int index)
+    {
+        var raw = section != null && section.TryGetValue(RepeaterDynamicFieldTypeProviderKey.SectionIdKey, out var value)
+            ? (value is System.Text.Json.JsonElement element && element.ValueKind == System.Text.Json.JsonValueKind.String ? element.GetString() : value?.ToString())
+            : null;
+
+        var clean = new string((raw ?? string.Empty).Where(c => char.IsAsciiLetterOrDigit(c) || c == '_' || c == '-').ToArray());
+        return string.IsNullOrEmpty(clean) ? $"i{index}" : clean;
+    }
+
+    // Renders one section: every child field is rendered by its own partial (_TextBox, _Repeater, ...),
+    // with the section values as the model and the section as the field prefix.
+    private async Task RenderSectionAsync(EntityDynamicFieldDto repeater, List<EntityDynamicFieldDto> children, DynamicFieldValue section,
+        string sectionId, string sectionsPrefix, string parentSectionPath, string number, int level)
+    {
+        var sectionModel = EntityDynamicFieldsFormModel.Create(Model.EntityName, Model.EntityId, null, children, section ?? []);
+        var sectionPrefix = $"{sectionsPrefix}[{sectionId}]";
+        var sectionPath = $"{(string.IsNullOrEmpty(parentSectionPath) ? "" : parentSectionPath + "/")}{repeater.Code}:{sectionId}";
+
+        <div class="dyn-repeater-section border rounded p-2 mb-2" data-section-prefix="@sectionPrefix" data-section-id="@sectionId">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-secondary dyn-repeater-section-number">@number</span>
+                <div class="btn-group btn-group-sm">
+                    <button type="button" class="btn btn-outline-secondary dyn-repeater-up" title="@L["MoveUp"]"><i class="fa fa-arrow-up"></i></button>
+                    <button type="button" class="btn btn-outline-secondary dyn-repeater-down" title="@L["MoveDown"]"><i class="fa fa-arrow-down"></i></button>
+                    <button type="button" class="btn btn-outline-danger dyn-repeater-remove" title="@L["RemoveItem"]"><i class="fa fa-trash-alt"></i></button>
+                </div>
+            </div>
+            <abp-row>
+                @foreach (var child in children)
+                {
+                    @await Html.PartialAsync($"_{child.DynamicFieldType}.cshtml", sectionModel,
+                        new ViewDataDictionary(ViewData)
+                        {
+                            ["attrCode"] = child.Code,
+                            ["dynRepeaterLevel"] = level + 1,
+                            ["dynSectionPath"] = sectionPath,
+                            TemplateInfo = { HtmlFieldPrefix = sectionPrefix }
+                        })
+                }
+            </abp-row>
+        </div>
+    }
+}
+
+<abp-column size-md="@(ColumnSize)attr.ColumnSize" class="mb-3">
+    <div class="dyn-repeater card mb-0"
+         data-level="@level"
+         data-index-token="@indexToken"
+         data-sections-prefix="@sectionsPrefix"
+         data-section-id-key="@RepeaterDynamicFieldTypeProviderKey.SectionIdKey"
+         data-children="@System.Text.Json.JsonSerializer.Serialize(children.Select(x => x.Code))">
+        <div class="card-header d-flex justify-content-between align-items-center py-2">
+            @await Html.PartialAsync("_Label.cshtml", Model, new ViewDataDictionary(ViewData) { ["attrCode"] = attrCode })
+            <button type="button" class="btn btn-sm btn-primary dyn-repeater-add"><i class="fa fa-plus"></i> @L["AddItem"]</button>
+        </div>
+        <div class="card-body p-2">
+            <input type="hidden" class="dyn-repeater-value" id="@valueId" name="@valueName" value="@Model.DynamicFieldValues[attrCode]" />
+
+            <div class="dyn-repeater-sections">
+                @for (var i = 0; i < renderedSections.Count; i++)
+                {
+                    var sectionId = GetSectionId(renderedSections[i], i);
+                    await RenderSectionAsync(attr, children, renderedSections[i], sectionId, sectionsPrefix, parentSectionPath, $"#{i + 1}", level);
+                }
+            </div>
+
+            @if (children.Count == 0)
+            {
+                <span class="text-muted">@L["Info:ThereIsNoItems"]</span>
+            }
+
+            <template class="dyn-repeater-template">
+                @{ await RenderSectionAsync(attr, children, new DynamicFieldValue(), indexToken, sectionsPrefix, parentSectionPath, "#", level); }
+            </template>
+
+            <span asp-validation-for="DynamicFieldValues[attrCode]" class="text-danger"></span>
+        </div>
+    </div>
+</abp-column>

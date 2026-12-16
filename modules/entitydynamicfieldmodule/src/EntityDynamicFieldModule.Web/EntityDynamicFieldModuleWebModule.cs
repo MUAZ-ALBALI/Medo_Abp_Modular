@@ -6,6 +6,7 @@ using EntityDynamicFieldModule.Web.Settings;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using System.IO;
 using Volo.Abp.AspNetCore.Mvc.Localization;
 using Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared;
 using Volo.Abp.Mapperly;
@@ -57,6 +58,11 @@ public class EntityDynamicFieldModuleWebModule : AbpModule
         Configure<AbpVirtualFileSystemOptions>(options =>
         {
             options.FileSets.AddEmbedded<EntityDynamicFieldModuleWebModule>();
+
+            if (hostingEnvironment.IsDevelopment())
+            {
+                options.FileSets.ReplaceEmbeddedByPhysical<EntityDynamicFieldModuleWebModule>(Path.Combine(hostingEnvironment.ContentRootPath, $"..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}modules/entitydynamicfieldmodule/src/EntityDynamicFieldModule.Web"));
+            }
         });
 
         context.Services.AddMapperlyObjectMapper<EntityDynamicFieldModuleWebModule>();

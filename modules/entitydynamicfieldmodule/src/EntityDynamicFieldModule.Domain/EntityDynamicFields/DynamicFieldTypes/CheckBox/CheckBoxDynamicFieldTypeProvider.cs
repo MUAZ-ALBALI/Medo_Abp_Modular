@@ -22,7 +22,7 @@ public class CheckBoxDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IS
         return coreOptions;
     }
 
-    public override Task ValidateTemplateAsync(IEntityDynamicFieldMetadata metadata)
+    public override async Task ValidateTemplateAsync(IEntityDynamicFieldMetadata metadata)
     {
         //if (!metadata.IsRequired)
         //{
@@ -30,19 +30,22 @@ public class CheckBoxDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IS
         //        .WithData("item", metadata.Name);
         //}
 
-        return Task.CompletedTask;
+        return;
     }
 
-    public override Task ValidateValueAsync(IEntityDynamicFieldMetadata metadata, IHasDynamicFields dynamicFieldValues)
+    public override async Task ValidateValueAsync(IEntityDynamicFieldMetadata metadata, IHasDynamicFields dynamicFieldValues)
     {
         var value = dynamicFieldValues.DynamicFieldValues[metadata.Code]?.ToString();
         var isEmptyValue = value.IsNullOrWhiteSpace();
 
-        if (isEmptyValue)
+        if (metadata.IsRequired && (isEmptyValue || !value.Equals(TrueValue, StringComparison.InvariantCultureIgnoreCase)))
         {
             throw new BusinessException(EntityDynamicFieldModuleErrorCodes.DynamicFieldTypeValueIsRequired)
                 .WithData("item", metadata.Name);
         }
+
+        if (isEmptyValue)
+            return;
 
         if (!value.Equals(TrueValue, StringComparison.InvariantCultureIgnoreCase) &&
             !value.Equals(FalseValue, StringComparison.InvariantCultureIgnoreCase))
@@ -51,11 +54,11 @@ public class CheckBoxDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IS
                 .WithData("item", metadata.Name);
         }
 
-        return Task.CompletedTask;
+        return;
     }
 
-    public override Task<object> CreateConfigurationsObjectOrNullAsync()
+    public override async Task<object> CreateConfigurationsObjectOrNullAsync()
     {
-        return Task.FromResult<object>(new CheckBoxDynamicFieldTypeConfigurations());
+        return new CheckBoxDynamicFieldTypeConfigurations();
     }
 }

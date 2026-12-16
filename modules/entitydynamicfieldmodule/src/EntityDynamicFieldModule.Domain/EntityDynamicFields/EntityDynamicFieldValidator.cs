@@ -1,4 +1,4 @@
-﻿using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes;
+using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -25,11 +25,32 @@ public class EntityDynamicFieldValidator : IEntityDynamicFieldValidator, ITransi
 
     public virtual async Task ValidateTemplatesAsync(IEnumerable<IEntityDynamicFieldMetadata> metadataList)
     {
-        foreach (var template in metadataList)
+        // Walk the whole tree: a Repeater can contain other fields, including Repeaters.
+        var visited = new HashSet<System.Guid>();
+        var stack = new Stack<(IEntityDynamicFieldMetadata Template, int Level)>(metadataList.Reverse().Select(x => (x, 1)));
+
+        while (stack.Count > 0)
         {
+            var (template, level) = stack.Pop();
+            if (!visited.Add(template.Id))
+                continue;
+
+            if (level > EntityDynamicFieldConsts.MaxNestingLevel)
+            {
+                throw new BusinessException(EntityDynamicFieldModuleErrorCodes.RepeaterMaxNestingLevelExceeded)
+                    .WithData("item", template.Name)
+                    .WithData("max", EntityDynamicFieldConsts.MaxNestingLevel);
+            }
+
             var provider = _dynamicFieldTypeProviderResolver.Resolve(template.DynamicFieldType);
 
             await provider.ValidateTemplateAsync(template);
+
+            if (template is EntityDynamicField field && field.Children != null)
+            {
+                foreach (var child in field.Children.Where(x => !x.IsDeleted).OrderByDescending(x => x.Order))
+                    stack.Push((child, level + 1));
+            }
         }
     }
 
@@ -41,6 +62,9 @@ public class EntityDynamicFieldValidator : IEntityDynamicFieldValidator, ITransi
 
     public virtual async Task ValidateValuesAsync(IEnumerable<IEntityDynamicFieldMetadata> metadataList, IHasDynamicFields dynamicFields)
     {
+        // No values posted at all: treat it as an empty form, so the missing (or required) fields are reported instead of a null reference.
+        dynamicFields.DynamicFieldValues ??= [];
+
         if (dynamicFields.DynamicFieldValues.Select(x => x.Key)
             .Any(x => !metadataList.Select(m => m.Code).Contains(x)))
         {

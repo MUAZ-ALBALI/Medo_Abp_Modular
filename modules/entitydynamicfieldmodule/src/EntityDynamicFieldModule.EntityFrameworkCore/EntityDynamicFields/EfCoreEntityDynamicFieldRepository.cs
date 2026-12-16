@@ -23,28 +23,46 @@ public class EfCoreEntityDynamicFieldRepository : BaseModuleEfCoreRepository<Ent
         _distributedCache = distributedCache;
     }
 
-    public async Task<EntityDynamicField> GetCachedAsync(string entityName, Guid id, bool includeDeleted = false,
-        CancellationToken cancellationToken = default)
-    {
-        return (await GetCachedListAsync(entityName, includeDeleted: includeDeleted,
-            cancellationToken: GetCancellationToken(cancellationToken)))
-            .FirstOrDefault(e => e.Id == id);
-    }
-
+    /// <summary>
+    /// Returns the root fields of the entity. Each field carries its whole sub tree in <see cref="EntityDynamicField.Children"/>
+    /// (a Repeater can contain Repeaters, so the tree can be several levels deep).
+    /// The list is cached per entity name and per <paramref name="includeDeleted"/>, so each cache entry holds only the fields it needs.
+    /// </summary>
     public async Task<List<EntityDynamicField>> GetCachedListAsync(string entityName, string filter = null, bool includeDeleted = false,
         CancellationToken cancellationToken = default)
     {
-        var items = await _distributedCache.GetOrAddAsync(string.Format(EntityDynamicFieldsCacheKey.EntityDynamicFields, entityName), async () =>
+        var cacheKey = string.Format(EntityDynamicFieldsCacheKey.EntityDynamicFields, entityName, includeDeleted);
+
+        var items = await _distributedCache.GetOrAddAsync(cacheKey,
+            () => GetTreeFromDbAsync(entityName, includeDeleted, GetCancellationToken(cancellationToken)),
+            token: GetCancellationToken(cancellationToken));
+
+        if (!filter.IsNullOrEmpty())
         {
-            using var softDeleteDispose = DataFilter.Disable<ISoftDelete>();
+            items = [.. items.Where(e => e.Name.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+                e.Translations.Any(t => !t.Name.IsNullOrEmpty() && t.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)))];
+        }
 
-            return await (await GetQueryableAsync()).AsNoTracking().Where(x => x.EntityName == entityName).ToListAsync(GetCancellationToken(cancellationToken));
-        }, token: GetCancellationToken(cancellationToken));
+        return items;
+    }
 
-        return [.. items
-            .WhereIf(!includeDeleted, e => !e.IsDeleted)
-            .WhereIf(!filter.IsNullOrEmpty(), e => e.Name.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
-                e.Translations.Any(t => !t.Name.IsNullOrEmpty() && t.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)))
-            .OrderBy(x => x.Order)];
+    /// <summary>
+    /// Loads every field of the entity in one query and lets EF Core build the tree: with identity resolution,
+    /// EF fixes up the <see cref="EntityDynamicField.Children"/> navigation of every loaded field, at any depth.
+    /// The soft delete filter runs in the database, so deleted fields are only loaded when asked for.
+    /// </summary>
+    protected virtual async Task<List<EntityDynamicField>> GetTreeFromDbAsync(string entityName, bool includeDeleted,
+        CancellationToken cancellationToken)
+    {
+        using var softDeleteDispose = includeDeleted ? DataFilter.Disable<ISoftDelete>() : null;
+
+        var allFields = await (await GetQueryableAsync())
+            .AsNoTrackingWithIdentityResolution()
+            .Where(x => x.EntityName == entityName)
+            .OrderBy(x => x.Order)
+            .ToListAsync(cancellationToken);
+
+        // A field whose parent was not loaded (for example a parent that is deleted) is left out with it.
+        return [.. allFields.Where(x => !x.ParentId.HasValue).OrderBy(x => x.Order)];
     }
 }

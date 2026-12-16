@@ -7,6 +7,7 @@ using NotificationModule.Permissions;
 using NotificationModule.Web.Components.FirebaseScript;
 using NotificationModule.Web.Menus;
 using NotificationModule.Web.Settings;
+using System.IO;
 using Volo.Abp.AspNetCore.Mvc.Localization;
 using Volo.Abp.AspNetCore.Mvc.UI.Bundling;
 using Volo.Abp.AspNetCore.Mvc.UI.Theme.LeptonX.Bundling;
@@ -65,6 +66,11 @@ public class NotificationModuleWebModule : AbpModule
         Configure<AbpVirtualFileSystemOptions>(options =>
         {
             options.FileSets.AddEmbedded<NotificationModuleWebModule>();
+
+            if (hostingEnvironment.IsDevelopment())
+            {
+                options.FileSets.ReplaceEmbeddedByPhysical<NotificationModuleWebModule>(Path.Combine(hostingEnvironment.ContentRootPath, $"..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}modules/notificationmodule/src/NotificationModule.Web"));
+            }
         });
 
         context.Services.AddMapperlyObjectMapper<NotificationModuleWebModule>();

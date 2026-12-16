@@ -55,7 +55,7 @@ public class FileBoxDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, ISc
               .WithData("sizeLimit", settings.SizeLimit);
     }
 
-    public override Task ValidateValueAsync(IEntityDynamicFieldMetadata metadata, IHasDynamicFields dynamicFieldValues)
+    public override async Task ValidateValueAsync(IEntityDynamicFieldMetadata metadata, IHasDynamicFields dynamicFieldValues)
     {
         var value = dynamicFieldValues.DynamicFieldValues[metadata.Code]?.ToString();
 
@@ -69,7 +69,7 @@ public class FileBoxDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, ISc
 
         if (isEmptyValue)
         {
-            return Task.CompletedTask;
+            return;
         }
 
         var configurations = GetConfigurations<FileBoxDynamicFieldTypeConfigurations>(metadata);
@@ -77,10 +77,11 @@ public class FileBoxDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, ISc
         if (configurations.ItemLimit < value.Split(FileBoxDynamicFieldTypeProviderKey.FileIdSeparator, StringSplitOptions.RemoveEmptyEntries).Length)
         {
             throw new BusinessException(EntityDynamicFieldModuleErrorCodes.FileBoxInvalidValue)
-                .WithData("item", metadata.Name);
+                .WithData("item", metadata.Name)
+                .WithData("itemLimit", configurations.ItemLimit);
         }
 
-        return Task.CompletedTask;
+        return;
     }
 
     public override async Task<object> CreateConfigurationsObjectOrNullAsync()

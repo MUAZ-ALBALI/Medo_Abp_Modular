@@ -11,6 +11,7 @@ This design lets teams evolve data-entry forms through configuration while keepi
 - [Design and capabilities](#design-and-capabilities)
 - [Integration guide](#integration-guide)
 - [Built-in field types](#built-in-field-types)
+- [Repeater fields](#repeater-fields)
 - [Adding a custom field type](#adding-a-custom-field-type)
 - [Operational considerations](#operational-considerations)
 - [Configuring Fields](#configuring-fields)
@@ -70,7 +71,7 @@ Applications register which entity types can have dynamic fields using `EntityDy
 
 ### Efficient metadata reads
 
-The EF Core repository caches field metadata by entity name and returns it in configured order. Entity-change events invalidate the relevant metadata caches so changes made through the management workflow can be reflected on subsequent reads.
+The EF Core repository loads all fields of an entity in one query, and EF Core builds the field tree (each field's `Children`, at any depth). The tree is cached per entity name and per "include deleted" flag, so each cache entry holds only the fields it needs. Results are returned in configured order. Entity-change events clear both cache entries, so changes made through the management workflow show on subsequent reads.
 
 ### Administration and localization
 
@@ -236,11 +237,82 @@ The Domain module registers these field types by default:
 | `CheckBox` | Boolean input |
 | `OptionButtons` | Radio, select, or multi-select options; validates selections against configured options |
 | `FileBox` | Attachment input validated against attachment settings |
+| `Repeater` | A list of sections that repeat its child fields; children can be any type, including nested Repeaters (see [Repeater fields](#repeater-fields)) |
 
 The specific configuration fields are type-dependent and are exposed by each provider's configuration model. 
 `GetConfigurationJsonTemplateAsync` supplies a provider's initial configuration template to the management UI.
 - You can add a new custom field types by implementing a provider and registering it in the same way, and add its rendering template under the path Components\EntityDynamicFieldsForm\_***.cshtml.
 
+## Repeater fields
+
+A `Repeater` field holds a list of **sections**. Each section repeats the Repeater's child fields, so one entity can store, for example, several addresses or several work-history entries. A child can be of any type, **including another Repeater**, so Repeaters can be nested.
+
+### Configuring a Repeater
+
+1. On **Dynamic Fields**, create a field of type **Repeater**.
+2. Expand its **Children** panel and use the add menu to create its child fields. A child Repeater has its own **Children** panel in place, so you can build the tree level by level.
+3. Drag a child by its grip handle to reorder it among its siblings. Top-level fields are reordered by dragging the **Order** column.
+
+Rules enforced by `EntityDynamicFieldAppService`:
+
+| Rule | Detail |
+|---|---|
+| Parent | The parent must exist in the same entity and must be a Repeater. The parent can't be changed after creation. |
+| Nesting depth | A field can sit at most `EntityDynamicFieldConsts.MaxNestingLevel` (5) levels deep. Top-level fields are level 1, the children of a top-level Repeater are level 2, and so on. The admin page hides the add menu at the last level and doesn't offer Repeater as a child type on the level before it. |
+| Code uniqueness | A code only has to be unique among its **siblings** (fields with the same parent), because siblings are the keys of one section. |
+| Order | A new field gets the next order among its siblings. |
+| Field-count limit | `AllowedFieldsCount` counts top-level fields only. |
+| Delete | Deleting a Repeater also deletes every field below it. |
+
+### Value shape
+
+The Repeater's value is a JSON array of sections. Each section is a `DynamicFieldValue` keyed by the child codes, plus a reserved `_sectionId` key (`RepeaterDynamicFieldTypeProviderKey.SectionIdKey`). A nested Repeater's value is again an array:
+
+```json
+{
+  "Addresses": [
+    {
+      "_sectionId": "n3k9x2ab",
+      "City": "Istanbul",
+      "Phones": [
+        { "_sectionId": "n3k9x7cd", "Number": "+90 555 000 00 00", "IsPrimary": "true" }
+      ]
+    }
+  ]
+}
+```
+
+`_sectionId` is a stable id for the section. It keeps per-section data, such as File Box attachments, attached to the right section when sections are added, removed or reordered. Sections saved without one fall back to their position (`i0`, `i1`, ...).
+
+### Validation
+
+`RepeaterDynamicFieldTypeProvider.ValidateValueAsync` reads the sections (a JSON array, a JSON string or a list) and then:
+
+- requires at least one section when the Repeater is required;
+- rejects a section key that isn't a child code (other than `_sectionId`);
+- validates every child in every section with the child's own provider, so nested Repeaters are validated recursively;
+- stops with `RepeaterMaxNestingLevelExceeded` if the data is deeper than `MaxNestingLevel`, which guards against bad data.
+
+After validation the Repeater's value is replaced with the parsed sections, so the host saves real JSON objects rather than a JSON string.
+
+### Form rendering
+
+`Components/EntityDynamicFieldsForm/_Repeater.cshtml` renders a Repeater:
+
+- **Children through their own partials.** Each child is rendered by its own partial (`_TextBox.cshtml`, `_Repeater.cshtml`, ...) through `Html.PartialAsync`, with the section values as the model and the section as the field prefix. A nested Repeater therefore goes through `_Repeater.cshtml` again; no child type is written out by hand.
+- **One posted value.** The whole Repeater is posted as one JSON value in a hidden input named `Prefix.DynamicFieldValues[code]`. Inputs inside sections are named outside the model prefix, so model binding ignores them.
+- **Client-side script.** `_RepeaterScript.cshtml` is rendered once per form, only when the form has a Repeater. It handles **Add item**, **Remove**, **Move up** and **Move down**, and rewrites the JSON (innermost Repeater first) on every change and before submit.
+- **Adding sections.** New sections are cloned from a hidden `<template>`. Each nesting level uses its own placeholder token, so cloning an outer section doesn't touch the Repeaters inside it.
+- **Required Repeaters** start with one empty section.
+
+For a field inside a section, the partial receives two `ViewData` values: `dynRepeaterLevel` and `dynSectionPath` (e.g. `Addresses:n3k9x2ab/Phones:n3k9x7cd`).
+
+**Attachments inside sections.** `_FileBox` and `_Textarea` use the owner id `EntityName|EntityId|SectionPath|FieldId` inside a section, so each section keeps its own files. Top-level fields keep `EntityName|EntityId|FieldCode`. `EntityDynamicFieldAttachmentSettingProvider` reads both formats and looks a nested field up by its Id.
+
+### Reading the definitions
+
+`IEntityDynamicFieldRepository.GetCachedListAsync` returns the top-level fields, and each one carries its full sub-tree in `Children`. `EntityDynamicFieldTree.Flatten(roots)` walks that tree and returns every field with its parent and level, which is how a field is found at any depth.
+
 ## Adding a custom field type
 
 A field type is implemented in both the domain and web layers:
@@ -252,9 +324,12 @@ A field type is implemented in both the domain and web layers:
 
 The provider is responsible for server-side validation. A provider registration by itself does not implement the browser input: the matching Razor partial must render the field with the expected `DynamicFieldValues[code]` name so model binding can populate the DTO.
 
+The same partial is also used inside Repeater sections. Use `asp-for="DynamicFieldValues[attrCode]"`, or `Html.NameFor`/`Html.IdFor`, instead of hard-coded names and ids, so the section prefix is applied. If the partial runs a script, make it work when the partial is inserted later (a new section). Any id that must be unique per section, such as an attachment owner id, should include `ViewData["dynSectionPath"]`.
+
 ## Operational considerations
 
-- **Stable field codes:** Codes identify values in the host entity's dictionary and are read-only when editing an existing field. Treat them as persisted data keys.
+- **Stable field codes:** Codes identify values in the host entity's dictionary (or in a Repeater section) and are read-only when editing an existing field. They must be unique among siblings. Treat them as persisted data keys.
+- **Deleting a Repeater:** This deletes all of its child fields too. Existing values keep their keys in `ExtraProperties` until cleaned up.
 - **Database migration:** Adding or changing configured fields does not add a column to the host entity, but the module's metadata table still requires a database migration.
 - **Host service integration:** The host service owns Create/Update persistence and edit-form value loading; omitting these calls can result in values not being validated or saved.
 - **Field-definition changes:** Removing or changing a field definition may leave historical keys in existing `ExtraProperties`. Plan data cleanup or compatibility handling when retiring fields.
