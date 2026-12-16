@@ -61,7 +61,7 @@ public class EntityDynamicFieldModuleWebModule : AbpModule
 
             if (hostingEnvironment.IsDevelopment())
             {
-                options.FileSets.ReplaceEmbeddedByPhysical<EntityDynamicFieldModuleWebModule>(Path.Combine(hostingEnvironment.ContentRootPath, $"..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}modules/EntityDynamicFieldModule/src/EntityDynamicFieldModule.Web"));
+                options.FileSets.ReplaceEmbeddedByPhysical<EntityDynamicFieldModuleWebModule>(Path.Combine(hostingEnvironment.ContentRootPath, $"..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}modules/entitydynamicfieldmodule/src/EntityDynamicFieldModule.Web"));
             }
         });
 

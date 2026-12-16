@@ -1,4 +1,4 @@
-﻿@using BaseModule.Attachments
+@using BaseModule.Attachments
 @using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes
 @using EntityDynamicFieldModule.EntityDynamicFields.DynamicFieldTypes.FileBox
 @using EntityDynamicFieldModule.Web.Components.EntityDynamicFieldsForm;
@@ -13,7 +13,7 @@
 
     var ownerId = Model.EntityId.IsNullOrWhiteSpace() ? null : 
         $"{Model.EntityName}{FileBoxDynamicFieldTypeProviderKey.OwnerIdSeparator}{Model.EntityId}{FileBoxDynamicFieldTypeProviderKey.OwnerIdSeparator}{attrCode}";
-    var uploaderName = $"FineUploader_{attr.EntityName}_{Model.EntityId}_{attrCode}";
+    var uploaderName = $"FineUploader_{Html.IdFor(x => x.DynamicFieldValues[attrCode])}";
 }
 
 <abp-column size-md="@(ColumnSize)attr.ColumnSize" class="mb-3">
@@ -43,7 +43,8 @@
                     ids.push(element.value);
                 });
 
-                $(`#@Html.IdFor(x => x.DynamicFieldValues[attrCode])`).val(ids.join('@FileBoxDynamicFieldTypeProviderKey.FileIdSeparator'));
+                $(`#@Html.IdFor(x => x.DynamicFieldValues[attrCode])`)
+                    .val(ids.join('@FileBoxDynamicFieldTypeProviderKey.FileIdSeparator'));
             },
             function (id, xhr, isError) {
                 let ids = [];
@@ -51,7 +52,8 @@
                     ids.push(element.value);
                 });
 
-                $(`#@Html.IdFor(x => x.DynamicFieldValues[attrCode])`).val(ids.join('@FileBoxDynamicFieldTypeProviderKey.FileIdSeparator'));
+                $(`#@Html.IdFor(x => x.DynamicFieldValues[attrCode])`)
+                    .val(ids.join('@FileBoxDynamicFieldTypeProviderKey.FileIdSeparator'));
             },
             150,
             '@config.AcceptFiles', '@config.AllowedExtensions', @config.ItemLimit, @config.SizeLimit, '@attr.Name'

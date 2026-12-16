@@ -69,7 +69,7 @@ public class NotificationModuleWebModule : AbpModule
 
             if (hostingEnvironment.IsDevelopment())
             {
-                options.FileSets.ReplaceEmbeddedByPhysical<NotificationModuleWebModule>(Path.Combine(hostingEnvironment.ContentRootPath, $"..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}modules/NotificationModule/src/NotificationModule.Web"));
+                options.FileSets.ReplaceEmbeddedByPhysical<NotificationModuleWebModule>(Path.Combine(hostingEnvironment.ContentRootPath, $"..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}modules/notificationmodule/src/NotificationModule.Web"));
             }
         });
 

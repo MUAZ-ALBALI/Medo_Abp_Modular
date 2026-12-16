@@ -1,4 +1,5 @@
-﻿using System;
+using System.Collections.Generic;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Volo.Abp;
 using Volo.Abp.DependencyInjection;
@@ -40,10 +41,20 @@ public class RepeaterDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IS
 
     public override async Task ValidateValueAsync(IEntityDynamicFieldMetadata metadata, IHasDynamicFields dynamicFieldValues)
     {
-        var value = dynamicFieldValues.DynamicFieldValues[metadata.Code]?.ToString();
-        var isEmptyValue = value.IsNullOrWhiteSpace();
+        List<DynamicFieldValue> sections;
 
-        if (metadata.IsRequired && isEmptyValue)
+        try
+        {
+            dynamicFieldValues.DynamicFieldValues.TryGetValue(metadata.Code, out var value);
+            sections = DynamicFieldValue.DeserializeList(value);
+        }
+        catch (JsonException)
+        {
+            throw new BusinessException(EntityDynamicFieldModuleErrorCodes.InvalidDynamicFieldTypeValue)
+                .WithData("item", metadata.Name);
+        }
+
+        if (metadata.IsRequired && sections.Count == 0)
         {
             throw new BusinessException(EntityDynamicFieldModuleErrorCodes.DynamicFieldTypeValueIsRequired)
                 .WithData("item", metadata.Name);
@@ -56,12 +67,36 @@ public class RepeaterDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, IS
         foreach (var child in children)
         {
             var provider = providerResolver.Resolve(child.DynamicFieldType);
-            await provider.ValidateValueAsync(child, dynamicFieldValues);
+
+            foreach (var section in sections)
+            {
+                section.TryAdd(child.Code, null);
+                await provider.ValidateValueAsync(child, new RepeaterSectionDynamicFields(dynamicFieldValues, section));
+            }
         }
+
+        dynamicFieldValues.DynamicFieldValues[metadata.Code] = sections;
     }
 
     public override Task<object> CreateConfigurationsObjectOrNullAsync()
     {
         return Task.FromResult<object>(new RepeaterDynamicFieldTypeConfigurations());
+    }
+
+    private sealed class RepeaterSectionDynamicFields : IHasDynamicFields
+    {
+        private readonly IHasDynamicFields _parent;
+
+        public RepeaterSectionDynamicFields(IHasDynamicFields parent, DynamicFieldValue dynamicFieldValues)
+        {
+            _parent = parent;
+            DynamicFieldValues = dynamicFieldValues;
+        }
+
+        public string EntityDynamicField_EntityName => _parent.EntityDynamicField_EntityName;
+
+        public string EntityDynamicField_EntityLocalizationKey => _parent.EntityDynamicField_EntityLocalizationKey;
+
+        public DynamicFieldValue DynamicFieldValues { get; set; }
     }
 }

@@ -58,7 +58,7 @@ public class BaseModuleWebModule : AbpModule
 
             if (hostingEnvironment.IsDevelopment())
             {
-                options.FileSets.ReplaceEmbeddedByPhysical<BaseModuleWebModule>(Path.Combine(hostingEnvironment.ContentRootPath, $"..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}modules/BaseModule/src/BaseModule.Web"));
+                options.FileSets.ReplaceEmbeddedByPhysical<BaseModuleWebModule>(Path.Combine(hostingEnvironment.ContentRootPath, $"..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}modules/basemodule/src/BaseModule.Web"));
             }
         });
 

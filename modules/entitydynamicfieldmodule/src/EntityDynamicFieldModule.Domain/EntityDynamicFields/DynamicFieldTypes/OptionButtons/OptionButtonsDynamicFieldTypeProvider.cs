@@ -71,31 +71,32 @@ public class OptionButtonsDynamicFieldTypeProvider : DynamicFieldTypeProviderBas
             .Where(x => !x.IsDeleted)
             .Select(x => x.OptionId.ToString());
 
-
         if (availableValues.Any() && selections.Any(selection => !availableValues.Contains(selection)))
         {
             throw new BusinessException(EntityDynamicFieldModuleErrorCodes.InvalidDynamicFieldTypeValue)
                 .WithData("item", metadata.Name);
         }
 
-        if (configurations.OptionButtonType == OptionButtonType.Radio ||
-            configurations.OptionButtonType == OptionButtonType.Select)
+        switch (configurations.OptionButtonType)
         {
-            if (selections.Length > 1)
-            {
-                throw new BusinessException(EntityDynamicFieldModuleErrorCodes.InvalidDynamicFieldTypeValue)
-                    .WithData("item", metadata.Name);
-            }
-        }
-        else if (new[] { OptionButtonType.MultiSelect, OptionButtonType.Grouped_CheckBox }.Contains(configurations.OptionButtonType))
-        {
-            if (selections.Length < configurations.MinSelection || selections.Length > configurations.MaxSelection)
-            {
-                throw new BusinessException(EntityDynamicFieldModuleErrorCodes.OptionButtonsInvalidOptionQuantitySelected)
-                    .WithData("item", metadata.Name)
-                    .WithData("min", configurations.MinSelection)
-                    .WithData("max", configurations.MaxSelection);
-            }
+            case OptionButtonType.Radio:
+            case OptionButtonType.Select:
+                if (selections.Length > 1)
+                    throw new BusinessException(EntityDynamicFieldModuleErrorCodes.InvalidDynamicFieldTypeValue)
+                        .WithData("item", metadata.Name);
+                break;
+
+            case OptionButtonType.MultiSelect:
+            case OptionButtonType.Grouped_CheckBox:
+                if (selections.Length < configurations.MinSelection || selections.Length > configurations.MaxSelection)
+                    throw new BusinessException(EntityDynamicFieldModuleErrorCodes.OptionButtonsInvalidOptionQuantitySelected)
+                        .WithData("item", metadata.Name)
+                        .WithData("min", configurations.MinSelection)
+                        .WithData("max", configurations.MaxSelection);
+                break;
+
+            default:
+                throw new InvalidOperationException("Invalid option button type.");
         }
     }
 

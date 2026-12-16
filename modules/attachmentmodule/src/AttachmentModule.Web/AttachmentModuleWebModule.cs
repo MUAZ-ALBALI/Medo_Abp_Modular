@@ -60,7 +60,7 @@ public class AttachmentModuleWebModule : AbpModule
 
             if (hostingEnvironment.IsDevelopment())
             {
-                options.FileSets.ReplaceEmbeddedByPhysical<AttachmentModuleWebModule>(Path.Combine(hostingEnvironment.ContentRootPath, $"..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}modules/AttachmentModule/src/AttachmentModule.Web"));
+                options.FileSets.ReplaceEmbeddedByPhysical<AttachmentModuleWebModule>(Path.Combine(hostingEnvironment.ContentRootPath, $"..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}modules/attachmentmodule/src/AttachmentModule.Web"));
             }
         });
 
