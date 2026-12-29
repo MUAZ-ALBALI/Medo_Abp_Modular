@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <Import Project="..\..\common.props" />
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
@@ -8,7 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\AttachmentModule.Application\AttachmentModule.Application.csproj" />
     <ProjectReference Include="..\AttachmentModule.Domain.Tests\AttachmentModule.Domain.Tests.csproj" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <ProjectReference Include="../../../basemodule/test/BaseModule.Application.Tests/BaseModule.Application.Tests.csproj" />
   </ItemGroup>
 </Project>

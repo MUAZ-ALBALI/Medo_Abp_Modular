@@ -3,10 +3,10 @@
   "creationTime": "11/29/2026 13:26:45 +00:00",
   "template": "app",
   "versions": {
-    "LeptonX": "6.0.0",
-    "AbpFramework": "11.0.0",
-    "AbpCommercial": "11.0.0",
-    "AbpStudio": "4.0.0",
+    "LeptonX": "6.0.1",
+    "AbpFramework": "11.0.1",
+    "AbpCommercial": "11.0.1",
+    "AbpStudio": "4.0.2",
     "TargetDotnetFramework": "net11.0"
   },
   "modules": {

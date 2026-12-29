@@ -3,8 +3,8 @@
   "name": "my-app",
   "private": true,
   "dependencies": {
-    "@volo/cms-kit-pro.public": "~11.0.0",
-    "@volo/abp.aspnetcore.mvc.ui.theme.leptonx": "~6.0.0"
+    "@volo/cms-kit-pro.public": "~11.0.1",
+    "@volo/abp.aspnetcore.mvc.ui.theme.leptonx": "~6.0.1"
   },
   "resolutions": {
     "jquery": "4.0.0"

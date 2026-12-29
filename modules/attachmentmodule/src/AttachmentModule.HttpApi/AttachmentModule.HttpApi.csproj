@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <Import Project="..\..\common.props" />
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
@@ -6,7 +6,7 @@
     <RootNamespace>AttachmentModule</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Volo.Abp.AspNetCore.Mvc" Version="11.0.0" />
+    <PackageReference Include="Volo.Abp.AspNetCore.Mvc" Version="11.0.1" />
     <ProjectReference Include="..\AttachmentModule.Application.Contracts\AttachmentModule.Application.Contracts.csproj" />
     <ProjectReference Include="../../../basemodule/src/BaseModule.HttpApi/BaseModule.HttpApi.csproj" />
   </ItemGroup>
