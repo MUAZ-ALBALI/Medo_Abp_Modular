@@ -37,7 +37,13 @@
 
             <abp-input asp-for="DynamicFieldViewModel.IsRequired" />
 
-            <fieldset class="border rounded-4 p-3 mt-3">
+            <style>
+                /* hide Configurations section if has no inputs */
+                fieldset.Configurations:not(:has(input:not(#@Html.IdFor(x => x.DynamicFieldViewModel.Configurations)))) {
+                    display: none;
+                }
+            </style>
+            <fieldset class="border rounded-4 p-3 mt-3 Configurations">
                 <legend class="px-1 h5 mb-0">@L["Configurations"]</legend>
 
                 <abp-input type="hidden" asp-for="DynamicFieldViewModel.Configurations" add-margin-bottom-class="false" />
