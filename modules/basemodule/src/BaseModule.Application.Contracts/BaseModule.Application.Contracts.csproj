@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <Import Project="..\..\common.props" />
 
@@ -9,8 +9,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Volo.Abp.Ddd.Application.Contracts" Version="11.0.0" />
-    <PackageReference Include="Volo.Abp.Authorization" Version="11.0.0" />
+    <PackageReference Include="Volo.Abp.Ddd.Application.Contracts" Version="11.0.1" />
+    <PackageReference Include="Volo.Abp.Authorization" Version="11.0.1" />
     <ProjectReference Include="..\BaseModule.Domain.Shared\BaseModule.Domain.Shared.csproj" />
   </ItemGroup>
 

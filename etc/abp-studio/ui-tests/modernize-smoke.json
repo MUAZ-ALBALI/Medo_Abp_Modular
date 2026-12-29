@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "name": "modernize-smoke",
+  "isolation": "fresh",
+  "timeoutMs": 240000,
+  "tags": [
+    "modernize-smoke"
+  ],
+  "setup": [],
+  "steps": [
+    {
+      "action": "open",
+      "url": "{{app:Medo.Web}}/Account/Login",
+      "clear": false,
+      "newTab": false
+    },
+    {
+      "action": "wait",
+      "selector": "form:has(#LoginInput_UserNameOrEmailAddress) button[type=submit]:not([disabled])",
+      "clear": false,
+      "kind": "selector",
+      "timeoutMs": 30000,
+      "newTab": false
+    },
+    {
+      "action": "fill",
+      "clear": false,
+      "fields": [
+        {
+          "selector": "#LoginInput_UserNameOrEmailAddress",
+          "text": "admin",
+          "clear": true
+        },
+        {
+          "selector": "#LoginInput_Password, input[name=\u0027LoginInput.Password\u0027]",
+          "text": "{{secret:AdminPassword}}",
+          "clear": true
+        }
+      ],
+      "newTab": false
+    },
+    {
+      "action": "click",
+      "selector": "button[type=submit][name=Action], button[type=submit]",
+      "clear": false,
+      "newTab": false
+    },
+    {
+      "action": "open",
+      "url": "{{app:Medo.Web}}/Authors",
+      "clear": false,
+      "newTab": false
+    },
+    {
+      "action": "assert_signed_in",
+      "url": "{{app:Medo.Web}}/Authors",
+      "clear": false,
+      "newTab": false
+    },
+    {
+      "action": "open",
+      "url": "{{app:Medo.Web}}/Authors",
+      "clear": false,
+      "newTab": false
+    },
+    {
+      "action": "assert_api_data_rendered",
+      "url": "{{app:Medo.Web}}/Authors",
+      "clear": false,
+      "newTab": false,
+      "soft": true
+    },
+    {
+      "action": "assert_console",
+      "url": "{{app:Medo.Web}}/Authors",
+      "clear": false,
+      "newTab": false,
+      "soft": true
+    },
+    {
+      "action": "open",
+      "url": "{{app:Medo.Web}}/Books",
+      "clear": false,
+      "newTab": false
+    },
+    {
+      "action": "assert_api_data_rendered",
+      "url": "{{app:Medo.Web}}/Books",
+      "clear": false,
+      "newTab": false,
+      "soft": true
+    },
+    {
+      "action": "assert_console",
+      "url": "{{app:Medo.Web}}/Books",
+      "clear": false,
+      "newTab": false,
+      "soft": true
+    },
+    {
+      "action": "open",
+      "url": "{{app:Medo.Web}}/Identity/Users",
+      "clear": false,
+      "newTab": false
+    },
+    {
+      "action": "assert_api_data_rendered",
+      "url": "{{app:Medo.Web}}/Identity/Users",
+      "clear": false,
+      "newTab": false,
+      "soft": true
+    },
+    {
+      "action": "assert_console",
+      "url": "{{app:Medo.Web}}/Identity/Users",
+      "clear": false,
+      "newTab": false,
+      "soft": true
+    },
+    {
+      "action": "open",
+      "url": "{{app:Medo.Web}}/Identity/Roles",
+      "clear": false,
+      "newTab": false
+    },
+    {
+      "action": "assert_api_data_rendered",
+      "url": "{{app:Medo.Web}}/Identity/Roles",
+      "clear": false,
+      "newTab": false,
+      "soft": true
+    },
+    {
+      "action": "assert_console",
+      "url": "{{app:Medo.Web}}/Identity/Roles",
+      "clear": false,
+      "newTab": false,
+      "soft": true
+    },
+    {
+      "action": "open",
+      "url": "{{app:Medo.Web}}/Saas/Host/Tenants",
+      "clear": false,
+      "newTab": false
+    },
+    {
+      "action": "assert_api_data_rendered",
+      "url": "{{app:Medo.Web}}/Saas/Host/Tenants",
+      "clear": false,
+      "newTab": false,
+      "soft": true
+    },
+    {
+      "action": "assert_console",
+      "url": "{{app:Medo.Web}}/Saas/Host/Tenants",
+      "clear": false,
+      "newTab": false,
+      "soft": true
+    },
+    {
+      "action": "open",
+      "url": "{{app:Medo.Web}}/AuditLogs",
+      "clear": false,
+      "newTab": false
+    },
+    {
+      "action": "assert_api_data_rendered",
+      "url": "{{app:Medo.Web}}/AuditLogs",
+      "clear": false,
+      "newTab": false,
+      "soft": true
+    },
+    {
+      "action": "assert_console",
+      "url": "{{app:Medo.Web}}/AuditLogs",
+      "clear": false,
+      "newTab": false,
+      "soft": true
+    },
+    {
+      "action": "open",
+      "url": "{{app:Medo.Web}}/LanguageManagement",
+      "clear": false,
+      "newTab": false
+    },
+    {
+      "action": "assert_api_data_rendered",
+      "url": "{{app:Medo.Web}}/LanguageManagement",
+      "clear": false,
+      "newTab": false,
+      "soft": true
+    },
+    {
+      "action": "assert_console",
+      "url": "{{app:Medo.Web}}/LanguageManagement",
+      "clear": false,
+      "newTab": false,
+      "soft": true
+    },
+    {
+      "action": "open",
+      "url": "{{app:Medo.Web}}/TextTemplates",
+      "clear": false,
+      "newTab": false
+    },
+    {
+      "action": "assert_api_data_rendered",
+      "url": "{{app:Medo.Web}}/TextTemplates",
+      "clear": false,
+      "newTab": false,
+      "soft": true
+    },
+    {
+      "action": "assert_console",
+      "url": "{{app:Medo.Web}}/TextTemplates",
+      "clear": false,
+      "newTab": false,
+      "soft": true
+    },
+    {
+      "action": "api_discover",
+      "clear": false,
+      "newTab": false,
+      "soft": true
+    }
+  ],
+  "teardown": []
+}

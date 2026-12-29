@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <Import Project="..\..\common.props" />
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
@@ -8,11 +8,11 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="FirebaseAdmin" Version="3.7.1" />
-    <PackageReference Include="Volo.Abp.Ddd.Domain" Version="11.0.0" />
+    <PackageReference Include="Volo.Abp.Ddd.Domain" Version="11.0.1" />
     <ProjectReference Include="..\NotificationModule.Domain.Shared\NotificationModule.Domain.Shared.csproj" />
     <ProjectReference Include="../../../basemodule/src/BaseModule.Domain/BaseModule.Domain.csproj" />
-    <PackageReference Include="Volo.Abp.Commercial.SuiteTemplates" Version="11.0.0" />
-    <PackageReference Include="Volo.Abp.Emailing" Version="11.0.0" />
-    <PackageReference Include="Volo.Abp.Sms" Version="11.0.0" />
+    <PackageReference Include="Volo.Abp.Commercial.SuiteTemplates" Version="11.0.1" />
+    <PackageReference Include="Volo.Abp.Emailing" Version="11.0.1" />
+    <PackageReference Include="Volo.Abp.Sms" Version="11.0.1" />
   </ItemGroup>
 </Project>

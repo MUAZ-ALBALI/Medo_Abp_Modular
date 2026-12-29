@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <Import Project="..\..\common.props" />
 
@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Volo.Abp.AspNetCore.Mvc" Version="11.0.0"/>
+    <PackageReference Include="Volo.Abp.AspNetCore.Mvc" Version="11.0.1" />
     <ProjectReference Include="..\BaseModule.Application.Contracts\BaseModule.Application.Contracts.csproj" />
   </ItemGroup>
 

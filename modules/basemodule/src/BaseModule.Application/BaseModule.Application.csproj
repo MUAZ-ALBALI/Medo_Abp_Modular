@@ -10,10 +10,10 @@
 
   <ItemGroup>
     <PackageReference Include="Hangfire.PostgreSql" Version="1.21.1" />
-    <PackageReference Include="Volo.Abp.BackgroundJobs.HangFire" Version="11.0.0" />
-    <PackageReference Include="Volo.Abp.BackgroundWorkers.Hangfire" Version="11.0.0" />
-    <PackageReference Include="Volo.Abp.Mapperly" Version="11.0.0" />
-    <PackageReference Include="Volo.Abp.Ddd.Application" Version="11.0.0" />
+    <PackageReference Include="Volo.Abp.BackgroundJobs.HangFire" Version="11.0.1" />
+    <PackageReference Include="Volo.Abp.BackgroundWorkers.Hangfire" Version="11.0.1" />
+    <PackageReference Include="Volo.Abp.Mapperly" Version="11.0.1" />
+    <PackageReference Include="Volo.Abp.Ddd.Application" Version="11.0.1" />
     <ProjectReference Include="..\BaseModule.Application.Contracts\BaseModule.Application.Contracts.csproj" />
     <ProjectReference Include="..\BaseModule.Domain\BaseModule.Domain.csproj" />
   </ItemGroup>

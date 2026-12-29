@@ -1,5 +1,5 @@
 /**
- * TinyMCE version 8.11.0 (2026-11-25)
+ * TinyMCE version 8.12.0 (2026-12-16)
  */
 
 (function () {
@@ -2628,7 +2628,7 @@
         if (isSupported(dom)) {
             for (let i = 0; i < dom.style.length; i++) {
                 const ruleName = dom.style.item(i);
-                css[ruleName] = dom.style[ruleName];
+                css[ruleName] = dom.style.getPropertyValue(ruleName);
             }
         }
         return css;
@@ -3559,7 +3559,7 @@
     const isNonEmptyElement$1 = (node, schema) => {
         return isElement$7(node) && has$2(schema.getNonEmptyElements(), node.nodeName);
     };
-    const isBookmark = hasAttribute('data-mce-bookmark');
+    const isBookmark$1 = hasAttribute('data-mce-bookmark');
     const hasNonEditableParent = (node) => parentElement(SugarElement.fromDom(node)).exists((parent) => !isEditable$2(parent));
     const isWhitespace$1 = (node, rootNode, schema) => isWhitespaceText(node.data)
         && !hasWhitespacePreserveParent(node, rootNode, schema);
@@ -3569,7 +3569,7 @@
     const isContentNode = (schema, node, rootNode, options) => {
         return isFunction(options.isContent) && options.isContent(node)
             || isNonEmptyElement$1(node, schema)
-            || isBookmark(node)
+            || isBookmark$1(node)
             || isNamedAnchor(node)
             || isText$a(node, rootNode, schema, options)
             || isContentEditableFalse$a(node)
@@ -6247,8 +6247,10 @@
             set$5(elm, name, value);
         }
     };
+    // Custom property names are case sensitive, so they are never camel cased
+    const isCustomProperty = (name) => startsWith(name, '--');
     // Convert camel cased names back to hyphenated names
-    const camelCaseToHyphens = (name) => name.replace(/[A-Z]/g, (v) => '-' + v.toLowerCase());
+    const camelCaseToHyphens = (name) => isCustomProperty(name) ? name : name.replace(/[A-Z]/g, (v) => '-' + v.toLowerCase());
     const findNodeIndex = (node, normalized) => {
         let idx = 0;
         if (node) {
@@ -6473,6 +6475,9 @@
             }
             if (computed) {
                 return get$8(SugarElement.fromDom($elm), camelCaseToHyphens(name));
+            }
+            else if (isCustomProperty(name)) {
+                return $elm.style.getPropertyValue(name);
             }
             else {
                 // Camelcase it, if needed
@@ -10842,6 +10847,7 @@
                     return { valid: false, message: 'Must be a number' };
                 }
             },
+            tags: ['lists', 'content']
         });
     };
     const getIframeAttrs = option('iframe_attrs');
@@ -18051,8 +18057,36 @@
                     }
                 })
             ];
-            return { container, innerWrapper, outerWrappers };
+            return { container, innerWrapper, outerWrappers, pathToScope: [scope, ...parents.slice(0, index)] };
         });
+    };
+    const isBookmark = (node) => isBookmarkNode$1(node.dom);
+    const isIgnorableSibling = (node) => isBookmark(node) || isText$c(node) && isEmpty$5(node.dom.data);
+    const hasOnlyIgnorableSiblings = (pathToScope, getSiblings) => forall(pathToScope, (node) => forall(getSiblings(node), isIgnorableSibling));
+    const getSiblingsUntil = (node, getSibling, boundary) => getSibling(node)
+        .filter((sibling) => !boundary.exists((boundaryNode) => eq(boundaryNode, sibling)))
+        .map((sibling) => [sibling, ...getSiblingsUntil(sibling, getSibling, boundary)])
+        .getOr([]);
+    const removeSplitRemnants = (remnants) => each$e(remnants, (remnant) => {
+        if (!isBookmark(remnant)) {
+            each$e(descendants$1(remnant, isBookmark), (bookmark) => before$4(remnant, bookmark));
+            remove$8(remnant);
+        }
+    });
+    // Splitting keeps empty clones of non-empty elements, such as code, so a side without content would leave empty wrappers behind
+    const splitAroundScope = (domUtils, container, scope, pathToScope) => {
+        const isBeforeEmpty = hasOnlyIgnorableSiblings(pathToScope, prevSiblings);
+        const isAfterEmpty = hasOnlyIgnorableSiblings(pathToScope, nextSiblings);
+        const prevBoundary = prevSibling(container);
+        const nextBoundary = nextSibling(container);
+        if (isNonNullable(domUtils.split(container.dom, scope.dom))) {
+            if (isBeforeEmpty) {
+                removeSplitRemnants(getSiblingsUntil(scope, prevSibling, prevBoundary));
+            }
+            if (isAfterEmpty) {
+                removeSplitRemnants(getSiblingsUntil(scope, nextSibling, nextBoundary));
+            }
+        }
     };
     const wrapChildrenInInnerWrapper = (target, wrapper, hasFormat, keepsDecoration, removeFormatFromElement) => {
         each$e(children$2(target), (child) => {
@@ -18079,8 +18113,8 @@
     const normalizeFontSizeElementsInternal = (domUtils, fontSizeElements, hasFormat, keepsDecoration, createFormatElement, removeFormatFromElement) => {
         const isRoot = (el) => eq(SugarElement.fromDom(domUtils.getRoot()), el) || domUtils.isBlock(el.dom);
         each$e(fontSizeElements, (fontSizeElement) => {
-            gatherWrapperData(isRoot, fontSizeElement, hasFormat, keepsDecoration, createFormatElement, removeFormatFromElement).each(({ container, innerWrapper, outerWrappers }) => {
-                domUtils.split(container.dom, fontSizeElement.dom);
+            gatherWrapperData(isRoot, fontSizeElement, hasFormat, keepsDecoration, createFormatElement, removeFormatFromElement).each(({ container, innerWrapper, outerWrappers, pathToScope }) => {
+                splitAroundScope(domUtils, container, fontSizeElement, pathToScope);
                 wrapChildrenInInnerWrapper(fontSizeElement, innerWrapper, hasFormat, keepsDecoration, removeFormatFromElement);
                 wrapInOuterWrappers(fontSizeElement, outerWrappers);
             });
@@ -18585,7 +18619,7 @@
     const parseDataUri = (uri) => {
         const [type, ...rest] = uri.split(',');
         const data = rest.join(',');
-        const matches = /data:([^/]+\/[^;]+)(;.+)?/.exec(type);
+        const matches = /^data:([^/]+\/[^;]+)(;.+)?/.exec(type);
         if (matches) {
             const base64Encoded = matches[2] === ';base64';
             const decodedData = decodeData(data);
@@ -18698,13 +18732,36 @@
         }
     };
 
-    // TINY-10350: A modification of the Regexes.link regex to specifically capture host.
-    // eslint-disable-next-line max-len
-    const hostCaptureRegex = /^(?:(?:(?:[A-Za-z][A-Za-z\d.+-]{0,14}:\/\/(?:[-.~*+=!&;:'%@?^${}(),\w]+@)?|www\.|[-;:&=+$,.\w]+@)([A-Za-z\d-]+(?:\.[A-Za-z\d-]+)*))(?::\d+)?(?:\/(?:[-.~*+=!;:'%@$(),\/\w]*[-~*+=%@$()\/\w])?)?(?:\?(?:[-.~*+=!&;:'%@?^${}(),\/\w]+)?)?(?:#(?:[-.~*+=!&;:'%@?^${}(),\/\w]+)?)?)$/;
-    const extractHost = (url) => Optional.from(url.match(hostCaptureRegex)).bind((ms) => get$c(ms, 1)).map((h) => startsWith(h, 'www.') ? h.substring(4) : h);
-
+    const isAbsoluteHttpUrl = (src) => {
+        const lowerSrc = src.toLowerCase();
+        return startsWith(lowerSrc, 'http://') || startsWith(lowerSrc, 'https://');
+    };
+    const removeWwwPrefix = (host) => startsWith(host, 'www.') ? host.substring(4) : host;
+    // TINYMCE-15348: The host is read with the platform URL parser, so it is the same host the browser will request.
+    // Only a src written as an absolute http(s) URL has a host. Anything that could be resolved against the
+    // document URL (relative, schemeless, or a scheme without `//`) has none and so can never match an exclusion.
+    const getIframeHost = (src) => {
+        if (!isAbsoluteHttpUrl(src)) {
+            return undefined;
+        }
+        try {
+            return new URL(src).hostname;
+        }
+        catch {
+            return undefined;
+        }
+    };
+    const isExcludedHost = (host, exclusions) => {
+        const normalizedHost = removeWwwPrefix(host);
+        return exists(exclusions, (exclusion) => exclusion.toLowerCase() === normalizedHost);
+    };
+    const isExcludedSrc = (src, exclusions) => {
+        const host = getIframeHost(src);
+        return isString(host) && isExcludedHost(host, exclusions);
+    };
     const sandboxIframe = (iframeNode, exclusions) => {
-        if (Optional.from(iframeNode.attr('src')).bind(extractHost).forall((host) => !contains$2(exclusions, host))) {
+        const src = iframeNode.attr('src');
+        if (!isString(src) || !isExcludedSrc(src, exclusions)) {
             iframeNode.attr('sandbox', '');
         }
     };
@@ -18747,7 +18804,7 @@
         if (blobCache) {
             const processImage = (img) => {
                 const inputSrc = img.attr('src');
-                if (isInternalImageSource(img) || isBogusImage(img) || isNullable(inputSrc)) {
+                if (img.name !== 'img' || isInternalImageSource(img) || isBogusImage(img) || isNullable(inputSrc)) {
                     return;
                 }
                 dataUriToBlobInfo(blobCache, inputSrc, true).each((blobInfo) => {
@@ -18873,7 +18930,7 @@
         }
     };
 
-    /*! @license DOMPurify 3.4.17 | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.4.17/LICENSE */
+    /*! @license DOMPurify 3.5.0 | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.5.0/LICENSE */
     function _arrayLikeToArray(r, a) {
     	(null == a || a > r.length) && (a = r.length);
     	for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e];
@@ -18915,6 +18972,7 @@
     	}
     }
     const entries = Object.entries;
+    const objectKeys = Object.keys;
     const setPrototypeOf = Object.setPrototypeOf;
     const isFrozen = Object.isFrozen;
     const getPrototypeOf = Object.getPrototypeOf;
@@ -18949,6 +19007,10 @@
     const setCreate = unconstruct(Set);
     const setAdd = unapply(Set.prototype.add);
     const setHas = unapply(Set.prototype.has);
+    const setDelete = unapply(Set.prototype.delete);
+    const mapCreate = unconstruct(Map);
+    const mapGet = unapply(Map.prototype.get);
+    const mapSet = unapply(Map.prototype.set);
     const stringToLowerCase = unapply(String.prototype.toLowerCase);
     const stringToString = unapply(String.prototype.toString);
     const stringMatch = unapply(String.prototype.match);
@@ -18961,7 +19023,11 @@
     const symbolToString = typeof Symbol === "undefined" ? null : unapply(Symbol.prototype.toString);
     const objectHasOwnProperty = unapply(Object.prototype.hasOwnProperty);
     const objectToString = unapply(Object.prototype.toString);
-    const regExpTest = unapply(RegExp.prototype.test);
+    const regExpTestRaw = RegExp.prototype.test;
+    const regExpTest = function regExpTest(regExp, value) {
+    	if (regExp instanceof RegExp) regExp.lastIndex = 0;
+    	return apply(regExpTestRaw, regExp, [value]);
+    };
     const typeErrorCreate = unconstruct(TypeError);
     /**
     * Creates a new function that calls the given function with a specified thisArg and arguments.
@@ -18971,7 +19037,6 @@
     */
     function unapply(func) {
     	return function(thisArg) {
-    		if (thisArg instanceof RegExp) thisArg.lastIndex = 0;
     		for (var _len3 = arguments.length, args = new Array(_len3 > 1 ? _len3 - 1 : 0), _key3 = 1; _key3 < _len3; _key3++) args[_key3 - 1] = arguments[_key3];
     		return apply(func, thisArg, args);
     	};
@@ -19045,6 +19110,19 @@
     	return newObject;
     }
     /**
+    * Copy a flat lookup table
+    *
+    * @param set - The set to copy.
+    * @returns A new prototype-free set with the same entries.
+    */
+    function cloneSet(set) {
+    	const newSet = create$7(null);
+    	const keys = objectKeys(set);
+    	let l = keys.length;
+    	while (l--) newSet[keys[l]] = set[keys[l]];
+    	return newSet;
+    }
+    /**
     * Convert non-node values into strings without depending on direct property access.
     *
     * @param value - The value to stringify.
@@ -19113,6 +19191,7 @@
     	return null;
     }
     function isRegex(value) {
+    	if (!value) return false;
     	try {
     		regExpTest(value, "");
     		return true;
@@ -19255,8 +19334,6 @@
     	"defs",
     	"desc",
     	"ellipse",
-    	"enterkeyhint",
-    	"exportparts",
     	"filter",
     	"font",
     	"g",
@@ -19264,14 +19341,12 @@
     	"glyphref",
     	"hkern",
     	"image",
-    	"inputmode",
     	"line",
     	"lineargradient",
     	"marker",
     	"mask",
     	"metadata",
     	"mpath",
-    	"part",
     	"path",
     	"pattern",
     	"polygon",
@@ -19771,6 +19846,9 @@
     const MUSTACHE_EXPR = seal(/{{[\w\W]*|^[\w\W]*}}/g);
     const ERB_EXPR = seal(/<%[\w\W]*|^[\w\W]*%>/g);
     const TMPLIT_EXPR = seal(/\${[\w\W]*/g);
+    const TMPL_MARKER = seal(/{{|}}|\${|<%|%>/);
+    const NON_WHITESPACE = seal(/[^\t\n\f\r ]/);
+    const NUL = seal(/\u0000/g);
     const DATA_ATTR = seal(/^data-[\-\w.\u00B7-\uFFFF]+$/);
     const ARIA_ATTR = seal(/^aria-[\-\w]+$/);
     const IS_ALLOWED_URI = seal(/^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp|matrix):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i);
@@ -19780,21 +19858,18 @@
     const CUSTOM_ELEMENT = seal(/^[a-z][.\w]*(-[.\w]+)+$/i);
     const ELEMENT_MARKUP_PROBE = seal(/<[/\w!]/g);
     const COMMENT_MARKUP_PROBE = seal(/<[/\w]/g);
+    const COMMENT_UNSAFE = seal(/<[/\w]|^-?>|--!?>|<!-$/g);
     const FALLBACK_TAG_CLOSE = seal(/<\/no(script|embed|frames)/i);
     const SELF_CLOSING_TAG = seal(/\/>/i);
+    const ATTR_VALUE_BREAKOUT = seal(/((--!?|])>)|<\/(style|script|title|xmp|textarea|noscript|iframe|noembed|noframes)/i);
+    const LEADING_WHITESPACE = seal(/^[\r\n\t ]+/);
     const NODE_TYPE = {
     	element: 1,
-    	attribute: 2,
     	text: 3,
-    	cdataSection: 4,
-    	entityReference: 5,
-    	entityNode: 6,
     	processingInstruction: 7,
     	comment: 8,
     	document: 9,
-    	documentType: 10,
-    	documentFragment: 11,
-    	notation: 12
+    	documentFragment: 11
     };
     const LITERAL_TEXT_ELEMENTS = freeze(addToSet({}, [
     	"style",
@@ -19805,6 +19880,27 @@
     	"noframes",
     	"plaintext",
     	"noscript"
+    ]));
+    const ESCAPABLE_TEXT_ELEMENTS = freeze(addToSet({}, ["textarea", "title"]));
+    const VOID_ELEMENTS = freeze(addToSet({}, [
+    	"area",
+    	"base",
+    	"basefont",
+    	"bgsound",
+    	"br",
+    	"col",
+    	"embed",
+    	"frame",
+    	"hr",
+    	"img",
+    	"input",
+    	"keygen",
+    	"link",
+    	"meta",
+    	"param",
+    	"source",
+    	"track",
+    	"wbr"
     ]));
     const getGlobal = function getGlobal() {
     	return typeof window === "undefined" ? null : window;
@@ -19851,39 +19947,33 @@
     	};
     };
     /**
-    * Resolve a set-valued configuration option: a fresh set built from
-    * cfg[key] when it is an own array property (seeded with a clone of
-    * options.base when given, case-normalized via options.transform),
-    * the fallback set otherwise.
+    * Resolve a set-valued configuration option.
     *
     * @param cfg the cloned, prototype-free configuration object
     * @param key the configuration property to read
     * @param fallback the set to use when the option is absent or not an array
-    * @param options transform and optional base set to merge into
-    * @returns the resolved set
+    * @param options case transform, and an optional base set to extend a copy of
+    * @returns a fresh set built from cfg[key], or the fallback
     */
     const _resolveSetOption = function _resolveSetOption(cfg, key, fallback, options) {
-    	return objectHasOwnProperty(cfg, key) && arrayIsArray(cfg[key]) ? addToSet(options.base ? clone(options.base) : {}, cfg[key], options.transform) : fallback;
+    	return objectHasOwnProperty(cfg, key) && arrayIsArray(cfg[key]) ? addToSet(options.base ? cloneSet(options.base) : {}, cfg[key], options.transform) : fallback;
     };
     /**
-    * Resolve an object-valued configuration option: a prototype-free clone
-    * of cfg[key] when it is an own, truthy object property, else a fresh
-    * fallback built by makeFallback (fresh on every parse, so a previous
-    * parse can never leak state into the next one).
+    * Resolve an object-valued configuration option.
     *
     * @param cfg the cloned, prototype-free configuration object
     * @param key the configuration property to read
-    * @param makeFallback builds the fallback value when the option is absent
-    * @returns the resolved object
+    * @param fallback the read-only value to use when the option is absent
+    * @returns a prototype-free clone of cfg[key], or the fallback
     */
-    const _resolveObjectOption = function _resolveObjectOption(cfg, key, makeFallback) {
+    const _resolveObjectOption = function _resolveObjectOption(cfg, key, fallback) {
     	const value = objectHasOwnProperty(cfg, key) ? cfg[key] : void 0;
-    	return value && typeof value === "object" ? clone(value) : makeFallback();
+    	return value && typeof value === "object" ? clone(value) : fallback;
     };
     function createDOMPurify() {
     	let window = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : getGlobal();
     	const DOMPurify = (root) => createDOMPurify(root);
-    	DOMPurify.version = "3.4.17";
+    	DOMPurify.version = "3.5.0";
     	DOMPurify.removed = [];
     	if (!window || !window.document || window.document.nodeType !== NODE_TYPE.document || !window.Element) {
     		DOMPurify.isSupported = false;
@@ -19892,14 +19982,11 @@
     	let document = window.document;
     	const originalDocument = document;
     	const currentScript = originalDocument.currentScript;
-    	window.DocumentFragment;
-    	const HTMLTemplateElement = window.HTMLTemplateElement, Node = window.Node, Element = window.Element, NodeFilter = window.NodeFilter;
-    	window.NamedNodeMap === void 0 && (window.NamedNodeMap || window.MozNamedAttrMap);
-    	window.HTMLFormElement;
-    	const DOMParser = window.DOMParser, trustedTypes = window.trustedTypes;
+    	const HTMLTemplateElement = window.HTMLTemplateElement, Node = window.Node, Element = window.Element, NodeFilter = window.NodeFilter, DOMParser = window.DOMParser, trustedTypes = window.trustedTypes;
     	const ElementPrototype = Element.prototype;
     	const cloneNode = lookupGetter(ElementPrototype, "cloneNode");
     	const remove = lookupGetter(ElementPrototype, "remove");
+    	const removeChild = lookupGetter(ElementPrototype, "removeChild");
     	const removeAttributeNode = lookupGetter(ElementPrototype, "removeAttributeNode");
     	const getNextSibling = lookupGetter(ElementPrototype, "nextSibling");
     	const getChildNodes = lookupGetter(ElementPrototype, "childNodes");
@@ -19918,6 +20005,9 @@
     	const getNamespaceURI = lookupAccessor(ElementPrototype, "namespaceURI");
     	const _readNamespaceURI = function _readNamespaceURI(element) {
     		return getNamespaceURI ? getNamespaceURI(element) : element.namespaceURI;
+    	};
+    	const _readAttributes = function _readAttributes(node) {
+    		return _readNodeType(node) === NODE_TYPE.element ? getAttributes(node) : null;
     	};
     	if (typeof HTMLTemplateElement === "function") {
     		const template = document.createElement("template");
@@ -19939,6 +20029,9 @@
     		} finally {
     			IN_TRUSTED_TYPES_POLICY--;
     		}
+    	};
+    	const _signOutput = function _signOutput(html) {
+    		return trustedTypesPolicy && RETURN_TRUSTED_TYPE ? _createTrustedHTML(html) : html;
     	};
     	const _createTrustedScriptURL = function _createTrustedScriptURL(scriptUrl) {
     		_assertNotInTrustedTypesPolicy();
@@ -19984,26 +20077,7 @@
     		...mathMl,
     		...xml
     	]);
-    	let CUSTOM_ELEMENT_HANDLING = Object.seal(create$7(null, {
-    		tagNameCheck: {
-    			writable: true,
-    			configurable: false,
-    			enumerable: true,
-    			value: null
-    		},
-    		attributeNameCheck: {
-    			writable: true,
-    			configurable: false,
-    			enumerable: true,
-    			value: null
-    		},
-    		allowCustomizedBuiltInElements: {
-    			writable: true,
-    			configurable: false,
-    			enumerable: true,
-    			value: false
-    		}
-    	}));
+    	let CUSTOM_ELEMENT_HANDLING = null;
     	let FORBID_TAGS = null;
     	let FORBID_ATTR = null;
     	const EXTRA_ELEMENT_HANDLING = Object.seal(create$7(null, {
@@ -20040,7 +20114,8 @@
     	let KEEP_CONTENT = true;
     	let IN_PLACE = false;
     	let IN_PLACE_VISITED = null;
-    	let USE_PROFILES = {};
+    	let IN_PLACE_RETURNS = null;
+    	let USE_PROFILES = false;
     	let FORBID_CONTENTS = null;
     	const DEFAULT_FORBID_CONTENTS = addToSet({}, [
     		"annotation-xml",
@@ -20107,16 +20182,17 @@
     		SVG_NAMESPACE,
     		HTML_NAMESPACE
     	], stringToString);
-    	const DEFAULT_MATHML_TEXT_INTEGRATION_POINTS = freeze([
+    	const DEFAULT_MATHML_TEXT_INTEGRATION_POINTS = freeze(addToSet({}, [
     		"mi",
     		"mo",
     		"mn",
     		"ms",
     		"mtext"
-    	]);
-    	let MATHML_TEXT_INTEGRATION_POINTS = addToSet({}, DEFAULT_MATHML_TEXT_INTEGRATION_POINTS);
-    	const DEFAULT_HTML_INTEGRATION_POINTS = freeze(["annotation-xml"]);
-    	let HTML_INTEGRATION_POINTS = addToSet({}, DEFAULT_HTML_INTEGRATION_POINTS);
+    	]));
+    	let MATHML_TEXT_INTEGRATION_POINTS = null;
+    	const DEFAULT_HTML_INTEGRATION_POINTS = freeze(addToSet({}, ["annotation-xml"]));
+    	let HTML_INTEGRATION_POINTS = null;
+    	const DEFAULT_CUSTOM_ELEMENT_HANDLING = freeze(create$7(null));
     	const COMMON_SVG_AND_HTML_ELEMENTS = addToSet({}, [
     		"title",
     		"style",
@@ -20129,6 +20205,7 @@
     	const DEFAULT_PARSER_MEDIA_TYPE = "text/html";
     	let transformCaseFunc = null;
     	let CONFIG = null;
+    	let ACTIVE_CONFIG = null;
     	const formElement = document.createElement("form");
     	const isRegexOrFunction = function isRegexOrFunction(testValue) {
     		return testValue instanceof RegExp || testValue instanceof Function;
@@ -20140,7 +20217,6 @@
     	*/
     	const _parseConfig = function _parseConfig() {
     		let cfg = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : {};
-    		if (CONFIG && CONFIG === cfg) return;
     		if (!cfg || typeof cfg !== "object") cfg = {};
     		cfg = clone(cfg);
     		PARSER_MEDIA_TYPE = SUPPORTED_PARSER_MEDIA_TYPES.indexOf(cfg.PARSER_MEDIA_TYPE) === -1 ? DEFAULT_PARSER_MEDIA_TYPE : cfg.PARSER_MEDIA_TYPE;
@@ -20157,8 +20233,8 @@
     			base: DEFAULT_DATA_URI_TAGS
     		});
     		FORBID_CONTENTS = _resolveSetOption(cfg, "FORBID_CONTENTS", DEFAULT_FORBID_CONTENTS, { transform: transformCaseFunc });
-    		FORBID_TAGS = _resolveSetOption(cfg, "FORBID_TAGS", clone({}), { transform: transformCaseFunc });
-    		FORBID_ATTR = _resolveSetOption(cfg, "FORBID_ATTR", clone({}), { transform: transformCaseFunc });
+    		FORBID_TAGS = _resolveSetOption(cfg, "FORBID_TAGS", create$7(null), { transform: transformCaseFunc });
+    		FORBID_ATTR = _resolveSetOption(cfg, "FORBID_ATTR", create$7(null), { transform: transformCaseFunc });
     		USE_PROFILES = objectHasOwnProperty(cfg, "USE_PROFILES") ? cfg.USE_PROFILES && typeof cfg.USE_PROFILES === "object" ? clone(cfg.USE_PROFILES) : cfg.USE_PROFILES : false;
     		ALLOW_ARIA_ATTR = cfg.ALLOW_ARIA_ATTR !== false;
     		ALLOW_DATA_ATTR = cfg.ALLOW_DATA_ATTR !== false;
@@ -20177,9 +20253,9 @@
     		IN_PLACE = cfg.IN_PLACE || false;
     		IS_ALLOWED_URI$1 = isRegex(cfg.ALLOWED_URI_REGEXP) ? cfg.ALLOWED_URI_REGEXP : IS_ALLOWED_URI;
     		NAMESPACE = typeof cfg.NAMESPACE === "string" ? cfg.NAMESPACE : HTML_NAMESPACE;
-    		MATHML_TEXT_INTEGRATION_POINTS = _resolveObjectOption(cfg, "MATHML_TEXT_INTEGRATION_POINTS", () => addToSet({}, DEFAULT_MATHML_TEXT_INTEGRATION_POINTS));
-    		HTML_INTEGRATION_POINTS = _resolveObjectOption(cfg, "HTML_INTEGRATION_POINTS", () => addToSet({}, DEFAULT_HTML_INTEGRATION_POINTS));
-    		const customElementHandling = _resolveObjectOption(cfg, "CUSTOM_ELEMENT_HANDLING", () => create$7(null));
+    		MATHML_TEXT_INTEGRATION_POINTS = _resolveObjectOption(cfg, "MATHML_TEXT_INTEGRATION_POINTS", DEFAULT_MATHML_TEXT_INTEGRATION_POINTS);
+    		HTML_INTEGRATION_POINTS = _resolveObjectOption(cfg, "HTML_INTEGRATION_POINTS", DEFAULT_HTML_INTEGRATION_POINTS);
+    		const customElementHandling = _resolveObjectOption(cfg, "CUSTOM_ELEMENT_HANDLING", DEFAULT_CUSTOM_ELEMENT_HANDLING);
     		CUSTOM_ELEMENT_HANDLING = create$7(null);
     		if (objectHasOwnProperty(customElementHandling, "tagNameCheck") && isRegexOrFunction(customElementHandling.tagNameCheck)) CUSTOM_ELEMENT_HANDLING.tagNameCheck = customElementHandling.tagNameCheck;
     		if (objectHasOwnProperty(customElementHandling, "attributeNameCheck") && isRegexOrFunction(customElementHandling.attributeNameCheck)) CUSTOM_ELEMENT_HANDLING.attributeNameCheck = customElementHandling.attributeNameCheck;
@@ -20188,6 +20264,7 @@
     		if (SAFE_FOR_TEMPLATES) ALLOW_DATA_ATTR = false;
     		if (RETURN_DOM_FRAGMENT) RETURN_DOM = true;
     		if (USE_PROFILES) {
+    			if ((objectHasOwnProperty(cfg, "ALLOWED_TAGS") || objectHasOwnProperty(cfg, "ALLOWED_ATTR")) && typeof console !== "undefined" && typeof console.warn === "function") console.warn("DOMPurify: USE_PROFILES overrides ALLOWED_TAGS and ALLOWED_ATTR. Do not use these options together.");
     			ALLOWED_TAGS = addToSet({}, text);
     			ALLOWED_ATTR = create$7(null);
     			if (USE_PROFILES.html === true) {
@@ -20215,19 +20292,19 @@
     		if (objectHasOwnProperty(cfg, "ADD_TAGS")) {
     			if (typeof cfg.ADD_TAGS === "function") EXTRA_ELEMENT_HANDLING.tagCheck = cfg.ADD_TAGS;
     			else if (arrayIsArray(cfg.ADD_TAGS)) {
-    				if (ALLOWED_TAGS === DEFAULT_ALLOWED_TAGS) ALLOWED_TAGS = clone(ALLOWED_TAGS);
+    				if (ALLOWED_TAGS === DEFAULT_ALLOWED_TAGS) ALLOWED_TAGS = cloneSet(ALLOWED_TAGS);
     				addToSet(ALLOWED_TAGS, cfg.ADD_TAGS, transformCaseFunc);
     			}
     		}
     		if (objectHasOwnProperty(cfg, "ADD_ATTR")) {
     			if (typeof cfg.ADD_ATTR === "function") EXTRA_ELEMENT_HANDLING.attributeCheck = cfg.ADD_ATTR;
     			else if (arrayIsArray(cfg.ADD_ATTR)) {
-    				if (ALLOWED_ATTR === DEFAULT_ALLOWED_ATTR) ALLOWED_ATTR = clone(ALLOWED_ATTR);
+    				if (ALLOWED_ATTR === DEFAULT_ALLOWED_ATTR) ALLOWED_ATTR = cloneSet(ALLOWED_ATTR);
     				addToSet(ALLOWED_ATTR, cfg.ADD_ATTR, transformCaseFunc);
     			}
     		}
     		if (objectHasOwnProperty(cfg, "ADD_FORBID_CONTENTS") && arrayIsArray(cfg.ADD_FORBID_CONTENTS)) {
-    			if (FORBID_CONTENTS === DEFAULT_FORBID_CONTENTS) FORBID_CONTENTS = clone(FORBID_CONTENTS);
+    			if (FORBID_CONTENTS === DEFAULT_FORBID_CONTENTS) FORBID_CONTENTS = cloneSet(FORBID_CONTENTS);
     			addToSet(FORBID_CONTENTS, cfg.ADD_FORBID_CONTENTS, transformCaseFunc);
     		}
     		if (KEEP_CONTENT) ALLOWED_TAGS["#text"] = true;
@@ -20237,7 +20314,7 @@
     			"body"
     		]);
     		if (ALLOWED_TAGS.table) {
-    			addToSet(ALLOWED_TAGS, ["tbody"]);
+    			ALLOWED_TAGS.tbody = true;
     			delete FORBID_TAGS.tbody;
     		}
     		if (cfg.TRUSTED_TYPES_POLICY) {
@@ -20258,8 +20335,7 @@
     			if (trustedTypesPolicy === void 0) trustedTypesPolicy = _getDefaultTrustedTypesPolicy();
     			if (trustedTypesPolicy && typeof emptyHTML === "string") emptyHTML = _createTrustedHTML("");
     		}
-    		if (freeze) freeze(cfg);
-    		CONFIG = cfg;
+    		CONFIG = freeze(cfg);
     	};
     	const ALL_SVG_TAGS = addToSet({}, [
     		...svg$1,
@@ -20271,39 +20347,39 @@
     	* Namespace rules for an element in the SVG namespace.
     	*
     	* @param tagName the element's lowercase tag name
-    	* @param parent the (possibly simulated) parent node
+    	* @param parentNamespace the (possibly simulated) parent's namespace
     	* @param parentTagName the parent's lowercase tag name
     	* @returns true if a spec-compliant parser could produce this element
     	*/
-    	const _checkSvgNamespace = function _checkSvgNamespace(tagName, parent, parentTagName) {
-    		if (parent.namespaceURI === HTML_NAMESPACE) return tagName === "svg";
-    		if (parent.namespaceURI === MATHML_NAMESPACE) return tagName === "svg" && (parentTagName === "annotation-xml" || MATHML_TEXT_INTEGRATION_POINTS[parentTagName]);
+    	const _checkSvgNamespace = function _checkSvgNamespace(tagName, parentNamespace, parentTagName) {
+    		if (parentNamespace === HTML_NAMESPACE) return tagName === "svg";
+    		if (parentNamespace === MATHML_NAMESPACE) return tagName === "svg" && (parentTagName === "annotation-xml" || MATHML_TEXT_INTEGRATION_POINTS[parentTagName]);
     		return Boolean(ALL_SVG_TAGS[tagName]);
     	};
     	/**
     	* Namespace rules for an element in the MathML namespace.
     	*
     	* @param tagName the element's lowercase tag name
-    	* @param parent the (possibly simulated) parent node
+    	* @param parentNamespace the (possibly simulated) parent's namespace
     	* @param parentTagName the parent's lowercase tag name
     	* @returns true if a spec-compliant parser could produce this element
     	*/
-    	const _checkMathMlNamespace = function _checkMathMlNamespace(tagName, parent, parentTagName) {
-    		if (parent.namespaceURI === HTML_NAMESPACE) return tagName === "math";
-    		if (parent.namespaceURI === SVG_NAMESPACE) return tagName === "math" && HTML_INTEGRATION_POINTS[parentTagName];
+    	const _checkMathMlNamespace = function _checkMathMlNamespace(tagName, parentNamespace, parentTagName) {
+    		if (parentNamespace === HTML_NAMESPACE) return tagName === "math";
+    		if (parentNamespace === SVG_NAMESPACE) return tagName === "math" && HTML_INTEGRATION_POINTS[parentTagName];
     		return Boolean(ALL_MATHML_TAGS[tagName]);
     	};
     	/**
     	* Namespace rules for an element in the HTML namespace.
     	*
     	* @param tagName the element's lowercase tag name
-    	* @param parent the (possibly simulated) parent node
+    	* @param parentNamespace the (possibly simulated) parent's namespace
     	* @param parentTagName the parent's lowercase tag name
     	* @returns true if a spec-compliant parser could produce this element
     	*/
-    	const _checkHtmlNamespace = function _checkHtmlNamespace(tagName, parent, parentTagName) {
-    		if (parent.namespaceURI === SVG_NAMESPACE && !HTML_INTEGRATION_POINTS[parentTagName]) return false;
-    		if (parent.namespaceURI === MATHML_NAMESPACE && !MATHML_TEXT_INTEGRATION_POINTS[parentTagName]) return false;
+    	const _checkHtmlNamespace = function _checkHtmlNamespace(tagName, parentNamespace, parentTagName) {
+    		if (parentNamespace === SVG_NAMESPACE && !HTML_INTEGRATION_POINTS[parentTagName]) return false;
+    		if (parentNamespace === MATHML_NAMESPACE && !MATHML_TEXT_INTEGRATION_POINTS[parentTagName]) return false;
     		return !ALL_MATHML_TAGS[tagName] && (COMMON_SVG_AND_HTML_ELEMENTS[tagName] || !ALL_SVG_TAGS[tagName]);
     	};
     	/**
@@ -20316,21 +20392,17 @@
     		const elementNamespace = _readNamespaceURI(element);
     		const tagName = stringToLowerCase(_readNodeName(element));
     		const parentNode = getParentNode(element);
-    		let parent;
-    		let parentTagName;
+    		let parentNamespace = NAMESPACE;
+    		let parentTagName = "template";
     		if (parentNode && _readNodeType(parentNode) === NODE_TYPE.element) {
-    			parent = { namespaceURI: _readNamespaceURI(parentNode) };
+    			parentNamespace = _readNamespaceURI(parentNode);
     			parentTagName = stringToLowerCase(_readNodeName(parentNode));
-    		} else {
-    			parent = { namespaceURI: NAMESPACE };
-    			parentTagName = "template";
     		}
     		if (!ALLOWED_NAMESPACES[elementNamespace]) return false;
-    		if (elementNamespace === SVG_NAMESPACE) return _checkSvgNamespace(tagName, parent, parentTagName);
-    		if (elementNamespace === MATHML_NAMESPACE) return _checkMathMlNamespace(tagName, parent, parentTagName);
-    		if (elementNamespace === HTML_NAMESPACE) return _checkHtmlNamespace(tagName, parent, parentTagName);
-    		if (PARSER_MEDIA_TYPE === "application/xhtml+xml" && ALLOWED_NAMESPACES[elementNamespace]) return true;
-    		return false;
+    		if (elementNamespace === SVG_NAMESPACE) return _checkSvgNamespace(tagName, parentNamespace, parentTagName);
+    		if (elementNamespace === MATHML_NAMESPACE) return _checkMathMlNamespace(tagName, parentNamespace, parentTagName);
+    		if (elementNamespace === HTML_NAMESPACE) return _checkHtmlNamespace(tagName, parentNamespace, parentTagName);
+    		return PARSER_MEDIA_TYPE === "application/xhtml+xml";
     	};
     	/**
     	* _forceRemove
@@ -20339,6 +20411,7 @@
     	*/
     	const _forceRemove = function _forceRemove(node) {
     		arrayPush(DOMPurify.removed, { element: node });
+    		_unmarkVisited(node);
     		try {
     			getParentNode(node).removeChild(node);
     		} catch (_) {
@@ -20347,17 +20420,10 @@
     		}
     	};
     	/**
-    	* _stripAttributeNode
-    	*
-    	* Remove a single Attr node case/namespace-exactly on an attribute-teardown
-    	* path. Name-based removeAttribute() ASCII-lowercases its lookup key for an
-    	* HTML element in an HTML document and so silently misses a case-preserved
-    	* handler (e.g. `ONERROR` off an XML/XHTML import) - the same defect
-    	* _removeAttribute() was fixed for, which a name-based call would reintroduce
-    	* on these IN_PLACE teardown paths. Unlike _removeAttribute this does not
-    	* record into DOMPurify.removed: the neutralize passes intentionally do not
-    	* book-keep. A clobbered/detached node falls back to best-effort name-based
-    	* removal.
+    	* Removes an Attr node as that exact node, without book-keeping. Name-based
+    	* removal lowercases the name in HTML documents and would miss a
+    	* case-preserved one such as `ONERROR`, so it is only the fallback for
+    	* clobbered or detached nodes.
     	*
     	* @param element the element to strip the attribute from
     	* @param attribute the Attr node to remove
@@ -20384,15 +20450,10 @@
     		const childNodes = getChildNodes(root);
     		if (childNodes) arrayForEach(arraySlice(childNodes), (child) => {
     			try {
-    				remove(child);
+    				removeChild(root, child);
     			} catch (_) {}
     		});
-    		const attributes = _readNodeType(root) === NODE_TYPE.element ? getAttributes(root) : null;
-    		if (attributes) for (let i = attributes.length - 1; i >= 0; --i) {
-    			const attribute = attributes[i];
-    			const name = attribute && attribute.name;
-    			if (typeof name === "string") _stripAttributeNode(root, attribute, name);
-    		}
+    		if (_readNodeType(root) === NODE_TYPE.element) _stripAttributes(root, false);
     	};
     	/**
     	* Removes an attribute, preferably as its exact Attr node: name-based
@@ -20413,14 +20474,10 @@
     			attribute: attr || null,
     			from: element
     		});
-    		try {
-    			if (attr) removeAttributeNode(element, attr);
-    			else element.removeAttribute(name);
-    		} catch (_) {
-    			try {
-    				element.removeAttribute(name);
-    			} catch (_) {}
-    		}
+    		if (attr) _stripAttributeNode(element, attr, name);
+    		else try {
+    			element.removeAttribute(name);
+    		} catch (_) {}
     		if (name === "is") {
     			if (RETURN_DOM || RETURN_DOM_FRAGMENT) try {
     				_forceRemove(element);
@@ -20431,19 +20488,19 @@
     		}
     	};
     	/**
-    	* Removes every attribute the configuration does not allow. Used to
-    	* neutralize nodes discarded from an in-place tree.
+    	* Removes an element's attributes without book-keeping. Used to neutralize
+    	* nodes discarded from an in-place tree.
     	*
     	* @param element the element to strip
+    	* @param keepAllowed whether attributes on the allowlist stay
     	*/
-    	const _stripDisallowedAttributes = function _stripDisallowedAttributes(element) {
+    	const _stripAttributes = function _stripAttributes(element, keepAllowed) {
     		const attributes = getAttributes(element);
     		if (!attributes) return;
     		for (let i = attributes.length - 1; i >= 0; --i) {
     			const attribute = attributes[i];
     			const name = attribute && attribute.name;
-    			if (typeof name !== "string" || ALLOWED_ATTR[transformCaseFunc(name)]) continue;
-    			_stripAttributeNode(element, attribute, name);
+    			if (typeof name === "string" && !(keepAllowed && ALLOWED_ATTR[transformCaseFunc(name)])) _stripAttributeNode(element, attribute, name);
     		}
     	};
     	/**
@@ -20478,7 +20535,7 @@
     	*/
     	const _neutralizeSubtree = function _neutralizeSubtree(root) {
     		_walkTree(root, (node) => {
-    			if (_readNodeType(node) === NODE_TYPE.element) _stripDisallowedAttributes(node);
+    			if (_readNodeType(node) === NODE_TYPE.element) _stripAttributes(node, true);
     		});
     	};
     	/**
@@ -20509,7 +20566,7 @@
     			if (_readNodeType(node) === NODE_TYPE.element) setAdd(reachable, node);
     		});
     		arrayForEach(before, (node) => {
-    			if (_readNodeType(node) === NODE_TYPE.element && !setHas(reachable, node)) _stripDisallowedAttributes(node);
+    			if (_readNodeType(node) === NODE_TYPE.element && !setHas(reachable, node)) _stripAttributes(node, true);
     		});
     	};
     	/**
@@ -20530,6 +20587,18 @@
     		});
     		_neutralizeEscapedElements(root, before);
     		return rootRemoved;
+    	};
+    	/**
+    	* Fail-closed teardown of an in-place tree that cannot be returned: empties
+    	* the root and neutralizes everything that was under it, open shadow roots
+    	* included.
+    	*
+    	* @param root the in-place root
+    	* @param before the root's nodes, collected before the walk
+    	*/
+    	const _failClosed = function _failClosed(root, before) {
+    		_neutralizeRoot(root);
+    		_neutralizeDiscarded(root, before);
     	};
     	const MAX_UNVISITED_ROUNDS = 8;
     	/**
@@ -20582,18 +20651,33 @@
     		while (node = iterator.nextNode()) {
     			if (!setHas(original, node) || setHas(IN_PLACE_VISITED, node)) continue;
     			if (inShadow) _executeHooks(hooks.uponSanitizeShadowNode, node, null);
-    			_sanitizeElements(node, root);
-    			_sanitizeAttributes(node, root);
-    			if (_isDocumentFragment(node.content)) _sanitizeShadowDOM2(node.content);
+    			_sanitizeNode(node, root);
     		}
     	};
     	/**
     	* Records that _sanitizeElements processed `node`. No-op outside IN_PLACE.
+    	* Fails closed when a node that left the tree comes back too often.
     	*
     	* @param node the node being processed
     	*/
     	const _markVisited = function _markVisited(node) {
-    		if (IN_PLACE_VISITED) setAdd(IN_PLACE_VISITED, node);
+    		if (!IN_PLACE_VISITED) return;
+    		setAdd(IN_PLACE_VISITED, node);
+    		const returns = mapGet(IN_PLACE_RETURNS, node);
+    		if (returns === void 0) return;
+    		if (returns >= MAX_UNVISITED_ROUNDS) throw typeErrorCreate("the tree kept changing during in-place sanitization; refusing to return it");
+    		mapSet(IN_PLACE_RETURNS, node, returns + 1);
+    	};
+    	/**
+    	* Forgets that `node` was processed: it was removed or detached. If a hook
+    	* or custom element puts it back, _sanitizeUnvisitedNodes handles it again.
+    	*
+    	* @param node the node that left the tree
+    	*/
+    	const _unmarkVisited = function _unmarkVisited(node) {
+    		if (!IN_PLACE_VISITED) return;
+    		setDelete(IN_PLACE_VISITED, node);
+    		if (mapGet(IN_PLACE_RETURNS, node) === void 0) mapSet(IN_PLACE_RETURNS, node, 0);
     	};
     	/**
     	* Patch-linkage attributes (declarative partial updates): `patchsrc`
@@ -20616,7 +20700,7 @@
     	* and strips linkage attributes. It cannot undo a patch that already fired.
     	*
     	* TODO: if the shipped feature can patch through `for` on <label>/<output>,
-    	* drop that pair here too (see test/declarative-patch-probe.html).
+    	* drop that pair here too.
     	*
     	* @param root the in-place root to sweep
     	*/
@@ -20652,7 +20736,7 @@
     		let leadingWhitespace = null;
     		if (FORCE_BODY) dirty = "<remove></remove>" + dirty;
     		else {
-    			const matches = stringMatch(dirty, /^[\r\n\t ]+/);
+    			const matches = stringMatch(dirty, LEADING_WHITESPACE);
     			leadingWhitespace = matches && matches[0];
     		}
     		if (PARSER_MEDIA_TYPE === "application/xhtml+xml" && NAMESPACE === HTML_NAMESPACE) dirty = "<html xmlns=\"http://www.w3.org/1999/xhtml\"><head></head><body>" + dirty + "</body></html>";
@@ -20672,14 +20756,18 @@
     		return WHOLE_DOCUMENT ? doc.documentElement : body;
     	};
     	/**
-    	* Creates a NodeIterator object that you can use to traverse filtered lists of nodes or elements in a document.
+    	* Creates a NodeIterator over `root`. ownerDocument is read through the
+    	* cached getter: a form child named "ownerDocument" shadows the direct
+    	* read and would make createNodeIterator throw.
     	*
-    	* @param root The root element or node to start traversing on.
+    	* @param root The node to start traversing on.
+    	* @param characterDataOnly whether to skip elements
     	* @return The created NodeIterator
     	*/
     	const _createNodeIterator = function _createNodeIterator(root) {
+    		let characterDataOnly = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : false;
     		const doc = getOwnerDocument ? getOwnerDocument(root) : root.ownerDocument;
-    		return createNodeIterator.call(doc || root, root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_COMMENT | NodeFilter.SHOW_TEXT | NodeFilter.SHOW_PROCESSING_INSTRUCTION | NodeFilter.SHOW_CDATA_SECTION, null);
+    		return createNodeIterator.call(doc || root, root, (characterDataOnly ? 0 : NodeFilter.SHOW_ELEMENT) | NodeFilter.SHOW_COMMENT | NodeFilter.SHOW_TEXT | NodeFilter.SHOW_PROCESSING_INSTRUCTION | NodeFilter.SHOW_CDATA_SECTION, null);
     	};
     	/**
     	* Replace template expression syntax (mustache, ERB, template
@@ -20696,21 +20784,11 @@
     		return value;
     	};
     	/**
-    	* Strip template-engine expressions ({{...}}, ${...}, <%...%>) from the
-    	* character data of an element subtree. Used as the final safety net for
-    	* SAFE_FOR_TEMPLATES on every DOM-returning code path so that expressions
-    	* which only form after text-node normalization (e.g. fragments split across
-    	* stripped elements) cannot survive into a template-evaluating framework.
-    	*
-    	* Walks text/comment/CDATA/processing-instruction nodes and mutates `.data`
-    	* in place rather than round-tripping through innerHTML. This preserves
-    	* descendant node references (important for IN_PLACE callers), avoids a
-    	* serialize/reparse cycle, and reads literal character data — which means
-    	* `<%...%>` in text content matches the ERB regex against its real bytes
-    	* instead of the HTML-entity-escaped form innerHTML would produce.
-    	*
-    	* Attribute values are not visited here; SAFE_FOR_TEMPLATES handling for
-    	* attributes is performed during the per-node `_sanitizeAttributes` pass.
+    	* Strips template expressions from the character data under `node`,
+    	* template contents included. Runs after the walk, since an expression can
+    	* also form when a removed element leaves two text nodes adjacent. Works on
+    	* the nodes rather than on markup, which keeps node references intact and
+    	* sees `<%` unescaped. Attribute values are handled in _sanitizeAttributes.
     	*
     	* @param node The root element whose character data should be scrubbed.
     	*/
@@ -20722,38 +20800,85 @@
     			if (_isDocumentFragment(tmpl.content)) _scrubTemplateExpressions2(tmpl.content);
     		});
     	};
+    	const TABLE_STRUCTURE = "table,tbody,thead,tfoot,tr,colgroup";
+    	const TABLE_CONTENT = addToSet({}, [
+    		"caption",
+    		"colgroup",
+    		"col",
+    		"thead",
+    		"tbody",
+    		"tfoot",
+    		"tr",
+    		"td",
+    		"th",
+    		"style",
+    		"script",
+    		"template"
+    	]);
     	/**
-    	* _scrubOwnCharacterData
+    	* Moves content the HTML parser would foster-parent to where it would put
+    	* it: in front of the table. Only a tree the parser did not build, or one
+    	* changed after the parse, holds such content. Without this, a reparse
+    	* reorders the text and can join fragments that were not neighbours.
     	*
-    	* Non-recursive core of _scrubTemplateExpressions: normalize `node` and
-    	* strip template expressions from its own character data only. Does not
-    	* enter <template>.content or attached shadow roots (NodeIterator never
-    	* does). Used by _sanitizeShadowDOM, where every nested template content
-    	* and shadow root is already walked - and therefore scrubbed - by its own
-    	* recursive _sanitizeShadowDOM call; recursing here as well would rescrub
-    	* each nested fragment once per ancestor, which is quadratic in nesting
-    	* depth.
+    	* @param root The root whose tables should be checked.
+    	*/
+    	const _fosterTableContent = function _fosterTableContent(root) {
+    		var _root$querySelectorAl;
+    		if (PARSER_MEDIA_TYPE === "application/xhtml+xml") return;
+    		const structures = (_root$querySelectorAl = root.querySelectorAll) === null || _root$querySelectorAl === void 0 ? void 0 : _root$querySelectorAl.call(root, TABLE_STRUCTURE);
+    		if (!structures || structures.length === 0) return;
+    		arrayForEach(structures, (structure) => {
+    			arrayForEach(arraySlice(getChildNodes(structure)), (child) => {
+    				const nodeType = _readNodeType(child);
+    				if (!(nodeType === NODE_TYPE.text ? regExpTest(NON_WHITESPACE, child.data) : nodeType === NODE_TYPE.element && !TABLE_CONTENT[stringToLowerCase(_readNodeName(child))])) return;
+    				let table = structure;
+    				while (table && stringToLowerCase(_readNodeName(table)) !== "table") table = table === root ? null : getParentNode(table);
+    				const tableParent = table && table !== root ? getParentNode(table) : null;
+    				if (tableParent) try {
+    					tableParent.insertBefore(child, table);
+    				} catch (_) {}
+    			});
+    		});
+    	};
+    	/**
+    	* Normalizes `node` and strips template expressions from its own character
+    	* data. Template contents and shadow roots are not entered, their own
+    	* _sanitizeShadowDOM call scrubs them.
     	*
     	* @param node The root whose own character data should be scrubbed.
     	*/
     	const _scrubOwnCharacterData = function _scrubOwnCharacterData(node) {
+    		_fosterTableContent(node);
     		node.normalize();
-    		const doc = getOwnerDocument ? getOwnerDocument(node) : node.ownerDocument;
-    		const walker = createNodeIterator.call(doc || node, node, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_COMMENT | NodeFilter.SHOW_CDATA_SECTION | NodeFilter.SHOW_PROCESSING_INSTRUCTION, null);
+    		const walker = _createNodeIterator(node, true);
+    		let previousText = null;
     		let currentNode = walker.nextNode();
     		while (currentNode) {
-    			currentNode.data = _stripTemplateExpressions(currentNode.data);
+    			let data = currentNode.data;
+    			if (regExpTest(NUL, data)) {
+    				data = stringReplace(data, NUL, "");
+    				currentNode.data = data;
+    			}
+    			if (regExpTest(TMPL_MARKER, data)) {
+    				data = _stripTemplateExpressions(data);
+    				currentNode.data = data;
+    			}
+    			if (data && _readNodeType(currentNode) === NODE_TYPE.text) {
+    				if (previousText) {
+    					const tail = previousText.data;
+    					const boundary = tail[tail.length - 1] + data[0];
+    					if (regExpTest(TMPL_MARKER, boundary)) previousText.data = _stripTemplateExpressions(tail + data[0]);
+    				}
+    				previousText = currentNode;
+    			}
     			currentNode = walker.nextNode();
     		}
     	};
     	/**
-    	* _isClobbered
-    	*
-    	* Detect DOM-clobbering on HTMLFormElement nodes. Form is the only HTML
-    	* interface with [LegacyOverrideBuiltIns]; a descendant element with a
-    	* `name` attribute matching a prototype property shadows that property
-    	* on direct reads. We use this check at the IN_PLACE entry-point and
-    	* during attribute sanitization to refuse clobbered forms.
+    	* Detects DOM clobbering on a form, the only element whose named children
+    	* shadow its own properties. Each probe compares a direct read with what
+    	* the property has to be.
     	*
     	* @param element element to check for clobbering attacks
     	* @return true if clobbered, false if safe
@@ -20765,42 +20890,26 @@
     		return typeof element.nodeName !== "string" || typeof element.textContent !== "string" || typeof element.removeChild !== "function" || element.attributes !== getAttributes(element) || typeof element.removeAttribute !== "function" || typeof element.removeAttributeNode !== "function" || typeof element.getAttributeNode !== "function" || typeof element.setAttribute !== "function" || typeof element.namespaceURI !== "string" || typeof element.insertBefore !== "function" || typeof element.hasChildNodes !== "function" || element.nodeType !== getNodeType(element) || element.childNodes !== getChildNodes(element);
     	};
     	/**
-    	* Checks whether the given value is a DocumentFragment from any realm.
+    	* Reads nodeType through the cached getter, so the result holds for nodes
+    	* from any realm (GHSA-4w3q-35jp-p934) and cannot be clobbered.
     	*
-    	* The realm-independent replacement reads `nodeType` through the cached
-    	* Node.prototype getter and compares to the DOCUMENT_FRAGMENT_NODE
-    	* constant (11). nodeType is a numeric value resolved from the node's
-    	* internal slot, identical across realms for the same kind of node.
-    	*
-    	* @param value object to check
-    	* @return true if value is a DocumentFragment-shaped node from any realm
+    	* @param value anything
+    	* @return the node type, or null if value is not a DOM node
     	*/
-    	const _isDocumentFragment = function _isDocumentFragment(value) {
-    		if (!getNodeType || typeof value !== "object" || value === null) return false;
+    	const _nodeTypeOf = function _nodeTypeOf(value) {
+    		if (!getNodeType || typeof value !== "object" || value === null) return null;
     		try {
-    			return getNodeType(value) === NODE_TYPE.documentFragment;
+    			const nodeType = getNodeType(value);
+    			return typeof nodeType === "number" ? nodeType : null;
     		} catch (_) {
-    			return false;
+    			return null;
     		}
     	};
-    	/**
-    	* Checks whether the given object is a DOM node, including nodes that
-    	* originate from a different window/realm (e.g. an iframe's
-    	* contentDocument). The previous `value instanceof Node` check was
-    	* realm-bound: nodes from a different window failed it, causing
-    	* sanitize() to silently stringify them and reset IN_PLACE to false,
-    	* returning the original node unsanitized. See GHSA-4w3q-35jp-p934.
-    	*
-    	* @param value object to check whether it's a DOM node
-    	* @return true if value is a DOM node from any realm
-    	*/
+    	const _isDocumentFragment = function _isDocumentFragment(value) {
+    		return _nodeTypeOf(value) === NODE_TYPE.documentFragment;
+    	};
     	const _isNode = function _isNode(value) {
-    		if (!getNodeType || typeof value !== "object" || value === null) return false;
-    		try {
-    			return typeof getNodeType(value) === "number";
-    		} catch (_) {
-    			return false;
-    		}
+    		return _nodeTypeOf(value) !== null;
     	};
     	function _executeHooks(hooks, currentNode, data) {
     		if (hooks.length === 0) return;
@@ -20809,6 +20918,27 @@
     		});
     	}
     	/**
+    	* Elements in a state the HTML parser never produces: a void element with
+    	* children, a text-only element with an element child or, for literal-text
+    	* elements, with markup-like text. See VOID_ELEMENTS, LITERAL_TEXT_ELEMENTS
+    	* and ESCAPABLE_TEXT_ELEMENTS. Reads textContent, as an XML document
+    	* escapes innerHTML. Elements only: a processing instruction's nodeName is
+    	* its target and can collide with these names.
+    	*
+    	* @param currentNode the element to inspect
+    	* @param tagName the element's transformCaseFunc'd tag name
+    	* @return true if the element must be removed
+    	*/
+    	const _isMalformedElement = function _isMalformedElement(currentNode, tagName) {
+    		const isVoid = Boolean(VOID_ELEMENTS[tagName]);
+    		const literal = Boolean(LITERAL_TEXT_ELEMENTS[tagName]);
+    		if (!isVoid && !literal && !ESCAPABLE_TEXT_ELEMENTS[tagName]) return false;
+    		if (_readNamespaceURI(currentNode) !== HTML_NAMESPACE) return false;
+    		if (isVoid) return currentNode.hasChildNodes();
+    		if (_isNode(currentNode.firstElementChild)) return true;
+    		return literal && typeof currentNode.textContent === "string" && regExpTest(ELEMENT_MARKUP_PROBE, currentNode.textContent);
+    	};
+    	/**
     	* Structural-threat checks that condemn a node regardless of the
     	* allowlists: mXSS via namespace confusion, risky CSS construction,
     	* processing instructions, markup-bearing comments. Pure predicate;
@@ -20816,13 +20946,14 @@
     	*
     	* @param currentNode the node to inspect
     	* @param tagName the node's transformCaseFunc'd tag name
+    	* @param nodeType the node's type, read through the cached getter
     	* @return true if the node must be removed
     	*/
-    	const _isUnsafeNode = function _isUnsafeNode(currentNode, tagName) {
-    		if (SAFE_FOR_XML && currentNode.hasChildNodes() && !_isNode(currentNode.firstElementChild) && regExpTest(ELEMENT_MARKUP_PROBE, currentNode.textContent) && regExpTest(ELEMENT_MARKUP_PROBE, currentNode.innerHTML)) return true;
-    		if (SAFE_FOR_XML && LITERAL_TEXT_ELEMENTS[tagName] && _readNodeType(currentNode) === NODE_TYPE.element && _readNamespaceURI(currentNode) === HTML_NAMESPACE && (_isNode(currentNode.firstElementChild) || typeof currentNode.textContent === "string" && regExpTest(ELEMENT_MARKUP_PROBE, currentNode.textContent))) return true;
-    		if (currentNode.nodeType === NODE_TYPE.processingInstruction) return true;
-    		if (SAFE_FOR_XML && currentNode.nodeType === NODE_TYPE.comment && regExpTest(COMMENT_MARKUP_PROBE, currentNode.data)) return true;
+    	const _isUnsafeNode = function _isUnsafeNode(currentNode, tagName, nodeType) {
+    		if (SAFE_FOR_XML && nodeType === NODE_TYPE.element && currentNode.hasChildNodes() && !_isNode(currentNode.firstElementChild) && regExpTest(ELEMENT_MARKUP_PROBE, currentNode.textContent) && regExpTest(ELEMENT_MARKUP_PROBE, currentNode.innerHTML)) return true;
+    		if (SAFE_FOR_XML && nodeType === NODE_TYPE.element && _isMalformedElement(currentNode, tagName)) return true;
+    		if (nodeType === NODE_TYPE.processingInstruction) return true;
+    		if (SAFE_FOR_XML && nodeType === NODE_TYPE.comment && regExpTest(COMMENT_UNSAFE, currentNode.data)) return true;
     		return false;
     	};
     	/**
@@ -20846,17 +20977,9 @@
     		return false;
     	};
     	/**
-    	* Handle a node whose tag is forbidden or not allowlisted: keep
-    	* allowed custom elements (false return exits _sanitizeElements
-    	* early - the namespace and fallback-tag removal checks are
-    	* intentionally skipped for kept custom elements), else hoist
-    	* content per KEEP_CONTENT and remove.
-    	*
-    	* A kept custom element is the ONLY case in which this function
-    	* returns false, so the caller uses that return value to run the
-    	* afterSanitizeElements hook on the kept element and keep the
-    	* element-hook lifecycle consistent with normal allowlisted
-    	* elements (GHSA-c2j3-45gr-mqc4).
+    	* Handles a node whose tag is forbidden or not allowlisted: hoists its
+    	* content per KEEP_CONTENT and removes it. The one exception is a custom
+    	* element allowed via CUSTOM_ELEMENT_HANDLING, which is kept.
     	*
     	* @param currentNode the disallowed node
     	* @param tagName the node's transformCaseFunc'd tag name
@@ -20879,11 +21002,9 @@
     		return true;
     	};
     	/**
-    	* Fork a hook-mutable allowlist off its shared binding the first time a
-    	* (possibly lazily-installed) uponSanitize* hook is about to see it, so the
-    	* hook cannot widen the per-instance default or the setConfig binding by
-    	* reference and leak past the call. Returns the set unchanged once it is
-    	* already call-local, so repeated calls across elements are idempotent.
+    	* Forks an allowlist off its shared binding (the instance default or the
+    	* setConfig() capture) before a hook sees it, so a hook's widening stays
+    	* within the call. A set that is already call-local is returned as is.
     	*
     	* @param hookList the uponSanitize* hook array for this event
     	* @param set the current ALLOWED_TAGS / ALLOWED_ATTR binding
@@ -20894,7 +21015,7 @@
     	*/
     	const _forkSharedAllowlist = function _forkSharedAllowlist(hookList, set, defaultSet, setConfigSet) {
     		if (hookList.length === 0) return set;
-    		return set === defaultSet || set === setConfigSet ? clone(set) : set;
+    		return set === defaultSet || set === setConfigSet ? cloneSet(set) : set;
     	};
     	/**
     	* A hook may have detached the node it was called for. If so, treat it as
@@ -20908,6 +21029,7 @@
     	const _handleHookDetachedNode = function _handleHookDetachedNode(currentNode, root) {
     		if (currentNode === root || getParentNode(currentNode) !== null) return false;
     		if (IN_PLACE) _neutralizeSubtree(currentNode);
+    		_unmarkVisited(currentNode);
     		return true;
     	};
     	/**
@@ -20928,25 +21050,19 @@
     			return true;
     		}
     		const tagName = transformCaseFunc(_readNodeName(currentNode));
+    		const nodeType = _readNodeType(currentNode);
     		ALLOWED_TAGS = _forkSharedAllowlist(hooks.uponSanitizeElement, ALLOWED_TAGS, DEFAULT_ALLOWED_TAGS, SET_CONFIG_ALLOWED_TAGS);
     		_executeHooks(hooks.uponSanitizeElement, currentNode, {
     			tagName,
     			allowedTags: ALLOWED_TAGS
     		});
     		if (_handleHookDetachedNode(currentNode, root)) return true;
-    		if (_isUnsafeNode(currentNode, tagName)) {
+    		if (_isUnsafeNode(currentNode, tagName, nodeType)) {
     			_forceRemove(currentNode);
     			return true;
     		}
-    		if (FORBID_TAGS[tagName] || !(EXTRA_ELEMENT_HANDLING.tagCheck instanceof Function && EXTRA_ELEMENT_HANDLING.tagCheck(tagName)) && !ALLOWED_TAGS[tagName]) {
-    			const removed = _sanitizeDisallowedNode(currentNode, tagName, root);
-    			if (removed === false) {
-    				_executeHooks(hooks.afterSanitizeElements, currentNode, null);
-    				if (_handleHookDetachedNode(currentNode, root)) return true;
-    			}
-    			return removed;
-    		}
-    		if (_readNodeType(currentNode) === NODE_TYPE.element && !_checkValidNamespace(currentNode)) {
+    		if ((FORBID_TAGS[tagName] || !(EXTRA_ELEMENT_HANDLING.tagCheck instanceof Function && EXTRA_ELEMENT_HANDLING.tagCheck(tagName)) && !ALLOWED_TAGS[tagName]) && _sanitizeDisallowedNode(currentNode, tagName, root)) return true;
+    		if (nodeType === NODE_TYPE.element && !_checkValidNamespace(currentNode)) {
     			_forceRemove(currentNode);
     			return true;
     		}
@@ -20954,9 +21070,10 @@
     			_forceRemove(currentNode);
     			return true;
     		}
-    		if (SAFE_FOR_TEMPLATES && currentNode.nodeType === NODE_TYPE.text) {
-    			const content = _stripTemplateExpressions(currentNode.textContent);
-    			if (currentNode.textContent !== content) {
+    		if (SAFE_FOR_TEMPLATES && nodeType === NODE_TYPE.text) {
+    			const text = currentNode.textContent;
+    			const content = _stripTemplateExpressions(text);
+    			if (text !== content) {
     				arrayPush(DOMPurify.removed, { element: currentNode.cloneNode() });
     				currentNode.textContent = content;
     			}
@@ -20981,9 +21098,10 @@
     		if (ALLOW_ARIA_ATTR && regExpTest(ARIA_ATTR$1, lcName)) return true;
     		if (!nameIsPermitted) return _isBasicCustomElement(lcTag) && _matchesNameCheck(CUSTOM_ELEMENT_HANDLING.tagNameCheck, lcTag) && _matchesNameCheck(CUSTOM_ELEMENT_HANDLING.attributeNameCheck, lcName, lcTag) || lcName === "is" && CUSTOM_ELEMENT_HANDLING.allowCustomizedBuiltInElements && _matchesNameCheck(CUSTOM_ELEMENT_HANDLING.tagNameCheck, value);
     		if (URI_SAFE_ATTRIBUTES[lcName]) return true;
-    		if (regExpTest(IS_ALLOWED_URI$1, stringReplace(value, ATTR_WHITESPACE$1, ""))) return true;
+    		const compactValue = stringReplace(value, ATTR_WHITESPACE$1, "");
+    		if (regExpTest(IS_ALLOWED_URI$1, compactValue)) return true;
     		if ((lcName === "src" || lcName === "xlink:href" || lcName === "href") && lcTag !== "script" && stringIndexOf(value, "data:") === 0 && DATA_URI_TAGS[lcTag]) return true;
-    		if (ALLOW_UNKNOWN_PROTOCOLS && !regExpTest(IS_SCRIPT_OR_DATA$1, stringReplace(value, ATTR_WHITESPACE$1, ""))) return true;
+    		if (ALLOW_UNKNOWN_PROTOCOLS && !regExpTest(IS_SCRIPT_OR_DATA$1, compactValue)) return true;
     		return !value;
     	};
     	const RESERVED_CUSTOM_ELEMENT_NAMES = addToSet({}, [
@@ -21027,21 +21145,8 @@
     		return value;
     	};
     	/**
-    	* Write a modified attribute value back onto the element. On
-    	* success, re-probe for clobbering introduced by the new value and
-    	* remove the element when found; otherwise, when this writeback is the
-    	* recreate half of the SANITIZE_NAMED_PROPS remove-and-recreate, pop the
-    	* removal entry that path recorded so it does not show as removed. On
-    	* failure, remove the attribute instead.
-    	*
-    	* Returns true only on a clean write (the value was set and the new value
-    	* introduced no clobbering). The caller uses that, together with its own
-    	* knowledge of whether this attribute pushed a DOMPurify.removed record, to
-    	* decide whether to pop that record. The pop must happen ONLY for the
-    	* named-prop remove-and-recreate; popping on any other value change (trim,
-    	* template scrubbing, Trusted Types) would consume an unrelated _forceRemove
-    	* subtree-cleanup record and let that detached subtree keep a live event
-    	* handler through the IN_PLACE neutralization pass (SO-001).
+    	* Writes a changed attribute value back. If the new value clobbers, the
+    	* element is removed; if the write fails, the attribute is.
     	*
     	* @param currentNode the element carrying the attribute
     	* @param name the attribute name as present on the element
@@ -21064,20 +21169,17 @@
     		}
     	};
     	/**
-    	* _isUnsafeAttributeValue
-    	*
-    	* Value-based attribute checks that the attribute walk applies before any
-    	* hook can force-keep an attribute, shared with the public
-    	* isValidAttribute() so that it never approves a value sanitize() would
-    	* strip.
+    	* Value checks that apply before a hook can force-keep an attribute. Also
+    	* used by isValidAttribute(), so it never approves a value that sanitize()
+    	* would strip.
     	*
     	* @param name the attribute name as found on the node (case preserved)
     	* @param value the attribute value
     	* @returns true if the attribute must be removed because of its value
     	*/
     	const _isUnsafeAttributeValue = function _isUnsafeAttributeValue(name, value) {
-    		if (SAFE_FOR_XML && regExpTest(/((--!?|])>)|<\/(style|script|title|xmp|textarea|noscript|iframe|noembed|noframes)/i, value)) return true;
-    		return stringToLowerCase(name) === "attributename" && stringMatch(value, "href") !== null;
+    		if (SAFE_FOR_XML && regExpTest(ATTR_VALUE_BREAKOUT, value)) return true;
+    		return stringToLowerCase(name) === "attributename" && stringIndexOf(value, "href") !== -1;
     	};
     	/**
     	* _sanitizeAttributes
@@ -21093,7 +21195,7 @@
     	const _sanitizeAttributes = function _sanitizeAttributes(currentNode, root) {
     		_executeHooks(hooks.beforeSanitizeAttributes, currentNode, null);
     		if (_handleHookDetachedNode(currentNode, root)) return;
-    		const attributes = currentNode.attributes;
+    		const attributes = _readAttributes(currentNode);
     		if (!attributes || _isClobbered(currentNode)) return;
     		ALLOWED_ATTR = _forkSharedAllowlist(hooks.uponSanitizeAttribute, ALLOWED_ATTR, DEFAULT_ALLOWED_ATTR, SET_CONFIG_ALLOWED_ATTR);
     		const hookEvent = {
@@ -21104,9 +21206,10 @@
     			forceKeepAttr: void 0
     		};
     		let l = attributes.length;
-    		const lcTag = transformCaseFunc(currentNode.nodeName);
+    		const lcTag = transformCaseFunc(_readNodeName(currentNode));
     		while (l--) {
     			const attr = attributes[l];
+    			if (!attr) continue;
     			const name = attr.name, namespaceURI = attr.namespaceURI, attrValue = attr.value;
     			const lcName = transformCaseFunc(name);
     			const initValue = attrValue;
@@ -21150,6 +21253,18 @@
     		_handleHookDetachedNode(currentNode, root);
     	};
     	/**
+    	* Sanitizes one node: the node itself, its attributes and, for a
+    	* template, its content.
+    	*
+    	* @param node the node to sanitize
+    	* @param root the current walk root
+    	*/
+    	const _sanitizeNode = function _sanitizeNode(node, root) {
+    		_sanitizeElements(node, root);
+    		_sanitizeAttributes(node, root);
+    		if (_isDocumentFragment(node.content)) _sanitizeShadowDOM2(node.content);
+    	};
+    	/**
     	* _sanitizeShadowDOM
     	*
     	* @param fragment to iterate over recursively
@@ -21160,9 +21275,7 @@
     		_executeHooks(hooks.beforeSanitizeShadowDOM, fragment, null);
     		while (shadowNode = shadowIterator.nextNode()) {
     			_executeHooks(hooks.uponSanitizeShadowNode, shadowNode, null);
-    			_sanitizeElements(shadowNode, fragment);
-    			_sanitizeAttributes(shadowNode, fragment);
-    			if (_isDocumentFragment(shadowNode.content)) _sanitizeShadowDOM2(shadowNode.content);
+    			_sanitizeNode(shadowNode, fragment);
     			if (_readNodeType(shadowNode) === NODE_TYPE.element) {
     				const innerSr = getShadowRoot(shadowNode);
     				if (_isDocumentFragment(innerSr)) {
@@ -21221,7 +21334,7 @@
     			}
     		}
     	};
-    	DOMPurify.sanitize = function(dirty) {
+    	const _sanitize = function _sanitize(dirty) {
     		let cfg = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : {};
     		let body = null;
     		let importedNode = null;
@@ -21238,28 +21351,29 @@
     			ALLOWED_TAGS = SET_CONFIG_ALLOWED_TAGS;
     			ALLOWED_ATTR = SET_CONFIG_ALLOWED_ATTR;
     		} else _parseConfig(cfg);
-    		if (hooks.uponSanitizeElement.length > 0 || hooks.uponSanitizeAttribute.length > 0) ALLOWED_TAGS = clone(ALLOWED_TAGS);
-    		if (hooks.uponSanitizeAttribute.length > 0) ALLOWED_ATTR = clone(ALLOWED_ATTR);
+    		ACTIVE_CONFIG = CONFIG;
     		DOMPurify.removed = [];
     		const inPlace = IN_PLACE && typeof dirty !== "string" && _isNode(dirty);
     		let inPlaceNodes = [];
     		const outerVisited = IN_PLACE_VISITED;
+    		const outerReturns = IN_PLACE_RETURNS;
     		if (inPlace) {
     			_neutralizePatchLinkage(dirty);
+    			inPlaceNodes = _collectLiveNodes(dirty);
     			const nn = _readNodeName(dirty);
     			if (typeof nn === "string") {
     				const tagName = transformCaseFunc(nn);
     				if (!ALLOWED_TAGS[tagName] || FORBID_TAGS[tagName]) {
-    					_neutralizeRoot(dirty);
+    					_failClosed(dirty, inPlaceNodes);
     					throw typeErrorCreate("root node is forbidden and cannot be sanitized in-place");
     				}
     			}
     			if (_isClobbered(dirty)) {
-    				_neutralizeRoot(dirty);
+    				_failClosed(dirty, inPlaceNodes);
     				throw typeErrorCreate("root node is clobbered and cannot be sanitized in-place");
     			}
-    			inPlaceNodes = _collectLiveNodes(dirty);
     			IN_PLACE_VISITED = setCreate();
+    			IN_PLACE_RETURNS = mapCreate();
     		} else if (_isNode(dirty)) {
     			body = _initDocument("<!---->");
     			importedNode = body.ownerDocument.importNode(dirty, true);
@@ -21268,7 +21382,7 @@
     			else body.appendChild(importedNode);
     			_sanitizeAttachedShadowRoots(body);
     		} else {
-    			if (!RETURN_DOM && !SAFE_FOR_TEMPLATES && !WHOLE_DOCUMENT && dirty.indexOf("<") === -1) return trustedTypesPolicy && RETURN_TRUSTED_TYPE ? _createTrustedHTML(dirty) : dirty;
+    			if (!RETURN_DOM && !SAFE_FOR_TEMPLATES && !WHOLE_DOCUMENT && dirty.indexOf("<") === -1) return _signOutput(dirty);
     			body = _initDocument(dirty);
     			if (!body) return RETURN_DOM ? null : RETURN_TRUSTED_TYPE ? emptyHTML : "";
     		}
@@ -21277,20 +21391,14 @@
     		try {
     			if (inPlace) _sanitizeAttachedShadowRoots(dirty);
     			const nodeIterator = _createNodeIterator(walkRoot);
-    			while (currentNode = nodeIterator.nextNode()) {
-    				_sanitizeElements(currentNode, walkRoot);
-    				_sanitizeAttributes(currentNode, walkRoot);
-    				if (_isDocumentFragment(currentNode.content)) _sanitizeShadowDOM2(currentNode.content);
-    			}
+    			while (currentNode = nodeIterator.nextNode()) _sanitizeNode(currentNode, walkRoot);
     			if (inPlace) _sanitizeUnvisitedNodes(dirty, inPlaceNodes);
     		} catch (error) {
-    			if (inPlace) {
-    				_neutralizeRoot(dirty);
-    				_neutralizeDiscarded(dirty, inPlaceNodes);
-    			}
+    			if (inPlace) _failClosed(dirty, inPlaceNodes);
     			throw error;
     		} finally {
     			IN_PLACE_VISITED = outerVisited;
+    			IN_PLACE_RETURNS = outerReturns;
     		}
     		if (inPlace) {
     			if (_neutralizeDiscarded(dirty, inPlaceNodes)) throw typeErrorCreate("a node selected for removal could not be safely returned; refusing to sanitize in place");
@@ -21306,10 +21414,29 @@
     			if (ALLOWED_ATTR.shadowroot || ALLOWED_ATTR.shadowrootmode) returnNode = importNode.call(originalDocument, returnNode, true);
     			return returnNode;
     		}
+    		if (SAFE_FOR_TEMPLATES) _scrubOwnCharacterData(body);
     		let serializedHTML = WHOLE_DOCUMENT ? body.outerHTML : body.innerHTML;
     		if (WHOLE_DOCUMENT && ALLOWED_TAGS["!doctype"] && body.ownerDocument && body.ownerDocument.doctype && body.ownerDocument.doctype.name && regExpTest(DOCTYPE_NAME, body.ownerDocument.doctype.name)) serializedHTML = "<!DOCTYPE " + body.ownerDocument.doctype.name + ">\n" + serializedHTML;
-    		if (SAFE_FOR_TEMPLATES) serializedHTML = _stripTemplateExpressions(serializedHTML);
-    		return trustedTypesPolicy && RETURN_TRUSTED_TYPE ? _createTrustedHTML(serializedHTML) : serializedHTML;
+    		return _signOutput(serializedHTML);
+    	};
+    	DOMPurify.sanitize = function(dirty) {
+    		let cfg = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : {};
+    		const outerConfig = ACTIVE_CONFIG;
+    		const outerTags = ALLOWED_TAGS;
+    		const outerAttr = ALLOWED_ATTR;
+    		const outerRemoved = DOMPurify.removed;
+    		ACTIVE_CONFIG = null;
+    		try {
+    			return _sanitize(dirty, cfg);
+    		} finally {
+    			ACTIVE_CONFIG = outerConfig;
+    			if (outerConfig) {
+    				if (!SET_CONFIG) _parseConfig(outerConfig);
+    				ALLOWED_TAGS = outerTags;
+    				ALLOWED_ATTR = outerAttr;
+    				DOMPurify.removed = outerRemoved;
+    			}
+    		}
     	};
     	DOMPurify.setConfig = function() {
     		let cfg = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : {};
@@ -21975,16 +22102,15 @@
         return config;
     };
     const sanitizeSvgElement = (ele) => {
-        // xlink:href used to be the way to do links in SVG 1.x https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/xlink:href
-        const xlinkAttrs = ['type', 'href', 'role', 'arcrole', 'title', 'show', 'actuate', 'label', 'from', 'to'].map((name) => `xlink:${name}`);
+        // USE_PROFILES replaces ALLOWED_TAGS and ALLOWED_ATTR, and DOMPurify warns if either is also passed.
+        // The svg profile keeps xlink:href and xlink:title; other xlink attributes are removed.
         const config = {
             IN_PLACE: true,
             USE_PROFILES: {
                 html: true,
                 svg: true,
                 svgFilters: true
-            },
-            ALLOWED_ATTR: xlinkAttrs
+            }
         };
         purify_default().sanitize(ele, config);
     };
@@ -28193,6 +28319,19 @@
         };
     };
 
+    const isDeleteKey = (e) => e.keyCode === VK.BACKSPACE || e.keyCode === VK.DELETE;
+    // Ctrl, Meta and Alt (including Ctrl+Alt/AltGr) all change what a delete removes on some platform
+    const isModifiedDelete = (e) => isDeleteKey(e) && (e.ctrlKey || e.metaKey || e.altKey);
+    // IME composition keys report keyCode 229 ("Process")
+    const isImeProcessKey = (e) => e.keyCode === 229;
+    // Named keys such as Escape, Tab, F-keys and Dead have a multi-character key value.
+    // Enter and the delete keys keep their own handling.
+    const isNamedNonEditingKey = (e) => isString(e.key) && e.key.length !== 1 && e.key !== 'Enter' && !isDeleteKey(e);
+    // Keys that don't type a character. They can still start a typing state, so IME text
+    // gets a level, but they never switch the run kind.
+    const isNonPrintingKey = (e) => isImeProcessKey(e) || isNamedNonEditingKey(e);
+    const nbspPattern = new RegExp(`&nbsp;|${nbsp}`, 'g');
+    const getContentIgnoringNbsp = (level) => (level.type === 'fragmented' ? level.fragments.join('') : level.content).replace(nbspPattern, ' ');
     // Avoid adding non-typing undo levels for commands that could cause duplicate undo levels to be created
     // or do not alter the editor content or selection in any way
     const shouldIgnoreCommand = (cmd) => {
@@ -28207,9 +28346,43 @@
     };
     const registerEvents = (editor, undoManager, locks) => {
         const isFirstTypedCharacter = Cell(false);
+        const typingRun = Cell('insert');
         const addNonTypingUndoLevel = (e) => {
             setTyping(undoManager, false, locks);
             undoManager.add({}, e);
+        };
+        // A modified delete leaves an empty format caret, and removing it on the next keydown or mouseup rewrites the
+        // whitespace around it (for example "one&nbsp; three" to "one &nbsp;three"). That isn't an edit, so a key
+        // that only sees that change adds no undo level, otherwise undoing it would appear to do nothing.
+        const isOnlyNbspChange = () => !undoManager.hasRedo() && last$2(undoManager.data).exists((lastLevel) => {
+            const level = createFromEditor(editor);
+            return !isEq$1(editor.readonly, lastLevel, level) && getContentIgnoringNbsp(lastLevel) === getContentIgnoringNbsp(level);
+        });
+        const addKeyUndoLevel = (e) => {
+            if (isOnlyNbspChange()) {
+                setTyping(undoManager, false, locks);
+            }
+            else {
+                addNonTypingUndoLevel(e);
+            }
+        };
+        const getTypingRun = (e) => {
+            if (!isDeleteKey(e)) {
+                return 'insert';
+            }
+            else if (isModifiedDelete(e)) {
+                return 'modified';
+            }
+            else {
+                return editor.selection.isCollapsed() ? 'delete' : 'selection';
+            }
+        };
+        // setTyping is a no-op while the undo manager is locked, so the run kind may not apply then
+        const startTyping = (run) => {
+            undoManager.beforeChange();
+            setTyping(undoManager, true, locks);
+            typingRun.set(run);
+            isFirstTypedCharacter.set(true);
         };
         // Add initial undo level when the editor is initialized
         editor.on('init', () => {
@@ -28243,11 +28416,12 @@
                 return;
             }
             const isMeta = Env.os.isMacOS() && e.key === 'Meta';
-            if ((keyCode >= 33 && keyCode <= 36) || (keyCode >= 37 && keyCode <= 40) || keyCode === 45 || e.ctrlKey || isMeta) {
-                addNonTypingUndoLevel();
+            // Alt only ends the level for a delete, so Alt-typed characters still group into one level
+            if ((keyCode >= 33 && keyCode <= 36) || (keyCode >= 37 && keyCode <= 40) || keyCode === 45 || e.ctrlKey || isMeta || isModifiedDelete(e)) {
+                addKeyUndoLevel();
                 editor.nodeChanged();
             }
-            if (keyCode === 46 || keyCode === 8) {
+            else if (isDeleteKey(e)) {
                 editor.nodeChanged();
             }
             // Fire a TypingUndo event on the first character entered
@@ -28274,18 +28448,27 @@
                 }
                 return;
             }
+            const isModifierKey = (keyCode >= 16 && keyCode <= 20) || keyCode === 224 || keyCode === 91;
             // If key isn't Ctrl+Alt/AltGr
             const modKey = (e.ctrlKey && !e.altKey) || e.metaKey;
-            if ((keyCode < 16 || keyCode > 20) && keyCode !== 224 && keyCode !== 91 && !undoManager.typing && !modKey) {
-                undoManager.beforeChange();
-                setTyping(undoManager, true, locks);
-                undoManager.add({}, e);
-                isFirstTypedCharacter.set(true);
+            if (isModifierKey || (modKey && !isDeleteKey(e))) {
                 return;
             }
-            const hasMetaOrCtrlModifier = Env.os.isMacOS() ? e.metaKey : e.ctrlKey && !e.altKey;
-            if (hasMetaOrCtrlModifier && (e.key === 'Backspace' || e.key === 'Delete')) {
-                undoManager.beforeChange();
+            const run = getTypingRun(e);
+            // Selection and modifier deletes are standalone levels
+            const isStandalone = run === 'selection' || run === 'modified';
+            if (!undoManager.typing) {
+                const isUnchanged = isOnlyNbspChange();
+                startTyping(run);
+                if (!isUnchanged) {
+                    undoManager.add({}, e);
+                }
+            }
+            else if (!e.repeat && !isNonPrintingKey(e) && (run !== typingRun.get() || isStandalone)) {
+                // Switching between typing and deleting, or a standalone delete. A held key (repeat) keeps the run
+                // it started in, so holding Backspace over a selection stays one level even once the selection is gone.
+                addNonTypingUndoLevel(e);
+                startTyping(run);
             }
         });
         editor.on('mousedown', (e) => {
@@ -31695,11 +31878,23 @@
         });
     };
 
+    const base64Marker = 'mce:protected-base64 ';
+    const legacyMarker = 'mce:protected ';
+    const encode = (str) => window.btoa(foldl(new window.TextEncoder().encode(str), (acc, charCode) => acc + String.fromCharCode(charCode), ''));
+    const decodeBase64 = (str) => {
+        try {
+            const bytes = Uint8Array.from(window.atob(str), (char) => char.charCodeAt(0));
+            return Optional.some(new window.TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes));
+        }
+        catch {
+            return Optional.none();
+        }
+    };
     const setupInputFiltering = (editor, protect) => {
         editor.on('BeforeSetContent', (e) => {
             each$e(protect, (pattern) => {
                 e.content = e.content.replace(pattern, (str) => {
-                    return '<!--mce:protected ' + escape(str) + '-->';
+                    return '<!--' + base64Marker + encode(str) + '-->';
                 });
             });
         });
@@ -31710,21 +31905,22 @@
             while (i--) {
                 const node = nodes[i];
                 const value = node.value;
-                if (value?.indexOf('mce:protected ') === 0) {
-                    const protectedHtml = unescape(value).substr(14);
-                    const valid = exists(protect, (pattern) => {
+                if (value?.startsWith(base64Marker) || value?.startsWith(legacyMarker)) {
+                    const decoded = value.startsWith(base64Marker)
+                        ? decodeBase64(value.slice(base64Marker.length))
+                        : Optional.some(window.unescape(value.slice(legacyMarker.length)));
+                    const validHtml = decoded.filter((protectedHtml) => exists(protect, (pattern) => {
                         const matches = protectedHtml.match(pattern);
                         return matches !== null && matches[0].length === protectedHtml.length;
-                    });
-                    if (valid) {
+                    }));
+                    validHtml.fold(() => {
+                        node.remove();
+                    }, (protectedHtml) => {
                         node.name = '#text';
                         node.type = 3;
                         node.raw = true;
                         node.value = protectedHtml;
-                    }
-                    else {
-                        node.remove();
-                    }
+                    });
                 }
             }
         });
@@ -31949,7 +32145,60 @@
                 .map((details) => moveUp(editor, details, summary))).getOr(false);
         }
     };
-    const moveV$2 = (editor, forward) => move$2(editor, forward);
+    // A real trailing <br> does not start a new line, so a caret before it is still on the last line of the scope
+    const isAtLastLineIgnoringTrailingBr = (scope, pos) => getPositionsUntilNextLine(scope, pos).breakAt.forall((breakPos) => {
+        const br = breakPos.getNode(false);
+        return isBr$7(br) && nextPosition(scope, CaretPosition.after(br)).isNone();
+    });
+    // A closed details only shows its summary, and the first line of a details is the first line of its summary
+    const getSummary = (details) => Optional.from(details.firstElementChild).filter(isSummary$1);
+    const getLastVisibleBlock = (details) => {
+        const lastChild = details.lastElementChild;
+        if (!details.open) {
+            return getSummary(details);
+        }
+        else if (isDetails(lastChild)) {
+            return getLastVisibleBlock(lastChild);
+        }
+        else {
+            return Optional.from(lastChild).filter(isHTMLElement);
+        }
+    };
+    const isOpenDetails = (node) => isDetails(node) && node.open;
+    const moveToClosestPosition = (editor, pos, positions) => findClosestHorizontalPosition(positions, pos)
+        .filter((target) => editor.dom.isEditable(target.container()))
+        .map((target) => {
+        moveToRange(editor, target.toRange());
+        return true;
+    })
+        .getOr(false);
+    // Gecko skips the body of an open details when moving down from its summary
+    const moveDownFirefox = (editor, node, pos) => Optional.from(editor.dom.getParent(node, 'summary'))
+        .filter((summary) => isOpenDetails(summary.parentNode) && isAtLastLineIgnoringTrailingBr(summary, pos))
+        .bind((summary) => Optional.from(summary.nextElementSibling))
+        .filter(isHTMLElement)
+        .filter((next) => !isTable$2(next))
+        .bind((next) => isDetails(next) ? getSummary(next) : Optional.some(next))
+        .map((target) => moveToClosestPosition(editor, pos, getFirstLinePositions(target)))
+        .getOr(false);
+    // Gecko skips the body of an open details, or the summary of a closed one, when moving up into it from the block after it
+    const moveUpFirefox = (editor, node, pos) => {
+        const root = editor.getBody();
+        return Optional.from(editor.dom.getParent(node, editor.dom.isBlock, root))
+            .filter((block) => block !== root && isAtFirstLine(block, pos))
+            .map((block) => isSummary$1(block) && isDetails(block.parentNode) ? block.parentNode : block)
+            .map((anchor) => anchor.previousSibling)
+            .filter(isDetails)
+            .bind(getLastVisibleBlock)
+            .map((target) => moveToClosestPosition(editor, pos, getLastLinePositions(target)))
+            .getOr(false);
+    };
+    // A plain arrow over a range moves from the selection focus (the extended end), so move from there as the browser does
+    const moveFirefox = (editor, forward) => Optional.from(editor.selection.getSel())
+        .bind((sel) => Optional.from(sel.focusNode).map((focusNode) => ({ focusNode, pos: CaretPosition(focusNode, sel.focusOffset) })))
+        .map(({ focusNode, pos }) => forward ? moveDownFirefox(editor, focusNode, pos) : moveUpFirefox(editor, focusNode, pos))
+        .getOr(false);
+    const moveV$2 = (editor, forward) => move$2(editor, forward) || (Env.browser.isFirefox() && moveFirefox(editor, forward));
 
     const baseKeyPattern = {
         shiftKey: false,
@@ -33938,7 +34187,7 @@
         };
         const trimEmptySpacesInLeftLeaf = (newBlock) => {
             const leaf = toLeaf$1(SugarElement.fromDom(newBlock), 0).element;
-            if (isText$c(leaf) && dom.isEmpty(leaf.dom)) {
+            if (isText$c(leaf) && isWhitespaceText(leaf.dom.data)) {
                 leaf.dom.remove();
             }
         };
@@ -40059,7 +40308,8 @@
     };
 
     // List of commands that are considered safe even if the editor has no selection when the iframe is hidden in Firefox. See TINY-9210 for details.
-    const selectionSafeCommands = ['toggleview'];
+    // TINYMCE-15237: investigate whether the Firefox isHidden guard is still needed now that native command queries are gone.
+    const selectionSafeCommands = ['toggleview', 'togglesidebar'];
     const isSelectionSafeCommand = (command) => contains$2(selectionSafeCommands, command.toLowerCase());
     class EditorCommands {
         editor;
@@ -40803,6 +41053,20 @@
         }
         return undefined;
     };
+    const processTags = (name, tags) => {
+        if (isUndefined(tags)) {
+            return [];
+        }
+        else if (isArrayOf(tags, isString)) {
+            return unique$1(tags);
+        }
+        else {
+            // eslint-disable-next-line no-console
+            console.error(`Invalid tags passed for the "${name}" option. The tags must be a string[].`);
+            return [];
+        }
+    };
+    const hasMatchingTag = (tags, filterTags) => exists(tags, (tag) => isUndefined(filterTags) || contains$2(filterTags, tag));
     const create$4 = (editor, initialOptions, rawInitialOptions = initialOptions) => {
         const registry = {};
         const values = {};
@@ -40826,7 +41090,8 @@
             registry[name] = {
                 ...spec,
                 default: defaultValue,
-                processor
+                processor,
+                tags: processTags(name, spec.tags)
             };
             // Setup the initial values
             const initValue = get$b(values, name).orThunk(() => get$b(initialOptions, name));
@@ -40862,6 +41127,10 @@
             return registered;
         };
         const isSet = (name) => has$2(values, name);
+        const getTaggedOptions = (filter = {}) => {
+            const taggedSpecs = filter$4(registry, (spec) => hasMatchingTag(spec.tags ?? [], filter.tags));
+            return mapToArray(taggedSpecs, (spec, name) => ({ name, value: get(name), tags: [...spec.tags ?? []] }));
+        };
         const debug = () => {
             try {
                 // eslint-disable-next-line no-console
@@ -40889,6 +41158,7 @@
             set,
             unset,
             isSet,
+            getTaggedOptions,
             debug,
         };
     };
@@ -41487,6 +41757,22 @@
     // Shorten these names
     const DOM$1 = DOMUtils.DOM;
     const extend = Tools.extend, each$1 = Tools.each;
+    // TINYMCE-15348: URI can parse a URL differently than the browser, e.g. it reads `example.com` as the host of `https://youtube.com\@example.com/`
+    // and keeps `\` and repeated `/` in paths, so a converted URL like `//attacker.invalid/x` or `/\attacker.invalid/x` can resolve to another origin.
+    // So the browser decides whether the converted URL still points to the same origin as the original.
+    const keepsOrigin = (url, converted, documentBaseURI) => {
+        try {
+            const base = new URL(documentBaseURI.getURI());
+            if (base.protocol !== 'http:' && base.protocol !== 'https:') {
+                return true;
+            }
+            const origin = new URL(url, base).origin;
+            return origin === base.origin && new URL(converted, base).origin === origin;
+        }
+        catch {
+            return true;
+        }
+    };
     /**
      * Include Editor API docs.
      *
@@ -42289,13 +42575,10 @@
             if (urlObject.protocol !== 'http' && urlObject.protocol !== 'https' && urlObject.protocol !== '') {
                 return url;
             }
-            // Convert to relative
-            if (getOption('relative_urls')) {
-                return self.documentBaseURI.toRelative(url);
-            }
-            // Convert to absolute
-            url = self.documentBaseURI.toAbsolute(url, getOption('remove_script_host'));
-            return url;
+            const converted = getOption('relative_urls')
+                ? self.documentBaseURI.toRelative(url)
+                : self.documentBaseURI.toAbsolute(url, getOption('remove_script_host'));
+            return keepsOrigin(url, converted, self.documentBaseURI) ? converted : url;
         }
         /**
          * Adds visual aids for tables, anchors, etc so they can be more easily edited inside the editor.
@@ -42463,14 +42746,14 @@
          * @property minorVersion
          * @type String
          */
-        minorVersion: '11.0',
+        minorVersion: '12.0',
         /**
          * Release date of TinyMCE build.
          *
          * @property releaseDate
          * @type String
          */
-        releaseDate: '2026-11-25',
+        releaseDate: '2026-12-16',
         /**
          * Collection of language pack data.
          *

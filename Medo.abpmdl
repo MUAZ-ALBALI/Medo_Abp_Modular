@@ -2,87 +2,87 @@
   "template": "app",
   "imports": {
     "Volo.Abp.LeptonXTheme": {
-      "version": "6.0.0",
+      "version": "6.0.1",
       "isInstalled": true,
       "creationTime": "11/29/2026 13:26:45 +00:00"
     },
     "Volo.Abp.TextTemplateManagement": {
-      "version": "11.0.0",
+      "version": "11.0.1",
       "isInstalled": true,
       "creationTime": "11/29/2026 13:26:45 +00:00"
     },
     "Volo.AIManagement": {
-      "version": "11.0.0",
+      "version": "11.0.1",
       "isInstalled": true,
       "creationTime": "11/29/2026 13:26:45 +00:00"
     },
     "Volo.Chat": {
-      "version": "11.0.0",
+      "version": "11.0.1",
       "isInstalled": true,
       "creationTime": "11/29/2026 13:26:45 +00:00"
     },
     "Volo.Abp.LanguageManagement": {
-      "version": "11.0.0",
+      "version": "11.0.1",
       "isInstalled": true,
       "creationTime": "11/29/2026 13:26:45 +00:00"
     },
     "Volo.FileManagement": {
-      "version": "11.0.0",
+      "version": "11.0.1",
       "isInstalled": true,
       "creationTime": "11/29/2026 13:26:45 +00:00"
     },
     "Volo.Abp.OpenIddict.Pro": {
-      "version": "11.0.0",
+      "version": "11.0.1",
       "isInstalled": true,
       "creationTime": "11/29/2026 13:26:45 +00:00"
     },
     "Volo.Abp.Gdpr": {
-      "version": "11.0.0",
+      "version": "11.0.1",
       "isInstalled": true,
       "creationTime": "11/29/2026 13:26:45 +00:00"
     },
     "Volo.Abp.AuditLogging.Pro": {
-      "version": "11.0.0",
+      "version": "11.0.1",
       "isInstalled": true,
       "creationTime": "11/29/2026 13:26:45 +00:00"
     },
     "Volo.CmsKit.Pro": {
-      "version": "11.0.0",
+      "version": "11.0.1",
       "isInstalled": true,
       "creationTime": "11/29/2026 13:26:45 +00:00"
     },
     "Volo.Saas": {
-      "version": "11.0.0",
+      "version": "11.0.1",
       "isInstalled": true,
       "creationTime": "11/29/2026 13:26:45 +00:00"
     },
     "Volo.Abp.Identity.Pro": {
-      "version": "11.0.0",
+      "version": "11.0.1",
       "isInstalled": true,
       "creationTime": "11/29/2026 13:26:45 +00:00"
     },
     "Volo.Abp.Account.Pro": {
-      "version": "11.0.0",
+      "version": "11.0.1",
       "isInstalled": true,
       "creationTime": "11/29/2026 13:26:45 +00:00"
     },
     "Volo.Abp.SettingManagement": {
-      "version": "11.0.0",
+      "version": "11.0.1",
       "isInstalled": true,
       "creationTime": "11/29/2026 13:26:45 +00:00"
     },
     "Volo.Abp.PermissionManagement": {
-      "version": "11.0.0",
+      "version": "11.0.1",
       "isInstalled": true,
       "creationTime": "11/29/2026 13:26:45 +00:00"
     },
     "Volo.Abp.FeatureManagement": {
-      "version": "11.0.0",
+      "version": "11.0.1",
       "isInstalled": true,
       "creationTime": "11/29/2026 13:26:45 +00:00"
     },
     "Volo.Abp.BlobStoring.Database": {
-      "version": "11.0.0",
+      "version": "11.0.1",
       "isInstalled": true,
       "creationTime": "11/29/2026 13:26:45 +00:00"
     },
