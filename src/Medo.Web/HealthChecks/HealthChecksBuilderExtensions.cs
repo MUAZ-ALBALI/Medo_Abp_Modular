@@ -15,7 +15,7 @@ public static class HealthChecksBuilderExtensions
         // Add your health checks here
         var healthChecksBuilder = services.AddHealthChecks();
         healthChecksBuilder.AddCheck<MedoDatabaseCheck>("Medo DbContext Check", tags: new string[] { "database" });
-        healthChecksBuilder.AddCheck<ThreadCheck>("Medo Threads Check", tags: new string[] { "threads" });
+        healthChecksBuilder.AddCheck<ThreadPoolHealthCheck>("Medo Thread Pool Check", tags: new string[] { "threads", "diagnostics" });
 
         services.ConfigureHealthCheckEndpoint("/health-status");
 
