@@ -35,6 +35,7 @@ public class AttachmentBackgroundJob : AsyncBackgroundJob<AttachmentBackgroundJo
     private readonly IStringLocalizer<AttachmentModuleResource> L;
     private readonly IDistributedEventBus _distributedEventBus;
     private readonly AttachmentOptions _options;
+    private const int MaxParallelProcess = 5;
 
     public AttachmentBackgroundJob(
         ICurrentTenant currentTenant,
@@ -91,7 +92,7 @@ public class AttachmentBackgroundJob : AsyncBackgroundJob<AttachmentBackgroundJo
             files,
             new ParallelOptions
             {
-                MaxDegreeOfParallelism = 5
+                MaxDegreeOfParallelism = MaxParallelProcess
             },
             async (file, cancellationToken) =>
             {

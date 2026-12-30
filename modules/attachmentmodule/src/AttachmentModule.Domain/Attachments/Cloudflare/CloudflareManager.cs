@@ -14,8 +14,6 @@ namespace AttachmentModule.Attachments.Cloudflare;
 
 public class CloudflareManager : DomainService
 {
-    private static RestClient _client;
-
     private readonly IStringLocalizer<AttachmentModuleResource> L;
     private readonly ISettingProvider _settingProvider;
     private readonly IAttachmentRepository _attachmentRepository;
@@ -32,15 +30,10 @@ public class CloudflareManager : DomainService
         _blobContainerFactory = blobContainerFactory;
     }
 
-    protected virtual RestClient GetClient()
+    private static readonly RestClient _client = new(new RestClientOptions("https://api.cloudflare.com/")
     {
-        _client ??= new RestClient(new RestClientOptions("https://api.cloudflare.com/")
-        {
-            Timeout = TimeSpan.FromSeconds(30)
-        });
-
-        return _client;
-    }
+        Timeout = TimeSpan.FromSeconds(30)
+    });
 
     public virtual async Task<CloudflareResponse> UploadImageToCDNAsync(AttachmentEto attachmentEto, bool ignoreError = false)
     {
@@ -79,7 +72,7 @@ public class CloudflareManager : DomainService
             attachmentEto.FileName,
             attachmentEto.ContentType);
 
-        var response = await GetClient().ExecuteAsync<CloudflareResponse>(request);
+        var response = await _client.ExecuteAsync<CloudflareResponse>(request);
 
         if (!response.IsSuccessful && response.Data is null)
         {
@@ -132,7 +125,7 @@ public class CloudflareManager : DomainService
 
         request.AddHeader("Authorization", $"Bearer {apiToken}");
 
-        var response = await GetClient().ExecuteAsync<CloudflareResponse>(request);
+        var response = await _client.ExecuteAsync<CloudflareResponse>(request);
 
         if (!response.IsSuccessful || !response.Data.Success)
             throw new UserFriendlyException($"CloudflareManager Faild to DeleteImageFromCDN", details: $"attachmentId:( {attachmentEto.Id} ) " +
