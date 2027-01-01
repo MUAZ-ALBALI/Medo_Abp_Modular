@@ -143,15 +143,12 @@ public class EntityDynamicFieldAppService : EntityDynamicFieldModuleAppService, 
         };
     }
 
-    private static void RemoveDeletedOptions(IEnumerable<EntityDynamicFieldDto> fields, int level = 1)
+    private static void RemoveDeletedOptions(IEnumerable<EntityDynamicFieldDto> fields)
     {
-        if (level > EntityDynamicFieldConsts.MaxNestingLevel + 1)
-            return;
-
         foreach (var item in fields)
         {
             item.DynamicFieldOptions.RemoveAll(x => x.IsDeleted == true);
-            RemoveDeletedOptions(item.Children ?? [], level + 1);
+            RemoveDeletedOptions(item.Children ?? []);
         }
     }
 

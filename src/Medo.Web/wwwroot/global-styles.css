@@ -3,6 +3,16 @@
     --lpx-theme-dim-bg: url('LeptonX/images/login-pages/login-bg-img-dim.svg');
     --lpx-theme-dark-bg: url('LeptonX/images/login-pages/login-bg-img-dark.svg');
 }
+
 #SettingManagementWrapper .abp-md-form {
     max-width: 100%;
 }
+
+/*start select2 inside LeptonX custom select*/
+/* LeptonX 6 draws its own dropdown for every select.form-select, so a select2 field was displayed twice.
+   When select2 is active on the select, keep select2 and hide the LeptonX dropdown. */
+.custom-select-wrapper:has(> select.select2-hidden-accessible) > .custom-select-display,
+.custom-select-wrapper:has(> select.select2-hidden-accessible) > .custom-options-container {
+    display: none !important;
+}
+/*end select2 inside LeptonX custom select*/

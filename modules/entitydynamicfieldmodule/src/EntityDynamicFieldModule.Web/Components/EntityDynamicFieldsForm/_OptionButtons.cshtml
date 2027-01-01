@@ -49,16 +49,16 @@
             else if (config.OptionButtonType == OptionButtonType.Select)
             {
                 <abp-select asp-for="DynamicFieldValues[attrCode]" suppress-label select2="true"
-                            asp-items="@items" 
-                            required="@attr.IsRequired"></abp-select>
+                        asp-items="@items" 
+                        required="@attr.IsRequired"
+                        data-placeholder="@L["Choose"].Value"></abp-select>
             }
             else if (config.OptionButtonType == OptionButtonType.MultiSelect)
             {
                 var originalValue = Model.DynamicFieldValues[attrCode];
-                //Model.DynamicFieldValues[attrCode] = Model.DynamicFieldValues[attrCode]?.ToString().Split(OptionButtonsDynamicFieldTypeProviderKey.SelectionSeparator) ?? [];
 
                 var selectDic = new Dictionary<string, object>();
-                selectDic.Add(attrCode, Model.DynamicFieldValues[attrCode]);
+                selectDic.Add(attrCode, Model.DynamicFieldValues[attrCode]?.ToString().Split(OptionButtonsDynamicFieldTypeProviderKey.SelectionSeparator) ?? []);
 
                 <abp-select asp-for="@selectDic[attrCode]" suppress-label select2="true"
                             asp-items="@items"

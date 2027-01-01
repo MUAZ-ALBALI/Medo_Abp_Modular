@@ -42,8 +42,10 @@ public partial class ColorPickerDynamicFieldTypeProvider : DynamicFieldTypeProvi
 
     public override async Task ValidateValueAsync(IEntityDynamicFieldMetadata metadata, IHasDynamicFields dynamicFieldValues)
     {
-        var value = dynamicFieldValues.DynamicFieldValues[metadata.Code]?.ToString();
-        var isEmptyValue = value.IsNullOrWhiteSpace();
+        var exist = dynamicFieldValues.DynamicFieldValues.TryGetValue(metadata.Code, out var _value);
+        var value = _value?.ToString();
+        var isEmptyValue = !exist || value.IsNullOrWhiteSpace();
+
         var configurations = GetConfigurations<ColorPickerDynamicFieldTypeConfigurations>(metadata);
 
         if (metadata.IsRequired && isEmptyValue)

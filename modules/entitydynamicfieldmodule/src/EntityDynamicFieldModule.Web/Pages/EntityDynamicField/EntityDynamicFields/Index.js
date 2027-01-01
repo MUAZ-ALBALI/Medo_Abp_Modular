@@ -67,7 +67,7 @@
                     {
                         title: ' <i class="fas fa-sort"></i> ' + l('Order'),
                         data: 'order',
-                        className: 'fa-sort-order text-center',
+                        className: 'reorder text-center',
                     },
                     {
                         className: '',
@@ -147,7 +147,7 @@
             ordering: false,
             order: [[0, 'asc']],
             rowReorder: {
-                selector: 'td.fa-sort-order',
+                selector: 'td.reorder',
                 enable: true,
                 update: false
             },
@@ -160,7 +160,7 @@
             responsive: true,
             autoWidth: true,
             stateSave: false,
-            paging: true,
+            paging: false,
             info: true,
             searching: false,
             ajax: abp.libs.datatables.createAjax(

@@ -36,8 +36,9 @@ public class NumberBoxDynamicFieldTypeProvider : DynamicFieldTypeProviderBase, I
 
     public override async Task ValidateValueAsync(IEntityDynamicFieldMetadata metadata, IHasDynamicFields dynamicFieldValues)
     {
-        var value = dynamicFieldValues.DynamicFieldValues[metadata.Code]?.ToString();
-        var isEmptyValue = value.IsNullOrWhiteSpace();
+        var exist = dynamicFieldValues.DynamicFieldValues.TryGetValue(metadata.Code, out var _value);
+        var value = _value?.ToString();
+        var isEmptyValue = !exist || value.IsNullOrWhiteSpace();
 
         if (metadata.IsRequired && isEmptyValue)
         {
